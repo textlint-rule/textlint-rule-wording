@@ -1,0 +1,82 @@
+{
+  "name": "textlint-rule-wording",
+  "version": "0.1.0",
+  "description": "Dictionary-based wording rules with Intl.Segmenter boundaries, fixes and suggestions.",
+  "license": "MIT",
+  "author": "azu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/textlint-rule/textlint-rule-wording.git"
+  },
+  "homepage": "https://github.com/textlint-rule/textlint-rule-wording#readme",
+  "bugs": {
+    "url": "https://github.com/textlint-rule/textlint-rule-wording/issues"
+  },
+  "main": "lib/index.js",
+  "bin": {
+    "wording": "lib/cli.js"
+  },
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": "./lib/index.js",
+    "./engine": "./lib/engine.js",
+    "./dictionary": "./lib/dictionary.js"
+  },
+  "files": [
+    "lib",
+    "src",
+    "schema.json",
+    "examples",
+    "docs",
+    "test/fixtures/upstream"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "textlint": ">=15.3.0"
+  },
+  "keywords": [
+    "textlint",
+    "textlintrule",
+    "wording",
+    "Intl.Segmenter"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && pnpm test:unit && pnpm test:rules",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "migrate:js-primer": "pnpm build && node scripts/migrate-js-primer.cjs",
+    "verify:js-primer": "pnpm build && node scripts/verify-js-primer.cjs",
+    "prepack": "pnpm build",
+    "test:unit": "node --test test/*.test.cjs",
+    "test:rules": "mocha \"test/rules/**/*.test.cjs\"",
+    "lint": "oxlint --deny-warnings .",
+    "lint:fix": "oxlint --fix .",
+    "prepare": "git config set --local include.path ../.gitconfig"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.29.8",
+    "@textlint/types": "^15.8.0",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@textlint/ast-node-types": "^15.8.0",
+    "@textlint/kernel": "^15.8.0",
+    "@textlint/textlint-plugin-markdown": "^15.8.0",
+    "@textlint/textlint-plugin-text": "^15.8.0",
+    "@types/node": "^22.20.2",
+    "ajv": "^8.20.0",
+    "mocha": "^11.8.0",
+    "oxfmt": "^0.67.0",
+    "oxlint": "^1.82.0",
+    "prh": "^5.4.4",
+    "textlint": "^15.8.0",
+    "textlint-rule-prh": "^6.1.0",
+    "textlint-tester": "^15.8.0",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@10.15.0"
+}

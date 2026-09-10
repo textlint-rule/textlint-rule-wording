@@ -1,0 +1,1221 @@
+# js-primer/prh.yml を移植。出典・差分は docs/js-primer-migration.md を参照。
+version: 1
+language: ja
+rules:
+  - id: js-primer-001
+    expected: Cookie
+  - id: js-primer-002
+    expected: Markdown
+  - id: js-primer-003
+    patterns: javascript
+    expected: JavaScript
+    specs:
+      - from: javascript
+        to: JavaScript
+  - id: js-primer-004
+    patterns:
+      regexp: ECMAScript([0-9]+)
+      flags: mu
+    expected: ECMAScript $1
+  - id: js-primer-005
+    expected: jQuery
+    specs:
+      - from: jquery
+        to: jQuery
+      - from: ＪＱＵＥＲＹ
+        to: jQuery
+  - id: js-primer-006
+    patterns: ディフォルト
+    expected: デフォルト
+  - id: js-primer-007
+    patterns:
+      - ハードウエアー
+      - ハードウエア
+      - ハードウェアー
+    expected: ハードウェア
+  - id: js-primer-008
+    patterns:
+      regexp: ([^経])ソフトウエア
+      flags: mu
+    expected: $1ソフトウェア
+    specs:
+      - from: 広義のソフトウエア
+        to: 広義のソフトウェア
+      - from: 日経ソフトウエア
+        to: 日経ソフトウエア
+  - id: js-primer-009
+    expected: Doctest
+  - id: js-primer-010
+    patterns: 基礎文法
+    expected: 基本文法
+  - id: js-primer-011
+    patterns:
+      - 1行コメント
+      - ワンラインコメント
+    expected: 一行コメント
+    message: |-
+      $& => 一行コメント
+      仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments
+  - id: js-primer-012
+    patterns:
+      regexp: ([^1一数])行コメント
+      flags: mu
+    expected: $1一行コメント
+    message: |-
+      $& => $1一行コメント
+      仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments
+  - id: js-primer-013
+    patterns:
+      - ブロックコメント
+      - マルチラインコメント
+    expected: 複数行コメント
+    message: |-
+      $& => 複数行コメント
+      仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments
+  - id: js-primer-014
+    patterns: 閏年
+    expected: うるう年
+  - id: js-primer-015
+    patterns:
+      - 処理したい文
+      - 処理する文
+    expected: 実行する文
+  - id: js-primer-016
+    patterns: case文
+    expected: case節
+    message: |-
+      $& => case節
+      caseは節かブロックです http://www.ecma-international.org/ecma-262/7.0/#prod-CaseClauses
+  - id: js-primer-017
+    patterns: break式
+    expected: break文
+  - id: js-primer-018
+    patterns:
+      regexp: 実行中の([^、。\s]*?文)
+      flags: mu
+    expected: 処理中の$1
+    message: |-
+      $& => 処理中の$1
+      文は処理中という扱いです
+    specs:
+      - from: 偶数ではない場合、実行中の文をスキップしています。
+        to: 偶数ではない場合、処理中の文をスキップしています。
+  - id: js-primer-019
+    patterns:
+      regexp: 現在実行中の([^、。\s]*?文)
+      flags: mu
+    expected: 処理中の$1
+    message: |-
+      $& => 処理中の$1
+      文は処理中という扱いです
+    specs:
+      - from: 現在実行中のループ文を終了することができます。
+        to: 処理中のループ文を終了することができます。
+  - id: js-primer-020
+    patterns:
+      - 繰り返し処理
+      - ループ処理
+    expected: 反復処理
+    message: |-
+      $& => 反復処理
+      繰り返しがループ的なものか、同じことを何度も繰り返すかが曖昧なので反復処理にする
+  - id: js-primer-021
+    patterns:
+      regexp: 浮動小数点([ぁ-ん])
+      flags: mu
+    expected: 浮動小数点数$1
+    message: |-
+      $& => 浮動小数点数$1
+      浮動小数点ではなく浮動小数点数を使ってください
+  - id: js-primer-022
+    patterns: 単一スレッド
+    expected: シングルスレッド
+  - id: js-primer-023
+    patterns:
+      - regexp: for\.{1,2}in
+        flags: mu
+      - regexp: for\\-in
+        flags: mu
+      - for/in
+    expected: for...in
+  - id: js-primer-024
+    patterns:
+      - regexp: for\.{1,2}of
+        flags: mu
+      - regexp: for\\-of
+        flags: mu
+      - for/of
+    expected: for...of
+  - id: js-primer-025
+    patterns:
+      - regexp: try\.{1,2}catch
+        flags: mu
+      - regexp: try-catch
+        flags: mu
+      - try/catch
+    expected: try...catch
+  - id: js-primer-026
+    patterns: バックティック
+    expected: バッククオート
+  - id: js-primer-027
+    patterns: 匿名関数
+    expected: 無名関数
+  - id: js-primer-028
+    patterns: 配列ライク
+    expected: Array-like
+  - id: js-primer-029
+    patterns:
+      - regexp: thenチェーン
+        flags: imu
+      - regexp: promise chain
+        flags: imu
+    expected: Promiseチェーン
+    message: |-
+      $& => Promiseチェーン
+      https://github.com/js-primer/js-primer/pull/116
+    specs:
+      - from: thenチェーンと言います
+        to: Promiseチェーンと言います
+  - id: js-primer-030
+    patterns: ステートメント
+    expected: Statement
+  - id: js-primer-031
+    patterns: エクスプレッション
+    expected: Expression
+  - id: js-primer-032
+    patterns: 暗黙的な変換
+    expected: 暗黙的な型変換
+  - id: js-primer-033
+    patterns:
+      - プリミティブなデータ型
+      - プリミティブデータ型
+    expected: プリミティブ型
+    message: |-
+      $& => プリミティブ型
+      StringやNumberといったtypeのこと。プリミティブ値の型を示す
+  - id: js-primer-034
+    patterns: プリミティブ値
+    expected: プリミティブ型の値
+    message: |-
+      $& => プリミティブ型の値
+      仕様におけるprimitive valueのこと。 strや1といったプリミティブ型の値を示す
+  - id: js-primer-035
+    patterns: 添字
+    expected: インデックス
+    message: |-
+      $& => インデックス
+      配列では添字ではなく、インデックスを使います。
+  - id: js-primer-036
+    patterns: 添字
+    expected: インデックス
+    message: |-
+      $& => インデックス
+      配列では添字ではなく、インデックスを使います。
+  - id: js-primer-037
+    patterns: 疎の配列
+    expected: 疎な配列
+    message: |-
+      $& => 疎な配列
+      sparse arrayのこと
+  - id: js-primer-038
+    patterns: 密の配列
+    expected: 密な配列
+  - id: js-primer-039
+    patterns:
+      - 部分文字列
+      - 指定文字列
+    expected: 検索文字列
+    message: |-
+      $& => 検索文字列
+      https://github.com/js-primer/js-primer/issues/208
+  - id: js-primer-040
+    patterns:
+      regexp: Template\s*Literal
+      flags: imu
+    expected: テンプレートリテラル
+  - id: js-primer-041
+    patterns:
+      regexp: Template\s*Strings
+      flags: imu
+    expected: テンプレート文字列
+  - id: js-primer-042
+    patterns:
+      regexp: Tagged\s*template\s*literals?
+      flags: imu
+    expected: タグ付きテンプレートリテラル
+  - id: js-primer-043
+    patterns: ユニコード
+    expected: Unicode
+  - id: js-primer-044
+    patterns:
+      regexp: UTF16
+      flags: imu
+    expected: UTF-16
+  - id: js-primer-045
+    patterns: 弱参照
+    expected: 弱い参照
+  - id: js-primer-046
+    patterns: 戻り値
+    expected: 返り値
+  - id: js-primer-047
+    expected: Code Unit
+  - id: js-primer-048
+    expected: Code Point
+  - id: js-primer-049
+    patterns: Code Unit単位
+    expected: 各Code Unitごとに
+  - id: js-primer-050
+    patterns: Code Point単位
+    expected: 各Code Pointごとに
+  - id: js-primer-051
+    expected: strict mode
+    message: |-
+      $& => strict mode
+      strict modeでひとつなので常に小文字
+  - id: js-primer-052
+    patterns:
+      - Destructuring assignment
+      - Destructuring
+    expected: 分割代入
+    ignoreCase: true
+    except:
+      - regexp: "分割代入[（(]Destructuring(?: assignment)?"
+        flags: i
+      - regexp: \{#[^}]+\}
+    description: 元辞書の未定義キャプチャ $1/$2 と前後の文字の巻き込みを修正。対訳の併記は除外する。
+    specs:
+      - from: " Destructuring assignment"
+        to: " 分割代入"
+      - from: DestructuringX
+        errors: 0
+      - from: 分割代入（Destructuring assignment）
+        errors: 0
+      - from: "{#object-destructuring}"
+        errors: 0
+      - from: "{#destructuring-assignment}"
+        errors: 0
+  - id: js-primer-053
+    patterns:
+      regexp: ガーベッジコレクション|ガーベッジコレクション|ガーベジコレクション
+      flags: mu
+    expected: ガベージコレクション
+  - id: js-primer-054
+    patterns: クロージャ
+    expected: クロージャー
+    specs:
+      - from: クロージャで
+        to: クロージャーで
+    except:
+      - クロージャー
+  - id: js-primer-055
+    patterns: レキシカルに
+    expected: 静的に
+  - id: js-primer-056
+    patterns:
+      - 漬けるだけ
+      - 付けるだけ
+    expected: つけるだけ
+    message: |-
+      $& => つけるだけ
+      つけるに統一する
+  - id: js-primer-057
+    patterns:
+      regexp: todoアプリ
+      flags: imu
+    expected: Todoアプリ
+  - id: js-primer-058
+    patterns:
+      regexp: todoアイテム
+      flags: imu
+    expected: Todoアイテム
+  - id: js-primer-059
+    patterns:
+      - ファイルI/0
+      - ファイルI0
+    expected: ファイルの読み書き
+  - id: js-primer-060
+    patterns: オブジェクと
+    expected: オブジェクト
+  - id: js-primer-061
+    patterns:
+      - MacOS
+      - Mac OS X
+      - OS X
+      - OSX
+    expected: macOS
+  - id: js-primer-062
+    patterns: DOM要素
+    expected: HTML要素
+  - id: js-primer-063
+    patterns: イベントを監視
+    expected: イベントをリッスン
+    message: |-
+      $& => イベントをリッスン
+      https://github.com/js-primer/js-primer/issues/455
+  - id: js-primer-064
+    patterns: イベントを発火
+    expected: イベントをディスパッチ
+    message: |-
+      $& => イベントをディスパッチ
+      https://github.com/js-primer/js-primer/issues/455
+  - id: js-primer-065
+    patterns: イベントが発火
+    expected: イベントが発生
+  - id: js-primer-066
+    patterns:
+      - regexp: イベントハンドラ(?!関数)
+        flags: mu
+      - regexp: イベントハンドラー(?!関数)
+        flags: mu
+    expected: イベントリスナー
+  - id: js-primer-067
+    patterns:
+      - イベントハンドラ関数
+      - イベントハンドラー関数
+    expected: イベントリスナー関数
+  - id: js-primer-068
+    patterns:
+      - ハンドラー関数
+      - ハンドラ関数
+      - ハンドラ
+    expected: リスナー関数
+    except:
+      - イベントハンドラ
+      - イベントハンドラー
+      - イベントハンドラ関数
+      - イベントハンドラー関数
+    description: イベントハンドラの訂正は、その語句全体のルールに任せる。
+  - id: js-primer-069
+    patterns: エラーファーストコールバック関数
+    expected: エラーファーストコールバック
+  - id: js-primer-070
+    patterns: 1度
+    expected: 一度
+  - id: js-primer-071
+    patterns: サーバサイド
+    expected: サーバーサイド
+  - id: js-primer-072
+    patterns: prototypeオブジェクト
+    expected: プロトタイプオブジェクト
+  - id: js-primer-073
+    patterns: 組み込みのオブジェクト
+    expected: ビルトインオブジェクト
+  - id: js-primer-074
+    patterns:
+      - regexp: prefix
+        flags: imu
+      - regexp: プレフィックス
+        flags: imu
+    expected: プリフィックス
+  - id: js-primer-075
+    patterns: ローカルサーバ
+    expected: ローカルサーバー
+    except:
+      - ローカルサーバー
+  - id: js-primer-076
+    patterns: Webブラウザ
+    expected: ウェブブラウザ
+  - id: js-primer-077
+    expected: webpack
+  - id: js-primer-078
+    patterns:
+      - インタフェース
+      - インターフェイス
+    expected: インターフェース
+  - id: js-primer-079
+    patterns: 空文字
+    expected: 空文字列
+    except:
+      - 空文字列
+  - id: js-primer-080
+    patterns: シンタックスエラー
+    expected: 構文エラー
+  - id: js-primer-081
+    patterns:
+      regexp: (\d+)?bit\b
+      flags: imu
+    expected: $1ビット
+    specs:
+      - from: 2bit表記
+        to: 2ビット表記
+      - from: 32bit整数
+        to: 32ビット整数
+      - from: BitBucket
+        to: BitBucket
+  - id: js-primer-082
+    expected: BigInt
+  - id: js-primer-083
+    patterns: アクセサプロパティ
+    expected: アクセッサプロパティ
+  - id: js-primer-084
+    patterns:
+      - regexp: (正規表現に)一致
+        flags: mu
+      - regexp: (パターンに)一致
+        flags: mu
+    expected: $1一致
+  - id: js-primer-085
+    patterns:
+      - regexp: (パターンに)一致
+        flags: mu
+      - regexp: (正規表現に)一致
+        flags: mu
+    expected: $1マッチ
+  - id: js-primer-086
+    patterns:
+      - regexp: ネイティブ(関数)
+        flags: mu
+      - regexp: ネイティブ(メソッド)
+        flags: mu
+    expected: ビルトイン$1
+  - id: js-primer-087
+    patterns:
+      - Privateフィールド
+      - プライベートフィールド
+      - プライベートクラスフィールド
+    expected: Privateクラスフィールド
+  - id: js-primer-088
+    patterns:
+      - Publicフィールド
+      - パブリックフィールド
+      - パブリッククラスフィールド
+    expected: Publicクラスフィールド
+  - id: js-primer-089
+    patterns:
+      regexp: (\d+)真数
+      flags: mu
+    expected: $1進数
+  - id: js-primer-090
+    patterns:
+      regexp: 同じ変数を
+      flags: mu
+    expected: 同じ変数名を
+  - id: js-primer-091
+    patterns:
+      regexp: 機械が(多い|ある|あり)
+      flags: mu
+    expected: 機会が$1
+    message: |-
+      $& => 機会が$1
+      機械という単語が出てきたら直します
+    specs:
+      - from: 機械がある
+        to: 機会がある
+  - id: js-primer-092
+    patterns: 常体で
+    expected: 状態で
+  - id: js-primer-093
+    patterns: する倍は
+    expected: する場合は
+  - id: js-primer-094
+    patterns: 文式
+    expected: 式文
+  - id: js-primer-095
+    patterns: 宣言亭
+    expected: 宣言的
+  - id: js-primer-096
+    patterns:
+      - 今ストラク
+      - コンストラスト
+    expected: コンストラクタ
+  - id: js-primer-097
+    patterns: 関数内に
+    expected: 関数中に
+  - id: js-primer-098
+    patterns: 小クラス
+    expected: 子クラス
+  - id: js-primer-099
+    patterns: されいます
+    expected: されています
+  - id: js-primer-100
+    patterns: 動機処理
+    expected: 同期処理
+  - id: js-primer-101
+    patterns: 反覆処理
+    expected: 反復処理
+  - id: js-primer-102
+    patterns:
+      regexp: 第1部
+      flags: mu
+    expected: 第一部
+  - id: js-primer-103
+    patterns:
+      regexp: 第2部
+      flags: mu
+    expected: 第二部
+  - id: js-primer-104
+    patterns: 追加順
+    expected: 挿入順
+  - id: js-primer-105
+    patterns:
+      - イテレータオブジェクト
+      - Iteartorオブジェクト
+      - iteratorオブジェクト
+    expected: Iteratorオブジェクト
+    message: |-
+      $& => Iteratorオブジェクト
+      Iterator object の表記に統一します
+  - id: js-primer-106
+    patterns:
+      - ジェネレータオブジェクト
+      - ジェネレーターオブジェクト
+    expected: Generatorオブジェクト
+    message: |-
+      $& => Generatorオブジェクト
+      Generator object の表記に統一します（関数は「ジェネレータ関数」）
+  - id: js-primer-107
+    patterns: ジェネレーター
+    expected: ジェネレータ
+    message: |-
+      $& => ジェネレータ
+      カタカナ表記はジェネレータに統一します（関数名など）
+  - id: js-primer-108
+    patterns: イテレーター
+    expected: イテレータ
+    message: |-
+      $& => イテレータ
+      カタカナ表記はイテレータに統一します
+  - id: js-primer-109
+    patterns: ジェネレーター関数
+    expected: ジェネレータ関数
+    message: |-
+      $& => ジェネレータ関数
+      関数の用語はジェネレータ関数に統一します
+  - id: js-primer-110
+    patterns: どうやって
+    expected: どのように
+  - id: js-primer-111
+    patterns:
+      regexp: (\d+[個つ]?)づつ
+      flags: mu
+    expected: $1ずつ
+    specs:
+      - from: 2個づつ
+        to: 2個ずつ
+      - from: 2つづつ
+        to: 2つずつ
+  - id: js-primer-112
+    patterns:
+      regexp: "[ヶか]所"
+      flags: mu
+    expected: 箇所
+    specs:
+      - from: 一ヶ所
+        to: 一箇所
+      - from: 2か所
+        to: 2箇所
+  - id: js-primer-113
+    patterns: 処理をします
+    expected: 処理を行います
+  - id: js-primer-114
+    patterns: 紐付けられて定義
+    expected: 紐付けて定義
+    message: |-
+      $& => 紐付けて定義
+      能動的に書いてください
+  - id: js-primer-115
+    patterns:
+      regexp: (内|中)からのみ
+      flags: mu
+    expected: $1でのみ
+    message: |-
+      $& => $1でのみ
+      表記統一
+    specs:
+      - from: 仮引数はその関数の中からのみ参照が可能で、関数の外からは参照できません。
+        to: 仮引数はその関数の中でのみ参照が可能で、関数の外からは参照できません。
+  - id: js-primer-116
+    patterns: 実装ができました
+    expected: 実装できました
+  - id: js-primer-117
+    patterns:
+      regexp: ([0-9]+)コ
+      flags: imu
+    expected: $1個
+    message: |-
+      $& => $1個
+      https://github.com/js-primer/js-primer/issues/979
+  - id: js-primer-118
+    patterns: 第1引数
+    expected: 第一引数
+  - id: js-primer-119
+    patterns: 第2引数
+    expected: 第二引数
+  - id: js-primer-120
+    patterns: 第3引数
+    expected: 第三引数
+  - id: js-primer-121
+    patterns: 第4引数
+    expected: 第四引数
+  - id: js-primer-122
+    patterns: 第5引数
+    expected: 第五引数
+  - id: js-primer-123
+    patterns: 呼びだす
+    expected: 呼び出す
+  - id: js-primer-124
+    patterns:
+      regexp: 見て行(く|き)
+      flags: mu
+    expected: 見てい$1
+    specs:
+      - from: では、実際にどのように書くかの例を見て行きたいと思います。
+        to: では、実際にどのように書くかの例を見ていきたいと思います。
+  - id: js-primer-125
+    patterns: どういう
+    expected: どのような
+    specs:
+      - from: どういうものがthenableなのか
+        to: どのようなものがthenableなのか
+    except:
+      - どういうこと
+  - id: js-primer-126
+    patterns:
+      regexp: (の)時(?!点|代|々|間|刻|期)
+      flags: mu
+    expected: $1とき
+  - id: js-primer-127
+    patterns: 分かる
+    expected: わかる
+    message: |-
+      $& => わかる
+      ひらがなに統一します https://github.com/js-primer/js-primer/issues/1011
+  - id: js-primer-128
+    patterns: エディタ
+    expected: エディター
+    except:
+      - エディター
+  - id: js-primer-129
+    patterns: エントリ
+    expected: エントリー
+    except:
+      - エントリー
+  - id: js-primer-130
+    patterns: クオート
+    expected: クォート
+  - id: js-primer-131
+    patterns: サーバ
+    expected: サーバー
+    except:
+      - サーバー
+  - id: js-primer-132
+    patterns: コンストラクター
+    expected: コンストラクタ
+  - id: js-primer-133
+    patterns: フィルタ
+    expected: フィルター
+    except:
+      - フィルター
+      - フィルタリング
+  - id: js-primer-134
+    patterns: フィルターリング
+    expected: フィルタリング
+  - id: js-primer-135
+    patterns: ユーザ
+    expected: ユーザー
+    except:
+      - ユーザー
+  - id: js-primer-136
+    patterns: あきらか
+    expected: 明らか
+  - id: js-primer-137
+    patterns: かっこ
+    expected: カッコ
+  - id: js-primer-138
+    patterns: 括弧
+    expected: カッコ
+  - id: js-primer-139
+    patterns: 擬似
+    expected: 疑似
+  - id: js-primer-140
+    patterns: ループ毎
+    expected: ループごと
+    message: |-
+      $& => ループごと
+      毎 -> ごと
+  - id: js-primer-141
+    patterns:
+      regexp: (する)さい
+      flags: mu
+    expected: $1際
+    message: |-
+      $& => $1際
+      さい -> 際
+  - id: js-primer-142
+    patterns:
+      - 先程
+      - さきほど
+    expected: 先ほど
+  - id: js-primer-143
+    patterns: 全て
+    expected: すべて
+  - id: js-primer-144
+    patterns: 付ける
+    expected: つける
+  - id: js-primer-145
+    patterns: なに
+    expected: 何
+  - id: js-primer-146
+    patterns:
+      regexp: 始め(に|る)
+      flags: mu
+    expected: はじめ$1
+  - id: js-primer-147
+    patterns:
+      regexp: (する)ひと
+      flags: mu
+    expected: $1人
+  - id: js-primer-148
+    patterns:
+      regexp: (する)かた
+      flags: mu
+    expected: $1方
+    message: |-
+      $& => $1方
+      かたと読む場合は方にする
+  - id: js-primer-149
+    patterns: もともと
+    expected: 元々
+    message: |-
+      $& => 元々
+      もと -> 元に統一。基づくは例外
+  - id: js-primer-150
+    patterns: もとづく
+    expected: 基づく
+  - id: js-primer-151
+    patterns: やりとり
+    expected: やり取り
+  - id: js-primer-152
+    patterns: りんご
+    expected: リンゴ
+  - id: js-primer-153
+    patterns: ある訳
+    expected: あるわけ
+    message: |-
+      $& => あるわけ
+      〜する訳 -> 〜するわけ
+  - id: js-primer-154
+    patterns: 当てはめる
+    expected: あてはめる
+  - id: js-primer-155
+    patterns: 溢れる
+    expected: あふれる
+  - id: js-primer-156
+    patterns: あらわす
+    expected: 表す
+  - id: js-primer-157
+    patterns: いれる
+    expected: 入れる
+  - id: js-primer-158
+    patterns: 受けとり
+    expected: 受け取り
+  - id: js-primer-159
+    patterns: おこなう
+    expected: 行う
+  - id: js-primer-160
+    patterns: をおす
+    expected: を押す
+    message: |-
+      $& => を押す
+      〜をおす -> 〜を押す
+  - id: js-primer-161
+    patterns: おわる
+    expected: 終わる
+    message: |-
+      $& => 終わる
+      おわりに -> 終わりに
+  - id: js-primer-162
+    patterns: かかわる
+    expected: 関わる
+  - id: js-primer-163
+    patterns: 気付く
+    expected: 気づく
+  - id: js-primer-164
+    patterns: 下さい
+    expected: ください
+  - id: js-primer-165
+    patterns: ことなる
+    expected: 異なる
+  - id: js-primer-166
+    patterns: すぎる
+    expected: 過ぎる
+    message: |-
+      $& => 過ぎる
+      「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。
+  - id: js-primer-167
+    patterns: 過ぎない
+    expected: すぎない
+    message: |-
+      $& => すぎない
+      「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。
+  - id: js-primer-168
+    patterns: 辿る
+    expected: たどる
+  - id: js-primer-169
+    patterns: 繋ぐ
+    expected: つなぐ
+  - id: js-primer-170
+    patterns: 出来る
+    expected: できる
+  - id: js-primer-171
+    patterns: 取りだす
+    expected: 取り出す
+    message: |-
+      $& => 取り出す
+      だす -> 出す
+  - id: js-primer-172
+    patterns: はいる
+    expected: 入る
+  - id: js-primer-173
+    patterns: ひらく
+    expected: 開く
+  - id: js-primer-174
+    patterns: まつこと
+    expected: 待つこと
+    message: |-
+      $& => 待つこと
+      まつ -> 待つ
+  - id: js-primer-175
+    patterns: よびます
+    expected: 呼びます
+    message: |-
+      $& => 呼びます
+      よぶ -> 呼ぶ
+  - id: js-primer-176
+    patterns: 分かる
+    expected: わかる
+  - id: js-primer-177
+    patterns: わける
+    expected: 分ける
+  - id: js-primer-178
+    patterns: わたす
+    expected: 渡す
+  - id: js-primer-179
+    patterns:
+      regexp: 上手(く|い)
+      flags: mu
+    expected: うま$1
+    description: "元辞書の expected: うま$ を うま$1 に修正。活用語尾を残す。"
+    specs:
+      - from: 上手く
+        to: うまく
+      - from: 上手い
+        to: うまい
+  - id: js-primer-180
+    patterns: 嬉しい
+    expected: うれしい
+  - id: js-primer-181
+    patterns: 素晴らしい
+    expected: すばらしい
+  - id: js-primer-182
+    patterns: むずかしい
+    expected: 難しい
+  - id: js-primer-183
+    patterns: し易い
+    expected: しやすい
+    message: |-
+      $& => しやすい
+      易い -> やすい
+  - id: js-primer-184
+    patterns: あらためて
+    expected: 改めて
+  - id: js-primer-185
+    patterns: かならず
+    expected: 必ず
+  - id: js-primer-186
+    patterns: 既に
+    expected: すでに
+    message: |-
+      $& => すでに
+      ひらがなに統一します https://github.com/js-primer/js-primer/issues/1011
+  - id: js-primer-187
+    patterns: ふたたび
+    expected: 再び
+  - id: js-primer-188
+    patterns: 殆ど
+    expected: ほとんど
+  - id: js-primer-189
+    patterns: 全く
+    expected: まったく
+  - id: js-primer-190
+    patterns: と言う
+    expected: という
+  - id: js-primer-191
+    patterns:
+      regexp: \((.+?)\)
+      flags: mu
+    expected: （$1）
+    message: |-
+      $& => （$1）
+      半角カッコの代わりに全角カッコを使うこと。文字のバランスが崩れるためです
+    specs:
+      - from: そうですね(笑)
+        to: そうですね（笑）
+      - from: (@<fn>{test})
+        to: （@<fn>{test}）
+      - from: (ほげ)ほげ)
+        to: （ほげ）ほげ)
+  - id: js-primer-192
+    patterns: ->
+    expected: →
+  - id: js-primer-193
+    patterns: 様々
+    expected: さまざま
+    message: |-
+      $& => さまざま
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-194
+    patterns: 良い
+    expected: よい
+    message: |-
+      $& => よい
+      良し悪しを評価する表現は"良い"、しなくていい、など評価でない表現は"よい"を使います
+    specs:
+      - from: 良い
+        to: よい
+      - from: 良い例
+        to: 良い例
+    except:
+      - 良い例
+  - id: js-primer-195
+    patterns:
+      regexp: (変)?更に
+      flags: mu
+      captureEmpty: 1
+    expected: さらに
+    message: |-
+      $& => さらに
+      漢字で書かず、ひらがなで書くと読みやすくなります
+    specs:
+      - from: 変更に
+        to: 変更に
+  - id: js-primer-196
+    patterns: 通り
+    expected: とおり
+    message: |-
+      $& => とおり
+      漢字で書かず、ひらがなで書くと読みやすくなります。"どおり"のケースもありえます
+  - id: js-primer-197
+    patterns:
+      - 一通り
+      - ひと通り
+    expected: ひととおり
+    message: |-
+      $& => ひととおり
+      漢字で書かず、ひらがなで書くと読みやすくなります。
+  - id: js-primer-198
+    patterns: 全て
+    expected: すべて
+    message: |-
+      $& => すべて
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-199
+    patterns: 例えば
+    expected: たとえば
+    message: |-
+      $& => たとえば
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-200
+    patterns:
+      regexp: (その)なか
+      flags: mu
+    expected: $1中
+    message: |-
+      $& => $1中
+      ひらがなで書かず、漢字で書くと読みやすくなります
+  - id: js-primer-201
+    patterns: 綺麗
+    expected: きれい
+    message: |-
+      $& => きれい
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-202
+    patterns:
+      regexp: (記|大|仕|議)?事(?!情|件|前|後|例|実|体|態|項|録)
+      flags: mu
+      captureEmpty: 1
+    expected: こと
+    message: |-
+      $& => こと
+      漢字で書かず、ひらがなで書くと読みやすくなります
+    specs:
+      - from: ある事
+        to: あること
+      - from: 記事
+        to: 記事
+      - from: 事件
+        to: 事件
+  - id: js-primer-203
+    patterns:
+      regexp: 出来(る|て|た|ま|上が)
+      flags: mu
+    expected: でき$1
+    message: |-
+      $& => でき$1
+      漢字で書かず、ひらがなで書くと読みやすくなります
+    specs:
+      - from: 出来上がった
+        to: でき上がった
+  - id: js-primer-204
+    patterns: 従って
+    expected: したがって
+    message: |-
+      $& => したがって
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-205
+    patterns:
+      regexp: (の)様に
+      flags: mu
+    expected: $1ように
+    message: |-
+      $& => $1ように
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-206
+    patterns:
+      regexp: (?:下記|以下)(の|に)
+      flags: mu
+    expected: 次$1
+    message: |-
+      $& => 次$1
+      書籍の場合は、以下ではなく次を利用します（常に下にあるとは限らないため）
+    specs:
+      - from: 以下の
+        to: 次の
+      - from: 以下に
+        to: 次に
+      - from: 次回
+        to: 次回
+      - from: 下記の
+        to: 次の
+  - id: js-primer-207
+    patterns:
+      - 関わらず
+      - 関らず
+    expected: かかわらず
+    message: |-
+      $& => かかわらず
+      漢字で書かず、ひらがなで書くと読みやすくなります
+    specs:
+      - from: 関わらず
+        to: かかわらず
+      - from: 関らず
+        to: かかわらず
+  - id: js-primer-208
+    patterns: 成る
+    expected: なる
+    message: |-
+      $& => なる
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-209
+    patterns: おすすめ
+    expected: お勧め
+    message: |-
+      $& => お勧め
+      ひらがなで書かず、漢字で書くと読みやすくなります
+  - id: js-primer-210
+    patterns:
+      regexp: (して|した|、)後で
+      flags: mu
+    expected: $1あとで
+    message: |-
+      $& => $1あとで
+      漢字で書かず、ひらがなで書くと読みやすくなります
+    specs:
+      - from: して後で
+        to: してあとで
+  - id: js-primer-211
+    patterns: 予め
+    expected: あらかじめ
+    message: |-
+      $& => あらかじめ
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-212
+    patterns: 何故
+    expected: なぜ
+    message: |-
+      $& => なぜ
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-213
+    patterns: 故に
+    expected: ゆえに
+    message: |-
+      $& => ゆえに
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-214
+    patterns: 巧く
+    expected: うまく
+    message: |-
+      $& => うまく
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-215
+    patterns: 専ら
+    expected: もっぱら
+    message: |-
+      $& => もっぱら
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-216
+    patterns: 流行る
+    expected: はやる
+    message: |-
+      $& => はやる
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-217
+    patterns: 一つ
+    expected: ひとつ
+    message: |-
+      $& => ひとつ
+      通常は、ひとつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用します
+  - id: js-primer-218
+    patterns: 二つ
+    expected: ふたつ
+    message: |-
+      $& => ふたつ
+      通常は、ふたつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用
+  - id: js-primer-219
+    patterns: 最も
+    expected: もっとも
+    message: |-
+      $& => もっとも
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-220
+    patterns:
+      - 丁度
+      - 調度
+    expected: ちょうど
+    message: |-
+      $& => ちょうど
+      漢字で書かず、ひらがなで書くと読みやすくなります
+  - id: js-primer-221
+    patterns: API level
+    expected: API Level
+    message: |-
+      $& => API Level
+      APIドキュメントでも揺れてますが、Levelで統一してます
+  - id: js-primer-222
+    expected: jQuery
+  - id: js-primer-223
+    patterns: ReVIEW
+    expected: Re:VIEW
+    specs:
+      - from: ReVIEW
+        to: Re:VIEW
+      - from: review
+        to: review
+  - id: js-primer-224
+    patterns: ラブライブ
+    expected: ライブラリ
+    message: |-
+      $& => ライブラリ
+      C87でざきさんがやらかした思い出
+  - id: js-primer-225
+    patterns: super set
+    expected: superset
+  - id: js-primer-nanika
+    description: なにか は Intl.Segmenter では1語。元の なに => 何 の訂正を、この表現でも維持する。
+    patterns: なにか
+    expected: 何か
+    specs:
+      - from: thisとはなにか
+        to: thisとは何か
+      - from: なにか間違っています
+        to: 何か間違っています

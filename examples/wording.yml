@@ -1,0 +1,70 @@
+version: 1
+language: ja
+rules:
+  - id: server
+    patterns: サーバ
+    expected: サーバー
+    except: サーバー
+    specs:
+      - from: サーバを起動する
+        to: サーバーを起動する
+      - from: サーバーを起動する
+        errors: 0
+  - id: filter
+    patterns: フィルタ
+    except: [フィルター, フィルタリング]
+    expected: フィルター
+  - id: review-word
+    patterns: [絶対, 絶対に]
+    message: 断定の根拠を確認してください。
+    specs:
+      - from: 絶対に動作します。
+        errors: 1
+  - id: application
+    patterns: を適応
+    message: 文脈に合う言葉を選んでください。
+    suggestions:
+      - を適用
+      - text: に対応
+        message: 対応関係を表すなら「に対応」にする
+    specs:
+      - from: 修正を適応する
+        to: 修正を適応する
+        errors: 1
+        suggestions: [を適用, に対応]
+  - id: comp
+    language: en
+    patterns: comp
+    expected: component
+    specs:
+      - from: This comp works.
+        to: This component works.
+      - from: This component works.
+        errors: 0
+  - id: many
+    language: en
+    patterns: a lot of
+    whitespace: flexible
+    suggestions: [many]
+  - id: jquery
+    expected: jQuery
+  - id: possible
+    patterns:
+      sequence:
+        - する
+        - こと
+        - が
+        - 可能
+        - regexp: だ|です
+          capture: ending
+    message: 「$&」を簡潔な表現にできないか確認してください。
+    specs:
+      - from: 省略することが可能です。
+        errors: 1
+  - id: ecmascript
+    patterns:
+      regexp: ECMAScript([0-9]+)
+    expected: ECMAScript $1
+    specs:
+      - from: ECMAScript2015
+        to: ECMAScript 2015

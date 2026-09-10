@@ -1,0 +1,384 @@
+{
+  "sourceCommit": "f3a51627d773122221a230604b49a65444980b09",
+  "dictionaryCommit": "f3a51627d773122221a230604b49a65444980b09",
+  "workingTree": "",
+  "dictionarySha256": "7da6cb88779cbddea7966d044955ddc5fe43bc59d26b8c0e1c3e3c3e57fb49b3",
+  "runtime": {
+    "node": "v23.10.0",
+    "icu": "77.1",
+    "unicode": "16.0"
+  },
+  "scope": "Tracked source/**/*.md working tree; each rule in isolation, PRH-default Markdown scopes, without js-primer's other rules or filters",
+  "rules": 225,
+  "sourceSpecs": 39,
+  "files": 85,
+  "bytes": 1382507,
+  "originalFindings": 299,
+  "migratedFindings": 301,
+  "exactFindings": 305,
+  "shared": 290,
+  "rangeChanges": [
+    {
+      "file": "source/basic/function-this/OUTLINE.md",
+      "original": {
+        "line": 293,
+        "column": 10,
+        "range": [
+          6858,
+          6860
+        ],
+        "actual": "なに",
+        "expected": "何",
+        "context": "avaScript | MDN\") \t- this \t- thisとはなにか \t- Arrow FunctionとFunction式による違い \t- thisのサンプル   ### thisとクラス "
+      },
+      "migrated": {
+        "line": 293,
+        "column": 10,
+        "range": [
+          6858,
+          6861
+        ],
+        "actual": "なにか",
+        "expected": "何か",
+        "context": "avaScript | MDN\") \t- this \t- thisとはなにか \t- Arrow FunctionとFunction式による違い \t- thisのサンプル   ### thisとクラス "
+      }
+    },
+    {
+      "file": "source/basic/object/OUTLINE.md",
+      "original": {
+        "line": 5,
+        "column": 11,
+        "range": [
+          43,
+          45
+        ],
+        "actual": "なに",
+        "expected": "何",
+        "context": "てのもととなる\"オブジェクト\"について説明する  - オブジェクトとはなにか - オブジェクトがどのように作られるか - オブジェクトのインスタンス - オブジェクトのインスタンスメソッド - オブジ"
+      },
+      "migrated": {
+        "line": 5,
+        "column": 11,
+        "range": [
+          43,
+          46
+        ],
+        "actual": "なにか",
+        "expected": "何か",
+        "context": "てのもととなる\"オブジェクト\"について説明する  - オブジェクトとはなにか - オブジェクトがどのように作られるか - オブジェクトのインスタンス - オブジェクトのインスタンスメソッド - オブジ"
+      }
+    },
+    {
+      "file": "source/basic/read-eval-print/OUTLINE.md",
+      "original": {
+        "line": 46,
+        "column": 30,
+        "range": [
+          904,
+          906
+        ],
+        "actual": "なに",
+        "expected": "何",
+        "context": "をよく読む     - SyntaxError => あなたの書き方がなにか間違っています     - TypeError => コードの動かしやメソッドの呼び出し方が何かおかしいです。どこでおかしく"
+      },
+      "migrated": {
+        "line": 46,
+        "column": 30,
+        "range": [
+          904,
+          907
+        ],
+        "actual": "なにか",
+        "expected": "何か",
+        "context": "をよく読む     - SyntaxError => あなたの書き方がなにか間違っています     - TypeError => コードの動かしやメソッドの呼び出し方が何かおかしいです。どこでおかしく"
+      }
+    }
+  ],
+  "originalOnly": [
+    {
+      "file": "source/basic/array/README.md",
+      "line": 182,
+      "column": 28,
+      "range": [
+        4420,
+        4435
+      ],
+      "actual": "-destructuring}",
+      "expected": "}分割代入$2",
+      "context": "を示します。  ## [ES2015] 配列と分割代入 {#array-destructuring}  配列の指定したインデックスの値を変数として定義し直す場合には、分割代入（Destructurin"
+    },
+    {
+      "file": "source/basic/function-declaration/README.md",
+      "line": 339,
+      "column": 34,
+      "range": [
+        7882,
+        7897
+      ],
+      "actual": "-destructuring}",
+      "expected": "}分割代入$2",
+      "context": "  ## [ES2015] 関数の引数と分割代入 {#function-destructuring}  関数の引数においても分割代入（Destructuring assignment）が利用できます。"
+    },
+    {
+      "file": "source/basic/function-scope/OUTLINE.md",
+      "line": 14,
+      "column": 61,
+      "range": [
+        230,
+        233
+      ],
+      "actual": "付ける",
+      "expected": "つける",
+      "context": "`function`文などはすべてそのスコープへ変数を宣言して値を関連付けるためです \t- @命名 関数などでブロックを使っているこれがいわゆるスコープ \t- @事実 スコープの中にある変数は外からア"
+    },
+    {
+      "file": "source/basic/object/README.md",
+      "line": 197,
+      "column": 33,
+      "range": [
+        4349,
+        4364
+      ],
+      "actual": "-destructuring}",
+      "expected": "}分割代入$2",
+      "context": "。  ## [ES2015] オブジェクトと分割代入 {#object-destructuring}  同じオブジェクトのプロパティに何度もアクセスする場合に、何度も`オブジェクト.プロパティ名`と書"
+    },
+    {
+      "file": "source/basic/operator/README.md",
+      "line": 728,
+      "column": 46,
+      "range": [
+        15158,
+        15173
+      ],
+      "actual": "#destructuring-",
+      "expected": "-分割代入$2",
+      "context": "5] 分割代入（Destructuring assignment） {#destructuring-assignment}  今まで見てきた代入演算子は1つの変数に値を代入するものでした。 分割代入を"
+    },
+    {
+      "file": "source/use-case/todoapp/form-event/README.md",
+      "line": 51,
+      "column": 12,
+      "range": [
+        1318,
+        1326
+      ],
+      "actual": "イベントハンドラ",
+      "expected": "イベントリスナー",
+      "context": "ントをリッスンするものという意味）と呼びます。 またイベントリスナーはイベントハンドラーとも呼ばれることがありますが、この書籍ではこの2つの言葉は同じ意味として扱います。  <!-- textlint"
+    }
+  ],
+  "migratedOnly": [
+    {
+      "file": "source/basic/function-declaration/OUTLINE.md",
+      "line": 109,
+      "column": 4,
+      "range": [
+        3050,
+        3063
+      ],
+      "actual": "Destructuring",
+      "expected": "分割代入",
+      "context": " })); // => \"接頭辞:文字列:カスタム\" ```  さらにDestructuring + デフォルト引数で次のようにも書けます。  ```js function wrapText(text"
+    },
+    {
+      "file": "source/basic/function-scope/OUTLINE.md",
+      "line": 366,
+      "column": 14,
+      "range": [
+        10009,
+        10014
+      ],
+      "actual": "クロージャ",
+      "expected": "クロージャー",
+      "context": " } doTask(task); ```  一度しか実行できない関数(クロージャが必要)  ```js // Before: グローバルにsubmmitedというフラグが見えている let submm"
+    },
+    {
+      "file": "source/basic/function-scope/OUTLINE.md",
+      "line": 461,
+      "column": 123,
+      "range": [
+        13330,
+        13340
+      ],
+      "actual": "ガーベジコレクション",
+      "expected": "ガベージコレクション",
+      "context": "されてガーベジコレクションによって回収されメモリ上から解放されます。(ガーベジコレクションの仕組みはJavaScriptのエンジンによって詳細が異なりますが、不要となったものを解放するのは同じです) "
+    },
+    {
+      "file": "source/basic/string-unicode/OUTLINE.md",
+      "line": 38,
+      "column": 37,
+      "range": [
+        934,
+        938
+      ],
+      "actual": "エディタ",
+      "expected": "エディター",
+      "context": "   - そのような際にはユニコードエスケープを使うことで安全に(どのエディタでも表示できるように)埋め込ます     - 例) ユニコードエスケープ - Code Unit !== Code Poi"
+    },
+    {
+      "file": "source/basic/string-unicode/README.md",
+      "line": 205,
+      "column": 21,
+      "range": [
+        6520,
+        6533
+      ],
+      "actual": "Destructuring",
+      "expected": "分割代入",
+      "context": "グが有効化されている正規表現 - 文字列のIteratorを扱うもの（Destructuring、`for...of`、`Array.from`静的メソッドなど）  これらのCode Pointを扱う"
+    },
+    {
+      "file": "source/use-case/todoapp/OUTLINE.md",
+      "line": 80,
+      "column": 15,
+      "range": [
+        1214,
+        1217
+      ],
+      "actual": "サーバ",
+      "expected": "サーバー",
+      "context": "に役立つでしょう - エントリーポイント     - 目的: ローカルサーバでJavaScriptモジュールを読み込める     - JavaScriptのエントリーポイントについて     - エン"
+    },
+    {
+      "file": "source/use-case/todoapp/OUTLINE.md",
+      "line": 248,
+      "column": 7,
+      "range": [
+        8666,
+        8669
+      ],
+      "actual": "サーバ",
+      "expected": "サーバー",
+      "context": "。  - 静的HTML - CSS - ディレクトリ構造 - ローカルサーバ         - モジュールがCORSにかかるため - index.js     - App     - エントリーポイ"
+    },
+    {
+      "file": "source/use-case/todoapp/form-event/README.md",
+      "line": 51,
+      "column": 12,
+      "range": [
+        1318,
+        1327
+      ],
+      "actual": "イベントハンドラー",
+      "expected": "イベントリスナー",
+      "context": "ントをリッスンするものという意味）と呼びます。 またイベントリスナーはイベントハンドラーとも呼ばれることがありますが、この書籍ではこの2つの言葉は同じ意味として扱います。  <!-- textlint"
+    }
+  ],
+  "exactDifferences": [
+    {
+      "file": "source/basic/function-scope/OUTLINE.md",
+      "originalOnly": [],
+      "exactOnly": [
+        {
+          "line": 366,
+          "column": 14,
+          "range": [
+            10009,
+            10014
+          ],
+          "actual": "クロージャ",
+          "expected": "クロージャー",
+          "context": " } doTask(task); ```  一度しか実行できない関数(クロージャが必要)  ```js // Before: グローバルにsubmmitedというフラグが見えている let submm"
+        },
+        {
+          "line": 461,
+          "column": 123,
+          "range": [
+            13330,
+            13340
+          ],
+          "actual": "ガーベジコレクション",
+          "expected": "ガベージコレクション",
+          "context": "されてガーベジコレクションによって回収されメモリ上から解放されます。(ガーベジコレクションの仕組みはJavaScriptのエンジンによって詳細が異なりますが、不要となったものを解放するのは同じです) "
+        }
+      ],
+      "unexpected": false
+    },
+    {
+      "file": "source/basic/string-unicode/OUTLINE.md",
+      "originalOnly": [],
+      "exactOnly": [
+        {
+          "line": 38,
+          "column": 37,
+          "range": [
+            934,
+            938
+          ],
+          "actual": "エディタ",
+          "expected": "エディター",
+          "context": "   - そのような際にはユニコードエスケープを使うことで安全に(どのエディタでも表示できるように)埋め込ます     - 例) ユニコードエスケープ - Code Unit !== Code Poi"
+        }
+      ],
+      "unexpected": false
+    },
+    {
+      "file": "source/use-case/todoapp/OUTLINE.md",
+      "originalOnly": [],
+      "exactOnly": [
+        {
+          "line": 80,
+          "column": 15,
+          "range": [
+            1214,
+            1217
+          ],
+          "actual": "サーバ",
+          "expected": "サーバー",
+          "context": "に役立つでしょう - エントリーポイント     - 目的: ローカルサーバでJavaScriptモジュールを読み込める     - JavaScriptのエントリーポイントについて     - エン"
+        },
+        {
+          "line": 248,
+          "column": 7,
+          "range": [
+            8666,
+            8669
+          ],
+          "actual": "サーバ",
+          "expected": "サーバー",
+          "context": "。  - 静的HTML - CSS - ディレクトリ構造 - ローカルサーバ         - モジュールがCORSにかかるため - index.js     - App     - エントリーポイ"
+        }
+      ],
+      "unexpected": false
+    },
+    {
+      "file": "source/use-case/todoapp/form-event/README.md",
+      "originalOnly": [],
+      "exactOnly": [
+        {
+          "line": 51,
+          "column": 16,
+          "range": [
+            1322,
+            1326
+          ],
+          "actual": "ハンドラ",
+          "expected": "リスナー関数",
+          "context": "ッスンするものという意味）と呼びます。 またイベントリスナーはイベントハンドラーとも呼ばれることがありますが、この書籍ではこの2つの言葉は同じ意味として扱います。  <!-- textlint-ena"
+        }
+      ],
+      "unexpected": false
+    }
+  ],
+  "history": [
+    {
+      "commit": "615ef21925fd37042c5432869aab36d5dcc3f0e2",
+      "before": "匿名関数",
+      "after": "無名関数",
+      "cases": 16,
+      "passed": 16,
+      "failures": []
+    },
+    {
+      "commit": "3f690cc34b07dc2571dda0545230a0f3207eb337",
+      "before": "戻り値",
+      "after": "返り値",
+      "cases": 18,
+      "passed": 18,
+      "failures": []
+    }
+  ],
+  "corpusSha256": "8b41d15b40008969cf70389184d2cd28af87a4348fdd83fcd14bb923208ccfdc"
+}

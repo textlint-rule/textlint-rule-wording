@@ -1,0 +1,3 @@
+[hook "wording-checks"]
+    event = pre-commit
+    command = pnpm lint && pnpm format:check

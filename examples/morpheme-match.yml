@@ -1,0 +1,40 @@
+# textlint-rule-morpheme-match の公開テストにある表現を、品詞情報を使わずに移植。
+# 品詞・活用による一般化は行わない。出典と制約は docs/design.md を参照。
+version: 1
+language: ja
+rules:
+  - id: possible
+    patterns:
+      sequence: [する, こと, が, 可能, { regexp: "だ|だが|です", capture: ending }]
+    message: 「$&」は冗長な表現です。
+    specs:
+      - from: これは省略することが可能だが、省略しない。
+        errors: 1
+      - from: これは省略することが可能です。
+        errors: 1
+  - id: can
+    patterns:
+      sequence: [する, こと, が, { regexp: "でき|できる", capture: verb }, { regexp: "ます|。", capture: ending }]
+    expected: $<verb>$<ending>
+    specs:
+      - from: 必要なら解析することができます。
+        to: 必要なら解析できます。
+      - from: 人は1人では育つことができない
+        errors: 0
+  - id: say
+    patterns: であると言えます
+    message: 「である」または「と言えます」を省けないか確認してください。
+  - id: perform
+    patterns: 確認を行わなければ
+    suggestions: [確認しなければ]
+  - id: think
+    patterns: であると考えている
+    message: 簡潔な表現にできないか確認してください。
+  - id: variable
+    patterns: [可変する, 可変すると]
+    message: 「可変する」という使い方を確認してください。
+    specs:
+      - from: ウインドウ幅が可変すると
+        errors: 1
+      - from: 長さは可変だ
+        errors: 0

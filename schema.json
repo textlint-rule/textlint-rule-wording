@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "textlint-rule-wording dictionary",
+  "description": "Patterns are literal strings with Intl.Segmenter boundaries, explicit sequences, or explicit regular expressions.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ignoreCase": {
+      "type": "boolean"
+    },
+    "normalize": {
+      "enum": [false, "NFC", "NFKC"]
+    },
+    "whitespace": {
+      "enum": ["exact", "flexible"]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "imports": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ignoreRules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "disableImports": {
+                "type": "boolean"
+              }
+            },
+            "required": ["path"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": ["version"],
+  "additionalProperties": false,
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ignoreCase": {
+          "type": "boolean"
+        },
+        "normalize": {
+          "enum": [false, "NFC", "NFKC"]
+        },
+        "whitespace": {
+          "enum": ["exact", "flexible"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patterns": {
+          "$ref": "#/$defs/patterns"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["text", "message"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "except": {
+          "$ref": "#/$defs/patterns"
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suggestions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["from"],
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": ["to"]
+              },
+              {
+                "required": ["errors"]
+              },
+              {
+                "required": ["suggestions"]
+              }
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": ["patterns"]
+            },
+            {
+              "required": ["expected"],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "required": ["expected"]
+            },
+            {
+              "required": ["message"]
+            },
+            {
+              "required": ["suggestions"]
+            }
+          ]
+        },
+        {
+          "if": {
+            "not": {
+              "required": ["expected"]
+            }
+          },
+          "then": {
+            "properties": {
+              "specs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "suggestions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["from"],
+                  "additionalProperties": false,
+                  "anyOf": [
+                    {
+                      "required": ["errors"]
+                    },
+                    {
+                      "required": ["suggestions"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "token": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "regexp": {
+              "type": "string",
+              "minLength": 1
+            },
+            "flags": {
+              "type": "string"
+            },
+            "capture": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["regexp"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "const": true
+            },
+            "capture": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["any"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pattern": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "literal": {
+              "type": "string",
+              "minLength": 1
+            },
+            "boundary": {
+              "enum": ["word", "none"]
+            }
+          },
+          "required": ["literal"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "regexp": {
+              "type": "string",
+              "minLength": 1
+            },
+            "flags": {
+              "type": "string"
+            },
+            "boundary": {
+              "enum": ["word", "none"]
+            },
+            "captureEmpty": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": ["regexp"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/token"
+                  },
+                  "minItems": 1
+                }
+              ]
+            },
+            "separator": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": ["sequence"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "patterns": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pattern"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pattern"
+          },
+          "minItems": 1
+        }
+      ]
+    }
+  }
+}

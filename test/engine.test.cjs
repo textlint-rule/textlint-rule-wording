@@ -1,0 +1,327 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { WordingEngine } = require("../lib/engine.js");
+
+const cases = [
+    [
+        "Japanese word boundary",
+        { patterns: "猫", expected: "犬" },
+        "吾輩は猫である。子猫と山猫。",
+        "吾輩は犬である。子猫と山猫。"
+    ],
+    [
+        "Japanese phrase",
+        { patterns: "猫である。", expected: "犬です。" },
+        "吾輩は猫である。子猫である。",
+        "吾輩は犬です。子猫である。"
+    ],
+    [
+        "English word boundary",
+        { language: "en", patterns: "comp", expected: "component" },
+        "comp, component, accompany, comp.",
+        "component, component, accompany, component."
+    ],
+    [
+        "English phrase",
+        { language: "en", patterns: "a lot of", expected: "many" },
+        "a lot of words; a lottery",
+        "many words; a lottery"
+    ],
+    ["exact whitespace", { patterns: "a lot of", expected: "many" }, "a  lot of", "a  lot of"],
+    [
+        "flexible horizontal whitespace",
+        { patterns: "a lot of", whitespace: "flexible", expected: "many" },
+        "a \t lot\tof; a\nlot of",
+        "many; a\nlot of"
+    ],
+    [
+        "punctuation is not whitespace",
+        { patterns: "a lot", whitespace: "flexible", expected: "many" },
+        "a, lot",
+        "a, lot"
+    ],
+    ["literal pipe", { patterns: "a|b", expected: "c" }, "a|b a b", "c a b"],
+    ["literal regex-looking string", { patterns: "/comp/i", expected: "x" }, "/comp/i comp", "x comp"],
+    [
+        "punctuation in technical words",
+        { patterns: "Node.js", expected: "Node" },
+        "Node.js is not NodeXjs",
+        "Node is not NodeXjs"
+    ],
+    [
+        "canonical shorthand",
+        { expected: "jQuery" },
+        "jquery ＪＱＵＥＲＹ jQuery jqueryPlugin",
+        "jQuery jQuery jQuery jqueryPlugin"
+    ],
+    ["case-sensitive strings", { patterns: "comp", expected: "component" }, "Comp comp", "Comp component"],
+    [
+        "explicit ignoreCase",
+        { patterns: "comp", ignoreCase: true, expected: "component" },
+        "Comp COMP comp",
+        "component component component"
+    ],
+    [
+        "Turkish case mapping",
+        { language: "tr", patterns: "istanbul", ignoreCase: true, expected: "İstanbul" },
+        "İSTANBUL istanbul",
+        "İstanbul İstanbul"
+    ],
+    ["Greek contextual case", { language: "el", patterns: "ος", ignoreCase: true, expected: "σωστό" }, "ΟΣ", "σωστό"],
+    ["NFC offsets", { patterns: "café", expected: "coffee" }, "😀 cafe\u0301!", "😀 coffee!"],
+    ["NFKC expansion offsets", { patterns: "リットル", normalize: "NFKC", expected: "L" }, "😀㍑！", "😀L！"],
+    [
+        "no partial match inside an expansion",
+        { patterns: { literal: "リッ", boundary: "none" }, normalize: "NFKC", expected: "L" },
+        "㍑",
+        "㍑"
+    ],
+    ["normalization disabled", { patterns: "café", normalize: false, expected: "coffee" }, "cafe\u0301", "cafe\u0301"],
+    ["empty replacement", { patterns: "very", expected: "" }, "very good", " good"],
+    ["explicit substring", { patterns: { literal: "猫", boundary: "none" }, expected: "犬" }, "子猫", "子犬"],
+    [
+        "sequence",
+        { patterns: { sequence: "猫|で|ある|。" }, expected: "犬です。" },
+        "吾輩は猫である。子猫である。",
+        "吾輩は犬です。子猫である。"
+    ],
+    ["sequence boundaries are exact", { patterns: { sequence: "子|猫" }, expected: "犬" }, "子猫", "子猫"],
+    [
+        "custom separator",
+        { patterns: { sequence: "猫/で/ある/。", separator: "/" }, expected: "犬です。" },
+        "猫である。",
+        "犬です。"
+    ],
+    ["array sequence with literal pipe", { patterns: { sequence: ["a", "|", "b"] }, expected: "c" }, "a|b", "c"],
+    [
+        "English sequence preserves spaces",
+        { patterns: { sequence: ["a", " ", "lot"] }, expected: "many" },
+        "a lot",
+        "many"
+    ],
+    [
+        "named sequence capture",
+        {
+            patterns: { sequence: ["する", "こと", "が", "可能", { regexp: "だ|です", capture: "ending" }] },
+            expected: "できるの$<ending>"
+        },
+        "することが可能です。",
+        "できるのです。"
+    ],
+    [
+        "numeric sequence capture",
+        { patterns: { sequence: ["猫", { any: true, capture: "particle" }] }, expected: "犬$1" },
+        "猫は",
+        "犬は"
+    ],
+    [
+        "regexp capture",
+        { patterns: { regexp: "ECMAScript([0-9]+)" }, expected: "ECMAScript $1" },
+        "ECMAScript2015",
+        "ECMAScript 2015"
+    ],
+    ["regexp backreferences", { patterns: { regexp: "(foo)\\1" }, expected: "$1" }, "foofoo", "foo"],
+    ["regexp named capture", { patterns: { regexp: "(?<name>foo)" }, expected: "$<name>bar" }, "foo", "foobar"],
+    [
+        "unknown named capture follows JavaScript semantics",
+        { patterns: { regexp: "(?<name>foo)" }, expected: "$<missing>$<constructor>bar" },
+        "foo",
+        "bar"
+    ],
+    ["regexp optional capture", { patterns: { regexp: "(foo)?bar" }, expected: "$1baz" }, "bar", "baz"],
+    [
+        "replacement dollar semantics",
+        { patterns: { regexp: "(foo)" }, expected: "$$ $& $1 $2 $12" },
+        "foo",
+        "$ foo foo $2 foo2"
+    ],
+    [
+        "regexp boundary is explicit",
+        { patterns: { regexp: "comp", boundary: "word" }, expected: "component" },
+        "comp component",
+        "component component"
+    ],
+    [
+        "regexp exact raw input",
+        { patterns: { regexp: "Comp", flags: "i" }, expected: "component" },
+        "COMP",
+        "component"
+    ],
+    [
+        "negative lookahead",
+        { patterns: { regexp: "サーバ(?!ー)" }, expected: "サーバー" },
+        "サーバとサーバー",
+        "サーバーとサーバー"
+    ],
+    ["captureEmpty", { patterns: { regexp: "(記)?事", captureEmpty: 1 }, expected: "こと" }, "記事と事", "記事とこと"],
+    [
+        "exception for a split compound",
+        { patterns: "フィルタ", except: "フィルタリング", expected: "フィルター" },
+        "フィルタとフィルタリング",
+        "フィルターとフィルタリング"
+    ],
+    [
+        "exceptions only skip overlapping occurrences",
+        { patterns: "猫", except: "猫の手", expected: "犬" },
+        "猫の手と猫",
+        "猫の手と犬"
+    ],
+    ["longest alternative", { patterns: ["foo", "foo bar"], expected: "baz" }, "foo bar", "baz"],
+    [
+        "canonical shields shorter alternative",
+        { patterns: [{ literal: "foo", boundary: "none" }, "foobar"], expected: "foobar" },
+        "foobar",
+        "foobar"
+    ],
+    ["all occurrences", { patterns: "foo", expected: "bar" }, "foo foo\nfoo", "bar bar\nbar"]
+];
+for (const [name, rule, input, output] of cases) {
+    test(name, () => assert.equal(new WordingEngine([rule]).fix(input), output));
+}
+
+test("report-only rules have no automatic fix", () => {
+    const engine = new WordingEngine([{ patterns: "obviously", message: "Explain why." }]);
+    assert.equal(engine.fix("obviously"), "obviously");
+    assert.equal(engine.find("obviously")[0].expected, undefined);
+    assert.equal(engine.find("obviously")[0].message, "Explain why.");
+});
+test("suggestions do not become automatic fixes", () => {
+    const engine = new WordingEngine([
+        { patterns: "適応", message: "意味を確認", suggestions: ["適用", { text: "対応", message: "対応を検討" }] }
+    ]);
+    assert.equal(engine.fix("適応"), "適応");
+    assert.deepEqual(engine.find("適応")[0].suggestions, [
+        { text: "適用", message: "適応 => 適用" },
+        { text: "対応", message: "対応を検討" }
+    ]);
+});
+test("messages and suggestions expand original captures", () => {
+    const engine = new WordingEngine([
+        {
+            patterns: { sequence: ["可能", { any: true, capture: "ending" }] },
+            message: "$& ($<ending>)",
+            suggestions: ["できます$1"]
+        }
+    ]);
+    assert.equal(engine.find("可能です")[0].message, "可能です (です)");
+    assert.equal(engine.find("可能です")[0].suggestions[0].text, "できますです");
+});
+test("positions remain UTF-16 indices after emoji, decomposed accents and CRLF", () => {
+    const input = "😀\r\ncafe\u0301 comp";
+    const findings = new WordingEngine([
+        { patterns: "café", expected: "☕" },
+        { patterns: "comp", expected: "component" }
+    ]).find(input);
+    assert.deepEqual(
+        findings.map((f) => f.range),
+        [
+            [4, 9],
+            [10, 14]
+        ]
+    );
+    for (const f of findings) assert.equal(input.slice(...f.range), f.actual);
+});
+test("overlapping diagnostics remain visible; only disjoint fixes are applied", () => {
+    const engine = new WordingEngine([
+        { patterns: "foo", expected: "short" },
+        { patterns: "foo bar", expected: "long" }
+    ]);
+    assert.equal(engine.find("foo bar").length, 2);
+    assert.equal(engine.fix("foo bar"), "long");
+});
+test("identical diagnostics from duplicate rules are collapsed", () => {
+    const r = { patterns: "foo", expected: "bar" };
+    assert.equal(new WordingEngine([r, r]).find("foo").length, 1);
+});
+test("matching is reusable and does not retain regexp lastIndex", () => {
+    const engine = new WordingEngine([{ patterns: { regexp: "foo" }, expected: "bar" }]);
+    for (let n = 0; n < 3; n++) assert.equal(engine.fix("foo foo"), "bar bar");
+});
+test("specs verify detection, fixing, suggestions and no-match examples", () => {
+    new WordingEngine([
+        {
+            patterns: "foo",
+            expected: "bar",
+            specs: [
+                { from: "foo", to: "bar", errors: 1 },
+                { from: "foobar", to: "foobar", errors: 0 }
+            ]
+        }
+    ]);
+    new WordingEngine([
+        { patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", to: "foo", errors: 1, suggestions: ["bar"] }] }
+    ]);
+    new WordingEngine([{ patterns: "foo", message: "review", specs: [{ from: "foo", errors: 1 }] }]);
+    assert.throws(
+        () => new WordingEngine([{ patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }]),
+        /specs\[0\] failed/
+    );
+    assert.throws(
+        () => new WordingEngine([{ patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", errors: 0 }] }]),
+        /failed/
+    );
+});
+const invalid = [
+    null,
+    {},
+    { patterns: "" },
+    { patterns: [] },
+    { expected: "" },
+    { patterns: "foo" },
+    { patterns: "foo", expected: false },
+    { patterns: "foo", suggestions: [] },
+    { patterns: "foo", suggestions: [null] },
+    { patterns: "foo", message: "" },
+    { patterns: "foo", expected: "x", ignoreCase: "false" },
+    { expected: "x", normalize: "nfc" },
+    { expected: "x", language: "made_up" },
+    { expected: "x", language: "zz" },
+    { expected: "x", whitespace: "all" },
+    { patterns: { regexp: "(" }, expected: "x" },
+    { patterns: { regexp: "x", flags: "gg" }, expected: "x" },
+    { patterns: { regexp: "x*" }, expected: "x" },
+    { patterns: { sequence: "a||b" }, expected: "x" },
+    { patterns: { sequence: [] }, expected: "x" },
+    { patterns: { sequence: [null] }, expected: "x" },
+    { patterns: { sequence: [{ any: false }] }, expected: "x" },
+    {
+        patterns: {
+            sequence: [
+                { any: true, capture: "x" },
+                { any: true, capture: "x" }
+            ]
+        },
+        expected: "x"
+    },
+    { patterns: { literal: "a", regexp: "b" }, expected: "x" },
+    { patterns: { literal: "a", boundary: "auto" }, expected: "x" },
+    { patterns: "a", except: [], expected: "x" },
+    { patterns: "a", expected: "x", unknown: true },
+    { patterns: "a", expected: "x", specs: [{ from: "a" }] },
+    { patterns: "a", message: "x", specs: [{ from: "a", to: "a" }] },
+    { patterns: "a", expected: "x", specs: [{ from: "a", errors: -1 }] }
+];
+for (const [i, rule] of invalid.entries())
+    test(`invalid rule ${i + 1} fails early`, () => assert.throws(() => new WordingEngine([rule])));
+test("context-dependent zero-width patterns fail instead of looping", () => {
+    const engine = new WordingEngine([{ patterns: { regexp: "(?=foo)" }, expected: "x" }]);
+    assert.throws(() => engine.find("foo"), /zero-width/);
+});
+test("duplicate explicit IDs fail", () =>
+    assert.throws(
+        () =>
+            new WordingEngine([
+                { id: "x", expected: "foo" },
+                { id: "x", expected: "bar" }
+            ]),
+        /Duplicate/
+    ));
+test("missing Intl.Segmenter gives an actionable error", () => {
+    const saved = Intl.Segmenter;
+    try {
+        Intl.Segmenter = undefined;
+        assert.throws(() => new WordingEngine([]), /Intl.Segmenter/);
+    } finally {
+        Intl.Segmenter = saved;
+    }
+});

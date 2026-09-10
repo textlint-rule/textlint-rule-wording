@@ -1,0 +1,27 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const Ajv = require("ajv/dist/2020");
+const fs = require("node:fs");
+const { parse } = require("yaml");
+const validate = new Ajv({ strict: false }).compile(require("../schema.json"));
+for (const file of [
+    "examples/wording.yml",
+    "examples/js-primer.yml",
+    "examples/morpheme-match.yml",
+    "test/fixtures/js-primer-exact.json"
+]) {
+    test(`schema validates ${file}`, () =>
+        assert.ok(validate(parse(fs.readFileSync(file, "utf8"))), JSON.stringify(validate.errors)));
+}
+for (const rule of [
+    { patterns: "foo" },
+    { patterns: [], expected: "bar" },
+    { patterns: "foo", suggestons: ["bar"] },
+    { patterns: "foo", expected: false },
+    { patterns: { sequence: [] }, expected: "bar" },
+    { patterns: "foo", suggestions: [] },
+    { patterns: "foo", message: "review", specs: [{ from: "foo", to: "foo" }] }
+]) {
+    test(`schema rejects invalid rule ${JSON.stringify(rule)}`, () =>
+        assert.equal(validate({ version: 1, rules: [rule] }), false));
+}
