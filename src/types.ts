@@ -7,7 +7,7 @@ export type Pattern =
     | string
     | { literal: string; boundary?: Boundary }
     | { sequence: string | TokenPattern[]; separator?: string }
-    | { regexp: string; flags?: string; boundary?: Boundary; captureEmpty?: number };
+    | { regexp: string; flags?: string; boundary?: Boundary };
 export type Patterns = Pattern | Pattern[];
 export interface MatchOptions {
     /** BCP 47 language tag. Defaults to ja, independent of the machine's locale. */

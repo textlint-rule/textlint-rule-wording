@@ -1,23 +1,12 @@
 import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { parseDocument } from "yaml";
+import { parseDictionary } from "./dictionary-parser.js";
+export { parseDictionary } from "./dictionary-parser.js";
 import type { Dictionary, MatchOptions, WordingOptions, WordingRule } from "./types.js";
-import { validateDictionary, validateOptions } from "./validation.js";
+import { validateOptions } from "./validation.js";
 import { matchOptions } from "./engine.js";
 export type * from "./types.js";
-
-export function parseDictionary(text: string, source = "dictionary"): Dictionary {
-    try {
-        const document = parseDocument(text, { uniqueKeys: true });
-        if (document.errors.length > 0) throw document.errors[0];
-        const value: unknown = document.toJS({ maxAliasCount: 100 });
-        validateDictionary(value, source);
-        return value;
-    } catch (error) {
-        throw new Error(`${source}: ${(error as Error).message}`, { cause: error });
-    }
-}
 
 function expandHome(file: string): string {
     return file.replace(/^~(?=$|[/\\])/, os.homedir());

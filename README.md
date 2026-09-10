@@ -1,8 +1,10 @@
 # textlint-rule-wording
 
-`Intl.Segmenter` の単語境界で表現を照合する、辞書ベースのtextlintルールです。
-日本語と英語などの言語指定、検出だけのルール、自動修正、選択式の修正候補に対応します。
-辞書に組み込んだテストで、検出したい文と検出したくない文を確認できます。
+English | [日本語](README.ja.md)
+
+A dictionary-based textlint rule that matches phrases using `Intl.Segmenter` word boundaries.
+It supports language-specific matching, report-only rules, automatic fixes, and suggestions.
+Embedded dictionary tests let you check both intended matches and similar phrases that should stay unchanged.
 
 ```yaml
 version: 1
@@ -28,26 +30,25 @@ rules:
       expected: component
 ```
 
-設計の出発点は[PRH Issue #133のコメント](https://github.com/textlint-rule/textlint-rule-prh/issues/133#issuecomment-5388962156)です。
-[辞書形式の判断理由](docs/design.md)、[js-primerの移植と比較結果](docs/js-primer-migration.md)も参照してください。
+The design started with [this comment on PRH Issue #133](https://github.com/textlint-rule/textlint-rule-prh/issues/133#issuecomment-5388962156).
+See the [dictionary design notes](docs/design.md) and [js-primer migration and comparison](docs/js-primer-migration.md) for the reasoning and validation results (in Japanese).
 
-## インストール
+## Installation
 
-Node.js 22以上のfull ICU環境と、textlint 15.3.0以上が必要です。
-利用するプロジェクトに、textlintとこのルールをインストールします。
+Requires Node.js 22 or later with full ICU and textlint 15.3.0 or later.
+Install textlint and this rule in the project where you want to use them:
 
 ```sh
 pnpm add --save-dev textlint textlint-rule-wording
 ```
 
-現在はnpm公開前です。上のコマンドは公開後に利用できます。
-公開前のコードをローカルで試す手順は、末尾の[開発と検証](#開発と検証)を参照してください。
+This package has not been published to npm yet. The command above will work after publication.
+To try the current code locally, see [Development and verification](#development-and-verification) at the end of this README.
 
-## 使い方
+## Usage
 
-冒頭の辞書例を `wording.yml` として保存します。
-`.textlintrc.json` に辞書ファイルを指定します。
-相対パスの基準はこの設定ファイルのディレクトリです。絶対パスと `~/` にも対応します。
+Save the dictionary above as `wording.yml`, then reference it in `.textlintrc.json`.
+Relative dictionary paths resolve from the configuration file's directory. Absolute paths and `~/` paths also work.
 
 ```json
 {
@@ -64,40 +65,48 @@ pnpm exec textlint document.md
 pnpm exec textlint --fix document.md
 ```
 
-辞書はYAMLとJSONに対応します。
-`rules` オプションにルール配列を直接渡すことや、`ruleContents` にYAML文字列の配列を渡すこともできます。
-ファイル、文字列、直接指定の順に読み込みます。ルールの `id` を指定する場合は重複を認めません。
+Dictionaries can be YAML or JSON.
+You can also pass rule objects through `rules`, or YAML/JSON strings through `ruleContents`.
+Rules load in this order: files, dictionary strings, then inline rules. Explicit rule IDs must be unique.
 
-## `patterns` の書き方
+## Pattern formats
 
-| 書式                                          | 意味                                                           |
-| --------------------------------------------- | -------------------------------------------------------------- |
-| `patterns: 猫である。`                        | 文字列が一致し、その先頭と末尾が単語の境界にある箇所           |
-| `patterns: [サーバ, サーバー]`                | いずれかの文字列に一致する箇所                                 |
-| `patterns: { sequence: "猫\|で\|ある\|。" }`  | 指定した区切りが `Intl.Segmenter` の区切りと完全に一致する箇所 |
-| `patterns: { regexp: "ECMAScript([0-9]+)" }`  | 正規表現で一致する箇所。単語境界の制約は既定では付けない       |
-| `patterns: { literal: "猫", boundary: none }` | 単語の途中も含む、明示的な部分一致                             |
+| Format                                        | Meaning                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `patterns: 猫である。`                        | A literal phrase whose start and end are word boundaries              |
+| `patterns: [サーバ, サーバー]`                | Any of the alternatives                                               |
+| `patterns: { sequence: "猫\|で\|ある\|。" }`  | A sequence whose boundaries exactly match those from `Intl.Segmenter` |
+| `patterns: { regexp: "ECMAScript([0-9]+)" }`  | A regular expression, without word boundary constraints by default    |
+| `patterns: { literal: "猫", boundary: none }` | Explicit substring matching, including matches within a word          |
 
-通常は文字列で書けます。英語の `a lot of` なども、そのままの表現を指定します。
-文字列の `|`、`/`、`.` は普通の文字として扱います。PRHの `/pattern/i` 形式を文字列として渡しても、正規表現にはなりません。
-配列は候補の列挙です。1つの区切り列を書くときは `sequence` を使います。
+Use plain strings for ordinary phrases, including English phrases such as `a lot of`.
+Characters such as `|`, `/`, and `.` remain literal. A string like PRH's `/pattern/i` is not treated as a regular expression.
+A `patterns` array lists alternatives; use `sequence` for a consecutive series of segments.
+The [format fixtures](test/fixtures/formats/README.md) show each format alongside input, fixed output, and expected diagnostics.
 
-文字列による照合は、表現の両端の境界を確認します。途中の区切りは固定しません。
-同じ文字列でも文脈によって途中の区切り方が変わる場合があるためです。
-同じルール内で一致が重なる場合は、左から確認し、同じ位置では長い一致を優先します。
+Literal phrases require boundaries only at their start and end. Their internal segmentation is not fixed because context can change where segments break.
+Within one rule, overlapping matches are processed from left to right, preferring the longest match at the same position.
 
-### 区切りの確認とキャプチャ
+### Inspecting segments and capturing text
 
-インストール後は `wording` コマンドで実際の区切りを確認できます。
+After installation, use the `textlint-rule-wording` command to inspect segmentation:
 
 ```sh
-pnpm exec wording segment '吾輩は猫である。' --language ja
+pnpm exec textlint-rule-wording segment '吾輩は猫である。' --language ja
 # ["吾輩", "は", "猫", "で", "ある", "。"]
-pnpm exec wording segment 'This comp works.' --language en --detail
+pnpm exec textlint-rule-wording segment 'This comp works.' --language en --detail
 ```
 
-`--detail` は各区切りの文字列、UTF-16での開始・終了位置、`isWordLike` をJSONで出します。
-区切りを明示したい場合は文字列か配列を使います。区切り文字の既定値は `|` で、`separator` で変更できます。
+`--detail` returns each segment, its UTF-16 start/end offsets, and `isWordLike` as JSON.
+An explicit sequence can be a string or an array. The default separator is `|`; use `separator` to change it.
+
+```yaml
+patterns:
+    sequence: "する|こと|が|可能|です"
+message: 「$&」を簡潔な表現にできないか確認してください。
+```
+
+Use an array when part of the sequence needs a regular expression or a capture:
 
 ```yaml
 patterns:
@@ -111,12 +120,12 @@ patterns:
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-配列の要素には文字列、`{ regexp: "…", flags: "i", capture: ending }`、`{ any: true, capture: ending }` を使えます。
-正規表現は1つの区切り全体に一致する場合に限ります。`any` は空白や句読点を含む任意の1区切りです。
-英語の空白も1区切りなので、`sequence: [a, " ", lot]` のように書きます。
-`capture` で記憶した文字列は、`expected`、`message`、`suggestions` で `$<ending>`、または記憶した順に `$1`、`$2` として参照できます。
+Array elements can be strings, `{ regexp: "…", flags: "i", capture: ending }`, or `{ any: true, capture: ending }`.
+A token regexp must match one entire segment. `any` matches any single segment, including whitespace or punctuation.
+English spaces are segments too: use `sequence: [a, " ", lot]` for an explicit sequence.
+Refer to captured text in `expected`, `message`, and `suggestions` using `$<ending>`, or `$1`, `$2`, etc. in capture order.
 
-### 正規表現
+### Regular expressions
 
 ```yaml
 patterns:
@@ -124,50 +133,167 @@ patterns:
 expected: ECMAScript $1
 ```
 
-`regexp` には `/` で囲まないJavaScript正規表現のソースを書きます。
-`flags` で `i`、`m`、`s` などを指定できます。`u` または `v` がなければ `u` を付けます。
-全件検索はルール側で行うので、`g` と `y` は指定しません。空文字列への一致はエラーにします。
-`boundary: word` を指定すると、正規表現の一致にも `Intl.Segmenter` の境界を要求します。
+Write JavaScript regexp source without surrounding `/` delimiters.
+Use `flags` for options such as `i`, `m`, and `s`. The engine adds `u` unless `u` or `v` is present.
+Do not specify `g` or `y`; the rule searches for all matches itself. Zero-width matches cause an error.
+Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matches.
 
-正規表現は元の文字列を直接調べます。`ignoreCase`、`normalize`、`whitespace` は文字列パターン用なので、正規表現の大小文字は `flags: i`、空白は `\s` などで指定してください。
-候補ごとにキャプチャ番号は独立しています。`$1`〜`$99`、`$<name>`、`$&`、`$$`、前後の文字列を表すJavaScriptの置換記法に対応します。
-PRHの `regexpMustEmpty: $1` に相当する条件は、正規表現の `captureEmpty: 1` で指定できます。
+Regexps operate on the original text. `ignoreCase`, `normalize`, and `whitespace` affect literal matching; for regexps, use flags such as `i` and patterns such as `\s` instead.
+Capture numbering is independent for each alternative. Replacements support `$1`–`$99`, `$<name>`, `$&`, `$$`, and JavaScript's prefix/suffix substitutions.
+Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: { regexp: "記事" }` excludes the `事` inside `記事`.
 
-## 検出・自動修正・候補
+### Complete format examples
 
-| 指定          | 動作                                             |
-| ------------- | ------------------------------------------------ |
-| `message`     | 検出してメッセージを出す。自動修正しない         |
-| `expected`    | 一致範囲を自動修正できる。空文字列なら削除       |
-| `suggestions` | ユーザーが選択できる候補。`--fix` では適用しない |
+This dictionary demonstrates alternatives and exceptions, both sequence forms, a custom separator, token captures, regular expressions, explicit substring matching, English spacing and case, canonical spelling, report-only rules, suggestions, and deletion.
+Each rule includes a `specs` example. These examples are intentionally independent; use the rules relevant to your writing style.
 
-これらは併記できます。`message` を省略した場合は既定のメッセージを出します。
-`suggestions` の要素は文字列か、`{ text: "置換後", message: "候補の説明" }` です。
-候補はtextlintのSuggestion APIに渡します。表示方法は利用するエディターや出力形式に依存します。
+```yaml
+version: 1
+language: ja
+rules:
+    - id: alternatives-with-exceptions
+      patterns: [フィルタ, フィルター]
+      expected: フィルター
+      except: フィルタリング
+      specs:
+          - from: フィルタとフィルタリング
+            to: フィルターとフィルタリング
 
-一致結果が `expected` と同じ場合は報告しません。
-異なるルールの重なった指摘はどちらも報告します。自動修正では左側から、同じ位置なら長い範囲を優先し、同じ範囲なら辞書順を使います。
-重なる修正を一度に適用せず、同じ内容の指摘は重複を除きます。
-エンジンの `fix()` とtextlintの1回の実行は1パスです。矛盾する辞書を自動で解決することはしません。
+    - id: sequence-string
+      patterns:
+          sequence: "猫|で|ある|。"
+      expected: 猫です。
+      specs:
+          - from: 猫である。子猫である。
+            to: 猫です。子猫である。
 
-## 言語と表記のオプション
+    - id: custom-separator
+      language: en
+      patterns:
+          sequence: "a/ /lot/ /of"
+          separator: "/"
+      expected: many
+      specs:
+          - from: a lot of items
+            to: many items
 
-| オプション   | 既定値  | 用途                                                          |
-| ------------ | ------- | ------------------------------------------------------------- |
-| `language`   | `ja`    | `ja`、`en`、`en-US`、`tr` など、BCP 47の言語タグ              |
-| `ignoreCase` | `false` | 言語を考慮して小文字にしてから照合                            |
-| `normalize`  | `NFC`   | `false`、`NFC`、`NFKC`。比較時のUnicode正規化                 |
-| `whitespace` | `exact` | `flexible` なら連続する横方向の空白を同一視。改行はまたがない |
+    - id: sequence-regexp
+      patterns:
+          sequence: [する, こと, が, 可能, { regexp: "だ|です", capture: ending }]
+      message: "語尾「$<ending>」を含む表現を見直してください。"
+      specs:
+          - from: 省略することが可能です。
+            errors: 1
 
-設定はtextlintのオプション、辞書、個別ルールの順に上書きできます。
-言語の自動推定はしません。指定した言語を実行環境がサポートしない場合は読み込みエラーにします。
-同じ辞書内でも、日本語と英語のルールを別々の言語設定で書けます。
+    - id: any-segment
+      patterns:
+          sequence: [猫, { any: true, capture: particle }]
+      expected: 犬$<particle>
+      specs:
+          - from: 猫は眠る。
+            to: 犬は眠る。
 
-`patterns` を省略して `expected: jQuery` だけを書くと、大小文字と全角・半角をそろえるため、既定では `ignoreCase: true` と `normalize: NFKC` を使います。
-明示したオプションがあればそちらを優先します。通常のパターンにも `normalize: NFKC` を付けられますが、互換文字を広く同一視するので辞書のテストで意図を確認してください。
-正規化後の文字数が変わっても、指摘と修正の位置は元の文字列に対応します。
+    - id: regexp-capture
+      language: en
+      patterns:
+          regexp: ECMAScript([0-9]+)
+          flags: i
+          boundary: word
+      expected: ECMAScript $1
+      specs:
+          - from: ecmascript2015 / XECMAScript2015
+            to: ECMAScript 2015 / XECMAScript2015
 
-### 例外
+    - id: explicit-substring
+      patterns: { literal: ネコ, boundary: none }
+      expected: 猫
+      specs:
+          - from: 子ネコ
+            to: 子猫
+
+    - id: english-phrase
+      language: en
+      patterns: a lot of
+      ignoreCase: true
+      whitespace: flexible
+      expected: many
+      specs:
+          - from: A   LOT OF items
+            to: many items
+
+    - id: canonical-spelling
+      expected: jQuery
+      specs:
+          - from: JQUERYとｊＱｕｅｒｙ
+            to: jQueryとjQuery
+
+    - id: report-only
+      patterns: [絶対, 絶対に]
+      message: 断定の根拠を確認してください。
+      specs:
+          - from: 絶対に成功する。
+            errors: 1
+
+    - id: suggestions-only
+      patterns: を適応
+      message: 文脈に合う言葉を選んでください。
+      suggestions:
+          - を適用
+          - text: に対応
+            message: 対応関係を表す場合はこちらを使います。
+      specs:
+          - from: ルールを適応する。
+            to: ルールを適応する。
+            errors: 1
+            suggestions: [を適用, に対応]
+
+    - id: delete-word
+      language: en
+      patterns: very
+      expected: ""
+      specs:
+          - from: very
+            to: ""
+```
+
+The same dictionary is available as [examples/formats.yml](examples/formats.yml). Validate it with `textlint-rule-wording check examples/formats.yml`.
+For the full Markdown input, fixed output, and diagnostic ranges for each format, see the [format fixtures](test/fixtures/formats/README.md).
+
+## Reporting, fixes, and suggestions
+
+| Property      | Behavior                                                               |
+| ------------- | ---------------------------------------------------------------------- |
+| `message`     | Report a diagnostic without an automatic fix                           |
+| `expected`    | Replace the matched range; an empty string deletes it                  |
+| `suggestions` | Offer replacements for the user to choose; `--fix` does not apply them |
+
+These properties can be combined. The rule supplies a default diagnostic message when `message` is omitted.
+Each suggestion is a string or `{ text: "replacement", message: "explanation" }`.
+Suggestions use textlint's Suggestion API; their presentation depends on the editor or formatter.
+
+A match already equal to `expected` is not reported.
+Overlapping matches from different rules are both reported. Fixes prefer the leftmost match, then the longest match at the same position, then dictionary order for identical ranges.
+Overlapping fixes are not applied together, and identical diagnostics are deduplicated.
+The engine's `fix()` and a single textlint execution each perform one pass. They do not automatically resolve conflicting rules.
+
+## Language and matching options
+
+| Option       | Default | Purpose                                                                                  |
+| ------------ | ------- | ---------------------------------------------------------------------------------------- |
+| `language`   | `ja`    | A BCP 47 language tag, such as `ja`, `en`, `en-US`, or `tr`                              |
+| `ignoreCase` | `false` | Lowercase using the selected language before matching                                    |
+| `normalize`  | `NFC`   | Unicode normalization for comparison: `false`, `NFC`, or `NFKC`                          |
+| `whitespace` | `exact` | `flexible` treats horizontal whitespace runs as equivalent, without crossing line breaks |
+
+Options can be set at the textlint, dictionary, and individual rule levels; later levels override earlier ones.
+Language is not detected automatically. An unsupported language causes a loading error.
+Rules in the same dictionary can use different languages.
+
+Omitting `patterns` and writing only `expected: jQuery` enables spelling normalization with defaults of `ignoreCase: true` and `normalize: NFKC`.
+Explicit options take precedence. You can also use `normalize: NFKC` with ordinary patterns, but it equates a broad range of compatibility characters; use dictionary tests to verify the intended behavior.
+Diagnostics and fixes use offsets in the original text even when normalization changes its length.
+
+### Exceptions
 
 ```yaml
 patterns: フィルタ
@@ -175,10 +301,10 @@ expected: フィルター
 except: [フィルター, フィルタリング]
 ```
 
-`except` は `patterns` と同じ書式です。例外に一致する範囲と重なった指摘を除外します。
-現在のICUでは「フィルタリング」が「フィルタ」「リング」に分かれるため、単語境界だけではこの誤検知を防げません。
+`except` accepts the same formats as `patterns`. Any diagnostic overlapping an exception match is excluded.
+In the tested ICU versions, `フィルタリング` splits into `フィルタ` and `リング`, so word boundaries alone do not prevent this false positive.
 
-## 辞書の読み込みとテスト
+## Loading and testing dictionaries
 
 ```yaml
 version: 1
@@ -201,68 +327,106 @@ rules:
             errors: 0
 ```
 
-`imports` のパスは、それを書いた辞書ファイルからの相対パスです。
-取り込み先は取り込み元の言語などの既定値を引き継ぎ、独自の指定があれば上書きします。
-`ignoreRules` は除外するルールの `id`、`disableImports` はそのファイルからの再取り込みを止める指定です。
-循環参照、未知のプロパティ、重複したYAMLキー、不正な正規表現、テストの失敗は読み込みエラーにします。
+Import paths resolve relative to the dictionary declaring them.
+Imported dictionaries inherit defaults such as language from the importing dictionary and may override them.
+`ignoreRules` lists rule IDs to exclude; `disableImports` stops further imports from that file.
+Circular imports, unknown properties, duplicate YAML keys, invalid regexps, and failing specs cause loading errors.
 
-`specs` は各ルール単独で検証します。`to` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
-検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
-実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
+Each rule's `specs` run in isolation. `to` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.
+Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
+Test actual Markdown and interactions between multiple rules separately with textlint.
 
 ```sh
-pnpm exec wording check ./wording.yml
-pnpm exec wording --schema > wording.schema.json
+pnpm exec textlint-rule-wording check ./wording.yml
+pnpm exec textlint-rule-wording --schema > wording.schema.json
 ```
 
-[JSON Schema](schema.json)をエディターの入力補助に使えます。区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `wording check` で確認します。
+Use the [JSON Schema](schema.json) for editor assistance.
+`textlint-rule-wording check` validates segmentation, regexps, runtime language support, and dictionary specs.
 
-## Markdownの対象
+`textlint-rule-wording --help` contains a writing workflow and examples covering all formats, exceptions, captures, suggestions, and specs.
+When asking AI to write a dictionary, have it read this help and `--schema` first, then run `check` on the result.
+`segment --help` and `check --help` show the same reference.
 
-PRHと同じ既定値で `Str` ノードを調べます。
-リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には一致しません。
+## Markdown scope
 
-`checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
-`checkCodeComment: [js, javascript]` を指定した場合は、指定した言語ラベルのフェンス付きコードブロックをJavaScriptとして解析し、コメントの中だけを調べます。
-コードが解析できない場合は除外し、`debug: true` なら解析エラーを報告します。
-文書内での無効化はtextlintのフィルタールールを使ってください。
+The rule checks `Str` nodes using the same default scope as PRH.
+Links, block quotes, and emphasis are excluded by default. Headings, paragraphs, and strong text are included.
+Code, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes.
 
-## エンジン単体での利用
+`checkLink`, `checkBlockQuote`, and `checkEmphasis` default to `false`; `checkHeader` and `checkParagraph` default to `true`.
+With `checkCodeComment: [js, javascript]`, fenced code blocks carrying those language labels are parsed as JavaScript, and only their comments are checked.
+Unparseable code is skipped, or reported as a parsing error with `debug: true`.
+Use textlint filter rules for inline suppression.
 
-照合部分は `textlint-rule-wording/engine` の `WordingEngine` として利用できます。
-この部分はファイルシステムやPRHに依存しません。辞書ファイルの読み込みは `textlint-rule-wording/dictionary` の `loadRules` が担当します。
+## Using the engine directly
 
-## 制約
+The matching engine is available as `WordingEngine` from `textlint-rule-wording/engine`.
+It does not depend on the filesystem or PRH. For dictionary files, use `loadRules` from `textlint-rule-wording/dictionary`.
 
-`Intl.Segmenter` は品詞、読み、動詞の原形を返しません。形態素解析の代わりに同じ品詞規則を適用することはできません。
-区切り方は実行環境のICUに依存します。利用するNode.jsで辞書の `specs` を実行してください。
-語の途中の誤字、活用した表現、複合語は、別の文字列・例外・正規表現を明示する必要がある場合があります。
-PRHの辞書形式そのものを読み込む互換レイヤーは含みません。移植済みのjs-primer辞書を例として用意しています。
+## Browser usage
 
-## 開発と検証
+Use a bundler and a browser that supports `Intl.Segmenter`.
+Matching an array of rule objects requires neither Node.js polyfills nor a JavaScript parser:
 
-Node.js 22以上、pnpm 10.15.0、Git 2.54以上を使います。
-このリポジトリで依存パッケージをインストールし、ビルドします。
+```js
+import { WordingEngine } from "textlint-rule-wording/engine";
+
+const engine = new WordingEngine([{ language: "en", patterns: "comp", expected: "component" }]);
+engine.find("comp component");
+engine.fix("comp component"); // "component component"
+```
+
+Import `/browser` explicitly for the textlint rule and YAML/JSON dictionary loading:
+
+```js
+import wording, { loadRules, WordingEngine } from "textlint-rule-wording/browser";
+
+const options = {
+    ruleContents: ["version: 1\nrules:\n  - patterns: comp\n    expected: component"]
+};
+const engine = new WordingEngine(loadRules(options));
+engine.fix("comp"); // "component"
+// Pass { ruleId: "wording", rule: wording, options } to textlint's configuration.
+```
+
+Bundlers supporting the `browser` export condition also select the browser implementation for ordinary package imports.
+The browser implementation accepts `rules` and `ruleContents`. Filesystem-based `rulePaths` and dictionary `imports` cause errors.
+For multiple dictionaries, retrieve their contents in your application and pass each dictionary through `ruleContents` after removing `imports`.
+
+When combining the rule with `@textlint/kernel` 15.8.0, the kernel's AST validator needs a browser replacement for `node:assert`.
+The [browser integration test](test/browser.test.ts) aliases `node:assert` to `assert` in esbuild and injects `process` for that library.
+This rule itself needs neither polyfill. JavaScript comment checks through `checkCodeComment` use `@babel/parser` in browsers as well.
+
+## Limitations
+
+`Intl.Segmenter` does not provide parts of speech, readings, or base forms of verbs. It cannot replace a morphological analyzer for those rules.
+Segmentation depends on the runtime's ICU version. Run dictionary specs in the Node.js version you use.
+Typos within words, inflected expressions, and compound words may need additional literal patterns, exceptions, or regexps.
+The rule does not load PRH dictionaries directly. A migrated js-primer dictionary is included as an example.
+
+## Development and verification
+
+Use Node.js 22 or later, pnpm 10.15.0, and Git 2.54 or later.
+Install dependencies and build in this repository:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
 ```
 
-`pnpm install` の `prepare` でリポジトリの `.gitconfig` を取り込み、コミット前に `pnpm lint` と `pnpm format:check` を実行します。
-`ignore-scripts=true` を使っている環境では、`pnpm prepare` を一度実行してください。
-設定ファイルでhookを登録する方法は、[Gitの公式ドキュメント](https://git-scm.com/docs/git-hook)を参照してください。
+The `prepare` script run by `pnpm install` includes the repository's `.gitconfig`, registering `pnpm lint` and `pnpm format:check` as pre-commit checks.
+If your environment uses `ignore-scripts=true`, run `pnpm prepare` once.
+See the [Git hook documentation](https://git-scm.com/docs/git-hook) for configuration-based hooks.
 
-ビルドしたルールを試す場合は、利用先のプロジェクトでローカルパッケージを指定します。
-設定と実行は[使い方](#使い方)と同じです。
+To try the built rule, install the local package in a consumer project, then follow [Usage](#usage):
 
 ```sh
 pnpm add --save-dev textlint /path/to/textlint-rule-wording
 ```
 
-このリポジトリ内では `node lib/cli.js` でCLIを直接実行できます。
-テストや整形のチェック、辞書の移植、配布用パッケージの作成は次のコマンドで行います。
+Inside this repository, invoke the CLI directly with `node lib/cli.js`.
+The following commands run checks, migrate the dictionary, compare the corpus, and build a package:
 
 ```sh
 pnpm test
@@ -274,11 +438,14 @@ pnpm verify:js-primer /path/to/js-primer
 pnpm pack --out /tmp/textlint-rule-wording.tgz
 ```
 
-ルールのテストは `textlint-tester` とMochaで、診断位置・修正結果・候補を検証します（`pnpm test:rules`）。
-エンジン・辞書・CLIの単体テストとPRHとの比較は `node:test` で実行します（`pnpm test:unit`）。
-通常のテストにはネットワークやjs-primerのチェックアウトは不要です。
-`verify:js-primer` は指定したチェックアウトを読み取り、比較結果をこのプロジェクトの `docs/js-primer-comparison.json` に保存します。
+Tests are written in TypeScript and run with `tsx`. `pnpm typecheck` checks both implementation and tests; `pnpm test` includes that check.
+Rule tests use `textlint-tester` and Mocha to verify diagnostics, ranges, fixes, and suggestions (`pnpm test:rules`).
+Format fixtures run in the same suite; expected results are not updated automatically.
+Engine, dictionary, CLI, and PRH comparison tests use `node:test` (`pnpm test:unit`).
+Browser tests bundle the published entry points with esbuild and run matching and textlint fixes in a VM without Node.js globals.
+Normal tests need neither network access nor a js-primer checkout.
+`verify:js-primer` reads the supplied checkout and saves its comparison to `docs/js-primer-comparison.json` in this repository.
 
 ## License
 
-MIT © azu。移植した辞書・テスト用例の出典とライセンスは[第三者の資料](test/fixtures/upstream/README.md)を参照してください。
+MIT © azu. See [third-party materials](test/fixtures/upstream/README.md) for the sources and licenses of migrated dictionaries and test examples.

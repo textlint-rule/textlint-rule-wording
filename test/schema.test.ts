@@ -1,11 +1,12 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const Ajv = require("ajv/dist/2020");
-const fs = require("node:fs");
-const { parse } = require("yaml");
-const validate = new Ajv({ strict: false }).compile(require("../schema.json"));
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import Ajv from "ajv/dist/2020";
+import fs from "node:fs";
+import { parse } from "yaml";
+const validate = new Ajv({ strict: false }).compile(JSON.parse(fs.readFileSync("schema.json", "utf8")));
 for (const file of [
     "examples/wording.yml",
+    "examples/formats.yml",
     "examples/js-primer.yml",
     "examples/morpheme-match.yml",
     "test/fixtures/js-primer-exact.json"
@@ -16,6 +17,7 @@ for (const file of [
 for (const rule of [
     { patterns: "foo" },
     { patterns: [], expected: "bar" },
+    { patterns: { regexp: "foo", captureEmpty: 1 }, expected: "bar" },
     { patterns: "foo", suggestons: ["bar"] },
     { patterns: "foo", expected: false },
     { patterns: { sequence: [] }, expected: "bar" },

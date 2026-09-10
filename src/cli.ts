@@ -5,22 +5,146 @@ import { WordingEngine } from "./engine.js";
 import { loadRules } from "./dictionary.js";
 import { validateMatchOptions } from "./validation.js";
 
-const help = `Usage:
-  wording segment <text> [--language ja] [--detail]
-  wording check <dictionary.yml|dictionary.yaml|dictionary.json> [--language ja]
-  wording --schema
+const help = `textlint-rule-wording: Write and validate dictionaries for textlint-rule-wording.
 
-segment: Print an array of Intl.Segmenter word segments as JSON.
-  --language: BCP 47 language tag (default: ja), for example en or tr.
-  --detail: Print segment text, UTF-16 index/end and isWordLike.
-check: Load YAML/JSON dictionaries and imports, then verify every rule's specs.
-  Does not modify documents. Prints rule and spec counts.
---schema: Print the JSON Schema for dictionaries (no dictionary required).
-Use textlint / textlint --fix to check and fix documents.
+Usage:
+  textlint-rule-wording segment <text> [--language ja] [--detail]
+  textlint-rule-wording check <dictionary.yml|dictionary.yaml|dictionary.json> [--language ja]
+  textlint-rule-wording --schema
+  textlint-rule-wording --help
+
+Commands:
+  segment  Print Intl.Segmenter word segments as a JSON array.
+           --language is a BCP 47 language tag (default: ja), e.g. en or tr.
+           --detail adds UTF-16 index/end and isWordLike for each segment.
+  check    Load YAML/JSON dictionaries and imports; verify every rule's specs.
+           Print JSON rule/spec counts. Does not lint or modify documents.
+           --language supplies a default; dictionary/rule language overrides it.
+  --schema Print the complete JSON Schema; no dictionary is required.
+
+Writing workflow:
+  1. Start with literal patterns. Add expected, message or suggestions.
+  2. For an exact segment sequence, inspect the text with segment first.
+  3. Add specs for an intended match and a similar text that must not match.
+  4. Run check. Then test the dictionary on real documents with textlint.
+
+Dictionary example (wording.yml):
+  version: 1
+  language: ja
+  rules:
+    - patterns: 猫である。
+      expected: 猫です。
+      specs:
+        - from: 吾輩は猫である。
+          to: 吾輩は猫です。
+          errors: 1
+        - from: 吾輩は子猫である。
+          errors: 0
+
+    - patterns: [絶対, 絶対に]
+      message: 断定の根拠を確認してください。
+      specs:
+        - from: 絶対に成功する。
+          errors: 1
+
+    - patterns: を適応
+      message: 文脈に合う言葉を選んでください。
+      suggestions: [を適用, に対応]
+      specs:
+        - from: ルールを適応する。
+          errors: 1
+          suggestions: [を適用, に対応]
+
+    - patterns:
+        sequence: [する, こと, が, 可能, { regexp: "だ|です", capture: ending }]
+      message: "冗長な表現です（語尾: $<ending>）。"
+      specs:
+        - from: これは省略することが可能です。
+          errors: 1
+
+    - language: en
+      patterns: { regexp: "ECMAScript([0-9]+)" }
+      expected: ECMAScript $1
+      specs:
+        - from: ECMAScript2015
+          to: ECMAScript 2015
+
+Pattern forms:
+  patterns: 猫である。                   Literal phrase with outer word boundaries.
+  patterns: [サーバ, サーバー]           Alternatives (OR), not a sequence.
+  patterns: { sequence: "する|こと|が|可能|です" }
+                                         Exact sequence; default separator is |.
+  patterns: { sequence: [する, こと, が, 可能, です] }
+                                         Equivalent array form; accepts tokens below.
+  patterns: { sequence: "猫/で/ある", separator: "/" }
+                                         Custom separator; no empty elements.
+  patterns: { regexp: "ECMAScript([0-9]+)", flags: "i" }
+                                         Raw JavaScript regexp, without / delimiters.
+  patterns: { literal: "猫", boundary: none }
+                                         Explicit substring matching.
+  expected: jQuery                        Shorthand for case/NFKC normalization.
+
+  In literal strings, | and / are ordinary characters. "する|こと" alone is NOT
+  a sequence, and "/foo/i" alone is NOT a regexp. Use the explicit object forms.
+  sequence tokens: string, { regexp: "...", capture: name }, or
+  { any: true, capture: name }. Token regexps match one complete segment.
+  English spaces are segments: sequence: [a, " ", lot, " ", of].
+  For ordinary English phrases, prefer patterns: "a lot of".
+
+Actions and captures:
+  expected     Automatic replacement; an empty string deletes the match.
+  message      Report a problem without automatic correction.
+  suggestions  Choices for the user; never applied by textlint --fix.
+               Items are strings or { text: "replacement", message: "reason" }.
+  Actions may be combined. expected equal to the match produces no diagnostic.
+  Captures: $& = full match, $1...$99 = numbered captures, $<name> = named capture.
+  Captures expand in expected, message and suggestions. Use $$ for a literal $.
+
+Matching options:
+  language: ja       Set at textlint, dictionary or rule level (last wins).
+  ignoreCase: false  Locale-aware case folding for literals and sequences.
+  normalize: NFC     Unicode normalization: false, NFC or NFKC.
+  whitespace: exact Use flexible to treat horizontal whitespace runs as equal.
+  except: [...]     Same forms as patterns; overlapping matches are excluded.
+  Raw regexps use original text and their own flags; g/y and zero-width matches
+  are rejected. Add boundary: word to require outer word boundaries.
+  Intl.Segmenter boundaries vary by runtime; verify specs in the target runtime.
+
+Dictionary tests and imports:
+  specs.from         Input text for this rule alone.
+  specs.to           Expected automatically fixed text.
+  specs.errors       Expected diagnostic count; 0 checks a non-match.
+  specs.suggestions  Flat replacement strings in diagnostic/candidate order.
+  Report-only and suggestion-only specs require errors or suggestions.
+  imports: [./common.yml] resolves relative to the importing dictionary.
+  textlint rulePaths resolves relative to .textlintrc.json.
+  Unknown properties, invalid patterns, circular imports and failing specs fail check.
+  See test/fixtures/formats in the package for dictionaries, input/output Markdown
+  and expected diagnostics (errors.json) for each format.
+
+Examples:
+  textlint-rule-wording segment 'することが可能です' --language ja
+  textlint-rule-wording segment 'a lot of' --language en --detail
+  textlint-rule-wording check ./wording.yml
+  textlint-rule-wording --schema > wording.schema.json
+
+Use with textlint (.textlintrc.json):
+  { "rules": { "wording": { "rulePaths": ["./wording.yml"] } } }
+
+  pnpm exec textlint document.md
+  pnpm exec textlint --fix document.md
+
+Exit codes: 0 = success; 1 = invalid arguments, dictionary or failed specs.
+check validates dictionary rules; document diagnostics come from textlint.
 `;
 
 function main(args: string[]): void {
-    if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
+    if (
+        args.length === 0 ||
+        args[0] === "--help" ||
+        args[0] === "-h" ||
+        (args.length === 2 && ["segment", "check"].includes(args[0]) && ["--help", "-h"].includes(args[1]))
+    ) {
         process.stdout.write(help);
         return;
     }

@@ -1,0 +1,8 @@
+version: 1
+imports:
+  - path: ./common.json
+    ignoreRules: [keep-colour]
+rules:
+  - language: en
+    patterns: very
+    expected: ""

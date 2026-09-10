@@ -25,13 +25,13 @@
 自動言語判定は行わない。日本語の文中に英語の技術用語がある場合は、日本語の境界判定のまま照合することもできる。
 
 `Intl.Segmenter` の境界や `isWordLike` の決め方には実装依存の部分がある。[ECMA-402の仕様](https://tc39.es/ecma402/#segmenter-objects)に基づき、特定の区切りを一般的な言語学上の正解とは扱わない。
-今回はNode.js 22と24のテストで挙動を検証した。辞書を利用する環境でも `wording check` を実行する。
+今回はNode.js 22と24のテストで挙動を検証した。辞書を利用する環境でも `textlint-rule-wording check` を実行する。
 
 ## 形態素解析の用例との比較
 
 [morpheme-matchの公開テスト](https://github.com/textlint-ja/textlint-rule-morpheme-match/blob/1a2b77e403e1d2a64b34d5887a9f197706f58859/test/textlint-rule-morpheme-match-test.ts)にある9用例と、1件の自動修正結果を移植した。
 元のテストが指す開始位置を再現し、「解析することができます」を「解析できます」に修正することも確認した。
-辞書は [examples/morpheme-match.yml](../examples/morpheme-match.yml)、検証は [test/rules/morpheme-match.test.cjs](../test/rules/morpheme-match.test.cjs) にある。
+辞書は [examples/morpheme-match.yml](../examples/morpheme-match.yml)、検証は [test/rules/morpheme-match.test.ts](../test/rules/morpheme-match.test.ts) にある。
 
 ただし、`Intl.Segmenter` の区切りはkuromojiの形態素と同じではない。
 確認した環境では「可能だが」は「可能」「だが」、「可変すると」は「可変」「すると」に分かれた。
@@ -52,9 +52,10 @@
 
 `engine.ts` は文字列の照合、区切り、例外、キャプチャ、辞書内テストを扱う。
 `dictionary.ts` はYAML/JSONの読み込みと取り込み先の解決を扱う。
-`index.ts` はtextlintのAST、修正位置、Suggestion APIへの変換を扱う。
+`rule.ts` はtextlintのAST、修正位置、Suggestion APIへの変換を扱う。
+`index.ts` と `browser.ts` は、Node.js用とブラウザ用の辞書読み込みをそれぞれ組み合わせる。
 比較時にUnicodeを正規化しても、元のUTF-16位置を対応付けて保持し、修正範囲のずれを防ぐ。
 
 設定ミスは読み込み時にエラーとする。入力補助のJSON Schemaと実行時の検証を両方用意した。
-実行時だけ分かる辞書内テストの失敗や、サポートされない言語の指定は `wording check` で検出する。
+実行時だけ分かる辞書内テストの失敗や、サポートされない言語の指定は `textlint-rule-wording check` で検出する。
 PRHは移植・比較用の開発依存に限定し、照合エンジンからは呼ばない。

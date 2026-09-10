@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "language": "en",
+  "rules": [
+    {
+      "id": "component",
+      "patterns": "comp",
+      "expected": "component"
+    },
+    {
+      "id": "keep-colour",
+      "patterns": "colour",
+      "expected": "color"
+    }
+  ]
+}

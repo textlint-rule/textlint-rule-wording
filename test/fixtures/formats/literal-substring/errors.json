@@ -1,0 +1,14 @@
+[
+  {
+    "message": "猫 => 犬",
+    "range": [1, 2]
+  },
+  {
+    "message": "a|b => c",
+    "range": [3, 6]
+  },
+  {
+    "message": "/foo/i => bar",
+    "range": [7, 13]
+  }
+]

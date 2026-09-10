@@ -1,0 +1,10 @@
+[
+  {
+    "message": "ecmascript2015 => ECMAScript 2015",
+    "range": [0, 14]
+  },
+  {
+    "message": "事 => こと",
+    "range": [36, 37]
+  }
+]

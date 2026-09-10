@@ -1,8 +1,10 @@
-const TextlintTester = require("textlint-tester").default;
-const path = require("node:path");
-const rule = require("../../lib/index.js");
+import TextlintTester from "textlint-tester";
+import path from "node:path";
+import rule from "../../src/index.js";
+import type { WordingOptions } from "../../src/types.js";
+
 const tester = new TextlintTester();
-const options = { rulePaths: [path.resolve(__dirname, "../../examples/morpheme-match.yml")] };
+const options: WordingOptions = { rulePaths: [path.resolve(__dirname, "../../examples/morpheme-match.yml")] };
 
 // Public examples from textlint-rule-morpheme-match; provenance is in docs/design.md.
 tester.run(

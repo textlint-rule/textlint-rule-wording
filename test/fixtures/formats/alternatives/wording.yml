@@ -1,0 +1,5 @@
+version: 1
+rules:
+  - patterns: [サーバ, サーバー]
+    expected: サーバー
+    except: サーバ管理

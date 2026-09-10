@@ -16,6 +16,8 @@
     "lib/**",
     "node_modules/**",
     "test/fixtures/upstream/**",
+    "test/fixtures/formats/**/input.md",
+    "test/fixtures/formats/**/output.md",
     "docs/js-primer-comparison.json",
     "pnpm-lock.yaml"
   ]

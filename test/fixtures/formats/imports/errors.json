@@ -1,0 +1,10 @@
+[
+  {
+    "message": "comp => component",
+    "range": [0, 4]
+  },
+  {
+    "message": "very => ",
+    "range": [22, 26]
+  }
+]

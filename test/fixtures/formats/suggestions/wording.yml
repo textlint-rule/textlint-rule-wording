@@ -1,0 +1,13 @@
+version: 1
+rules:
+  - id: apply
+    patterns: を適応
+    message: 文脈に合う言葉を選んでください。
+    suggestions:
+      - を適用
+      - text: に対応
+        message: 対応関係を表す場合はこちらを使います。
+    specs:
+      - from: ルールを適応する。
+        errors: 1
+        suggestions: [を適用, に対応]

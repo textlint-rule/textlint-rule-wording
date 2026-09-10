@@ -14,13 +14,20 @@
   },
   "main": "lib/index.js",
   "bin": {
-    "wording": "lib/cli.js"
+    "textlint-rule-wording": "lib/cli.js"
   },
   "types": "lib/index.d.ts",
   "exports": {
-    ".": "./lib/index.js",
+    ".": {
+      "browser": "./lib/browser.js",
+      "default": "./lib/index.js"
+    },
     "./engine": "./lib/engine.js",
-    "./dictionary": "./lib/dictionary.js"
+    "./dictionary": {
+      "browser": "./lib/dictionary-browser.js",
+      "default": "./lib/dictionary.js"
+    },
+    "./browser": "./lib/browser.js"
   },
   "files": [
     "lib",
@@ -28,7 +35,9 @@
     "schema.json",
     "examples",
     "docs",
-    "test/fixtures/upstream"
+    "test/fixtures/upstream",
+    "test/fixtures/formats",
+    "README.ja.md"
   ],
   "engines": {
     "node": ">=22"
@@ -44,15 +53,15 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "pnpm build && pnpm test:unit && pnpm test:rules",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && pnpm typecheck && pnpm test:unit && pnpm test:rules",
+    "typecheck": "tsc -p tsconfig.test.json",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "migrate:js-primer": "pnpm build && node scripts/migrate-js-primer.cjs",
     "verify:js-primer": "pnpm build && node scripts/verify-js-primer.cjs",
     "prepack": "pnpm build",
-    "test:unit": "node --test test/*.test.cjs",
-    "test:rules": "mocha \"test/rules/**/*.test.cjs\"",
+    "test:unit": "node --import=tsx --test test/*.test.ts",
+    "test:rules": "mocha --import=tsx \"test/rules/**/*.test.ts\"",
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix .",
     "prepare": "git config set --local include.path ../.gitconfig"
@@ -69,13 +78,17 @@
     "@textlint/textlint-plugin-text": "^15.8.0",
     "@types/node": "^22.20.2",
     "ajv": "^8.20.0",
+    "assert": "^2.1.0",
+    "esbuild": "^0.28.2",
     "mocha": "^11.8.0",
     "oxfmt": "^0.67.0",
     "oxlint": "^1.82.0",
     "prh": "^5.4.4",
+    "process": "^0.11.10",
     "textlint": "^15.8.0",
     "textlint-rule-prh": "^6.1.0",
     "textlint-tester": "^15.8.0",
+    "tsx": "^4.23.13",
     "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@10.15.0"

@@ -313,10 +313,6 @@
             },
             "boundary": {
               "enum": ["word", "none"]
-            },
-            "captureEmpty": {
-              "type": "integer",
-              "minimum": 1
             }
           },
           "required": ["regexp"],

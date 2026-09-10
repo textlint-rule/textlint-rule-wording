@@ -1,9 +1,11 @@
-const TextlintTester = require("textlint-tester").default;
-const rule = require("../../lib/index.js");
+import TextlintTester from "textlint-tester";
+import rule from "../../src/index.js";
+import type { WordingOptions, WordingRule } from "../../src/types.js";
+
 const tester = new TextlintTester();
-const comp = { patterns: "comp", expected: "component" };
-const options = (extra = {}) => ({ rules: [comp], ...extra });
-const compError = (index) => ({ message: "comp => component", range: [index, index + 4] });
+const comp: WordingRule = { patterns: "comp", expected: "component" };
+const options = (extra: Omit<WordingOptions, "rules"> = {}): WordingOptions => ({ rules: [comp], ...extra });
+const compError = (index: number) => ({ message: "comp => component", range: [index, index + 4] as const });
 
 tester.run("wording: fixes, suggestions and report-only rules", rule, {
     valid: [{ text: "component", options: options() }],
@@ -17,7 +19,7 @@ tester.run("wording: fixes, suggestions and report-only rules", rule, {
                     { patterns: "適応", suggestions: ["適用", "対応"] },
                     { patterns: "very", message: "Explain the degree." }
                 ]
-            },
+            } satisfies WordingOptions,
             errors: [
                 { ...compError(5), line: 1, column: 6 },
                 {
@@ -36,7 +38,10 @@ tester.run("wording: fixes, suggestions and report-only rules", rule, {
 
 tester.run("wording: Markdown scope", rule, {
     valid: [
-        { text: "a `code` lot of", options: { rules: [{ patterns: "a lot of", expected: "many" }] } },
+        {
+            text: "a `code` lot of",
+            options: { rules: [{ patterns: "a lot of", expected: "many" }] } satisfies WordingOptions
+        },
         {
             text: "[comp](url) *comp* `comp`\n\n> comp\n\n```js\n// comp\n```\n\n![comp](comp.png)\n\n<!-- comp -->",
             options: options()

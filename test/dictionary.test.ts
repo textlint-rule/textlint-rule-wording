@@ -1,11 +1,11 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { loadRules, parseDictionary } = require("../lib/dictionary.js");
-const { WordingEngine } = require("../lib/engine.js");
-function temp(t) {
+import { test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { loadRules, parseDictionary } from "../src/dictionary.js";
+import { WordingEngine } from "../src/engine.js";
+function temp(t: TestContext) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wording-test-"));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     return dir;
@@ -73,13 +73,17 @@ test("read changes without stale process-wide dictionary cache", (t) => {
 });
 test("file errors identify the path", () =>
     assert.throws(() => loadRules({ rulePaths: ["missing-wording.yml"] }), /missing-wording.yml/));
-for (const options of [
+const invalidOptions: unknown[] = [
     {},
     { rulePaths: "a" },
     { rules: null },
     { rules: [], checkLink: "true" },
     { rules: [], checkCodeComment: true },
     { rules: [], languages: ["en"] }
-]) {
-    test(`invalid options fail: ${JSON.stringify(options)}`, () => assert.throws(() => loadRules(options)));
+];
+for (const options of invalidOptions) {
+    test(`invalid options fail: ${JSON.stringify(options)}`, () => {
+        // @ts-expect-error Intentionally pass invalid external input to exercise runtime validation.
+        assert.throws(() => loadRules(options));
+    });
 }

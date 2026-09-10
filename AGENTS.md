@@ -1,0 +1,19 @@
+# Repository instructions
+
+Use pnpm. Keep implementation and tests in TypeScript; use `textlint-tester` with Mocha for rule behavior and `node:test` for engine, dictionary, CLI, and comparison tests.
+
+## Documentation
+
+- `README.md` is the English README; `README.ja.md` is the Japanese README.
+- Update both READMEs in the same change when behavior, options, CLI commands, installation, or examples change. Keep their features, defaults, limitations, and runnable examples consistent.
+- Keep links between the two READMEs near the top. Put installation and usage before development instructions.
+- When changing dictionary formats, update `src/types.ts`, runtime validation, `scripts/generate-schema.cjs`, CLI help, and the relevant format fixtures. Regenerate `schema.json` with `node scripts/generate-schema.cjs`.
+- Keep CLI help self-contained for people and AI writing dictionaries: show formats, matching behavior, examples, and how to verify `specs` with `textlint-rule-wording check`.
+
+## Fixtures and verification
+
+Format examples live in `test/fixtures/formats/<name>/`: `wording.yml`, `input.md`, `output.md`, and `errors.json`. The `textlint-tester` suite discovers these directories automatically. Review expected diagnostics and fixes together with the dictionary; do not automatically accept snapshots just to make a failing test pass. Preserve whitespace in input/output fixtures.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm format:check` after code changes. `pnpm test` builds and type-checks both implementation and tests. For documentation-only changes, check formatting, links, and example consistency without adding tests that merely duplicate prose.
+
+Keep the matching engine free of Node.js APIs. Browser exports must not import the filesystem loader. Browser bundling tests cover this boundary; do not describe a VM check as verification in an actual browser.

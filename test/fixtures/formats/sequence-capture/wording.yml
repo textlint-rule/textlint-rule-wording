@@ -1,0 +1,18 @@
+version: 1
+rules:
+  - id: redundant
+    patterns:
+      sequence:
+        - する
+        - こと
+        - が
+        - 可能
+        - regexp: だ|です
+          capture: ending
+    message: "語尾「$<ending>」を含む表現を見直してください。"
+    suggestions:
+      - text: できる
+        message: 文脈に合えば「できる」に短縮します。
+  - patterns:
+      sequence: [猫, { any: true, capture: particle }]
+    expected: 犬$<particle>

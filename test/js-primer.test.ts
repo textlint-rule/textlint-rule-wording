@@ -1,14 +1,16 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { Rule } = require("prh/lib/rule");
-const { ChangeSet } = require("prh");
-const { original, migrate, exactRule, additionalRules } = require("../scripts/migrate-js-primer.cjs");
-const { WordingEngine } = require("../lib/engine.js");
-const { loadRules } = require("../lib/dictionary.js");
-const sourceFix = (raw, input) =>
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { Rule } from "prh/lib/rule";
+import { ChangeSet } from "prh";
+import { original, migrate, exactRule, additionalRules } from "../scripts/migrate-js-primer.cjs";
+import { WordingEngine } from "../src/engine.js";
+import { loadRules } from "../src/dictionary.js";
+import type { Rule as PrhRule } from "prh/lib/raw.js";
+
+const sourceFix = (raw: PrhRule, input: string) =>
     new ChangeSet({ content: input, diffs: new Rule(raw).applyRule(input) }).applyChangeSets(input);
-const regexExamples = {
+const regexExamples: Record<number, string[]> = {
     4: ["ECMAScript2015"],
     8: ["広義のソフトウエア", "日経ソフトウエア"],
     12: ["A行コメント"],
@@ -106,5 +108,9 @@ test("checked-in migration matches the source plus reviewed changes", () => {
     );
     new WordingEngine(rules);
 });
-test("readable example loads and verifies all embedded specs", () =>
-    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/wording.yml")] })));
+test("readable example loads and verifies all embedded specs", () => {
+    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/wording.yml")] }));
+});
+test("documented format examples load and verify all embedded specs", () => {
+    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/formats.yml")] }));
+});

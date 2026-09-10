@@ -1,0 +1,106 @@
+version: 1
+language: ja
+rules:
+  - id: alternatives-with-exceptions
+    patterns: [フィルタ, フィルター]
+    expected: フィルター
+    except: フィルタリング
+    specs:
+      - from: フィルタとフィルタリング
+        to: フィルターとフィルタリング
+
+  - id: sequence-string
+    patterns:
+      sequence: "猫|で|ある|。"
+    expected: 猫です。
+    specs:
+      - from: 猫である。子猫である。
+        to: 猫です。子猫である。
+
+  - id: custom-separator
+    language: en
+    patterns:
+      sequence: "a/ /lot/ /of"
+      separator: "/"
+    expected: many
+    specs:
+      - from: a lot of items
+        to: many items
+
+  - id: sequence-regexp
+    patterns:
+      sequence: [する, こと, が, 可能, { regexp: "だ|です", capture: ending }]
+    message: "語尾「$<ending>」を含む表現を見直してください。"
+    specs:
+      - from: 省略することが可能です。
+        errors: 1
+
+  - id: any-segment
+    patterns:
+      sequence: [猫, { any: true, capture: particle }]
+    expected: 犬$<particle>
+    specs:
+      - from: 猫は眠る。
+        to: 犬は眠る。
+
+  - id: regexp-capture
+    language: en
+    patterns:
+      regexp: ECMAScript([0-9]+)
+      flags: i
+      boundary: word
+    expected: ECMAScript $1
+    specs:
+      - from: ecmascript2015 / XECMAScript2015
+        to: ECMAScript 2015 / XECMAScript2015
+
+  - id: explicit-substring
+    patterns: { literal: ネコ, boundary: none }
+    expected: 猫
+    specs:
+      - from: 子ネコ
+        to: 子猫
+
+  - id: english-phrase
+    language: en
+    patterns: a lot of
+    ignoreCase: true
+    whitespace: flexible
+    expected: many
+    specs:
+      - from: A   LOT OF items
+        to: many items
+
+  - id: canonical-spelling
+    expected: jQuery
+    specs:
+      - from: JQUERYとｊＱｕｅｒｙ
+        to: jQueryとjQuery
+
+  - id: report-only
+    patterns: [絶対, 絶対に]
+    message: 断定の根拠を確認してください。
+    specs:
+      - from: 絶対に成功する。
+        errors: 1
+
+  - id: suggestions-only
+    patterns: を適応
+    message: 文脈に合う言葉を選んでください。
+    suggestions:
+      - を適用
+      - text: に対応
+        message: 対応関係を表す場合はこちらを使います。
+    specs:
+      - from: ルールを適応する。
+        to: ルールを適応する。
+        errors: 1
+        suggestions: [を適用, に対応]
+
+  - id: delete-word
+    language: en
+    patterns: very
+    expected: ""
+    specs:
+      - from: very
+        to: ""

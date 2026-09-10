@@ -97,7 +97,6 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
             const results: Match[] = [];
             for (const match of text.matchAll(regexp)) {
                 if (!match[0]) throw new Error("regexp: zero-width matches are not supported");
-                if (pattern.captureEmpty && match[pattern.captureEmpty]) continue;
                 const start = match.index!;
                 const end = start + match[0].length;
                 if (pattern.boundary === "word" && (!view.boundaries.has(start) || !view.boundaries.has(end))) continue;

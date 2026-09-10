@@ -5,6 +5,9 @@ const { parse, stringify } = require("yaml");
 const { Rule } = require("prh/lib/rule");
 const { WordingEngine } = require("../lib/engine.js");
 const root = path.resolve(__dirname, "..");
+/** @typedef {import("prh/lib/raw").Rule & { prh?: string }} PrhRule */
+/** @typedef {import("../src/types.js").WordingRule} WordingRule */
+/** @type {{ rules: PrhRule[] }} */
 const original = parse(fs.readFileSync(path.join(root, "test/fixtures/upstream/js-primer-prh.yml"), "utf8"));
 
 // Preserve the explicit exceptions even where ICU currently treats a longer word as one segment.
@@ -26,23 +29,38 @@ const rewrites = new Map([
     ["/->/", { patterns: "->" }]
 ]);
 
+// These are the only regexpMustEmpty rules in the pinned source. Express them
+// using the regular exception syntax rather than exposing a PRH-specific option.
+const captureExceptions = new Map([
+    ["(変)?更に", { regexp: "更に", except: "変更に" }],
+    [
+        "(記|大|仕|議)?事(?!情|件|前|後|例|実|体|態|項|録)",
+        { regexp: "事(?!情|件|前|後|例|実|体|態|項|録)", except: "(?:記|大|仕|議)事" }
+    ]
+]);
+
+/** @param {PrhRule} raw @param {number} i @returns {WordingRule} */
 function exactRule(raw, i) {
     const compiled = new Rule(raw);
+    const exception = raw.regexpMustEmpty ? captureExceptions.get(compiled.pattern.source) : undefined;
+    if (raw.regexpMustEmpty && !exception) throw new Error("Unreviewed regexpMustEmpty rule");
     return {
         id: `js-primer-${String(i + 1).padStart(3, "0")}`,
         patterns: {
-            regexp: compiled.pattern.source,
-            flags: compiled.pattern.flags.replace(/[gy]/g, ""),
-            ...(raw.regexpMustEmpty ? { captureEmpty: Number(raw.regexpMustEmpty.slice(1)) } : {})
+            regexp: exception?.regexp ?? compiled.pattern.source,
+            flags: compiled.pattern.flags.replace(/[gy]/g, "")
         },
+        ...(exception ? { except: { regexp: exception.except } } : {}),
         expected: raw.expected,
         ...(raw.prh ? { message: `$& => ${raw.expected}\n${raw.prh}` } : {}),
         ...(raw.specs ? { specs: raw.specs } : {})
     };
 }
 
+/** @param {PrhRule} raw @param {number} i @returns {WordingRule} */
 function migrate(raw, i) {
     const exact = exactRule(raw, i);
+    if (raw.regexpMustEmpty) return exact;
     const source = raw.pattern || raw.patterns;
     if (source === undefined || source === null) {
         const { patterns, ...canonical } = exact;
@@ -63,8 +81,7 @@ function migrate(raw, i) {
             return [
                 {
                     regexp: regex[1],
-                    flags: [...new Set(`${regex[2].replace(/[gy]/g, "")}mu`)].join(""),
-                    ...(raw.regexpMustEmpty ? { captureEmpty: Number(raw.regexpMustEmpty.slice(1)) } : {})
+                    flags: [...new Set(`${regex[2].replace(/[gy]/g, "")}mu`)].join("")
                 }
             ];
         return [p];
@@ -104,6 +121,7 @@ function migrate(raw, i) {
     return migrated;
 }
 
+/** @type {WordingRule[]} */
 const additionalRules = [
     {
         id: "js-primer-nanika",

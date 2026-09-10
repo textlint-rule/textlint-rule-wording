@@ -1735,9 +1735,11 @@
     {
       "id": "js-primer-195",
       "patterns": {
-        "regexp": "(変)?更に",
-        "flags": "mu",
-        "captureEmpty": 1
+        "regexp": "更に",
+        "flags": "mu"
+      },
+      "except": {
+        "regexp": "変更に"
       },
       "expected": "さらに",
       "message": "$& => さらに\n漢字で書かず、ひらがなで書くと読みやすくなります",
@@ -1805,9 +1807,11 @@
     {
       "id": "js-primer-202",
       "patterns": {
-        "regexp": "(記|大|仕|議)?事(?!情|件|前|後|例|実|体|態|項|録)",
-        "flags": "mu",
-        "captureEmpty": 1
+        "regexp": "事(?!情|件|前|後|例|実|体|態|項|録)",
+        "flags": "mu"
+      },
+      "except": {
+        "regexp": "(?:記|大|仕|議)事"
       },
       "expected": "こと",
       "message": "$& => こと\n漢字で書かず、ひらがなで書くと読みやすくなります",

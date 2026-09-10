@@ -9,7 +9,7 @@
   "ignorePatterns": ["lib/**", "node_modules/**"],
   "overrides": [
     {
-      "files": ["test/rules/**/*.cjs"],
+      "files": ["test/rules/**/*.ts"],
       "env": {
         "mocha": true
       }

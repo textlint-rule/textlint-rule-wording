@@ -1,0 +1,11 @@
+version: 1
+language: en
+rules:
+  - patterns:
+      regexp: ECMAScript([0-9]+)
+      flags: i
+      boundary: word
+    expected: ECMAScript $1
+  - patterns: { regexp: "事" }
+    expected: こと
+    except: { regexp: "(?:記|大|仕|議)事|事件" }

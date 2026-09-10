@@ -1,0 +1,9 @@
+version: 1
+rules:
+  - patterns:
+      sequence: "する|こと|が|可能|です"
+    message: 簡潔な表現にできないか確認してください。
+  - patterns:
+      sequence: "猫/で/ある/。"
+      separator: "/"
+    expected: 猫です。

@@ -1,8 +1,10 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { WordingEngine } = require("../lib/engine.js");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { WordingEngine } from "../src/engine.js";
 
-const cases = [
+import type { WordingRule } from "../src/types.js";
+
+const cases: [name: string, rule: WordingRule, input: string, output: string][] = [
     [
         "Japanese word boundary",
         { patterns: "猫", expected: "犬" },
@@ -153,7 +155,12 @@ const cases = [
         "サーバとサーバー",
         "サーバーとサーバー"
     ],
-    ["captureEmpty", { patterns: { regexp: "(記)?事", captureEmpty: 1 }, expected: "こと" }, "記事と事", "記事とこと"],
+    [
+        "regexp exceptions",
+        { patterns: { regexp: "事" }, except: { regexp: "記事" }, expected: "こと" },
+        "記事と事",
+        "記事とこと"
+    ],
     [
         "exception for a split compound",
         { patterns: "フィルタ", except: "フィルタリング", expected: "フィルター" },
@@ -261,7 +268,7 @@ test("specs verify detection, fixing, suggestions and no-match examples", () => 
         /failed/
     );
 });
-const invalid = [
+const invalid: unknown[] = [
     null,
     {},
     { patterns: "" },
@@ -302,7 +309,10 @@ const invalid = [
     { patterns: "a", expected: "x", specs: [{ from: "a", errors: -1 }] }
 ];
 for (const [i, rule] of invalid.entries())
-    test(`invalid rule ${i + 1} fails early`, () => assert.throws(() => new WordingEngine([rule])));
+    test(`invalid rule ${i + 1} fails early`, () => {
+        // @ts-expect-error Intentionally pass invalid external input to exercise runtime validation.
+        assert.throws(() => new WordingEngine([rule]));
+    });
 test("context-dependent zero-width patterns fail instead of looping", () => {
     const engine = new WordingEngine([{ patterns: { regexp: "(?=foo)" }, expected: "x" }]);
     assert.throws(() => engine.find("foo"), /zero-width/);
@@ -319,9 +329,9 @@ test("duplicate explicit IDs fail", () =>
 test("missing Intl.Segmenter gives an actionable error", () => {
     const saved = Intl.Segmenter;
     try {
-        Intl.Segmenter = undefined;
+        Reflect.set(Intl, "Segmenter", undefined);
         assert.throws(() => new WordingEngine([]), /Intl.Segmenter/);
     } finally {
-        Intl.Segmenter = saved;
+        Reflect.set(Intl, "Segmenter", saved);
     }
 });

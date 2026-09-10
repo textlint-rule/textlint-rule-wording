@@ -1,0 +1,10 @@
+version: 1
+rules:
+  - patterns:
+      literal: 猫
+      boundary: none
+    expected: 犬
+  - patterns: "a|b"
+    expected: c
+  - patterns: "/foo/i"
+    expected: bar

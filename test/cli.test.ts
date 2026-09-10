@@ -1,8 +1,11 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
-const path = require("node:path");
-const cli = (...args) => spawnSync(process.execPath, [path.resolve("lib/cli.js"), ...args], { encoding: "utf8" });
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { loadRules } from "../src/dictionary.js";
+import { WordingEngine } from "../src/engine.js";
+const cli = (...args: string[]) =>
+    spawnSync(process.execPath, [path.resolve("lib/cli.js"), ...args], { encoding: "utf8" });
 test("help explains formats, languages, detail and schema output", () => {
     const result = cli("--help");
     assert.equal(result.status, 0);
@@ -20,6 +23,22 @@ test("help explains formats, languages, detail and schema output", () => {
     ])
         assert.ok(result.stdout.includes(text), text);
 });
+test("help dictionary examples are valid and their specs pass", () => {
+    const result = cli("--help");
+    const dictionary = result.stdout.split("Dictionary example (wording.yml):\n")[1].split("\nPattern forms:")[0];
+    const rules = loadRules({ ruleContents: [dictionary] });
+    assert.equal(rules.length, 5);
+    new WordingEngine(rules);
+});
+for (const command of ["segment", "check"]) {
+    test(`${command} --help explains dictionary syntax instead of treating help as input`, () => {
+        const result = cli(command, "--help");
+        assert.equal(result.status, 0);
+        for (const term of ["patterns:", "sequence:", "regexp:", "capture:", "suggestions:", "specs:", "--schema"]) {
+            assert.ok(result.stdout.includes(term), term);
+        }
+    });
+}
 test("segment outputs an unambiguous string array", () => {
     const result = cli("segment", "猫である。");
     assert.equal(result.status, 0);

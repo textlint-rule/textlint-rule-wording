@@ -45,11 +45,9 @@ export function validatePatterns(value: unknown, label: string): asserts value i
             keys(p, ["literal", "boundary"], at);
             string(p.literal, `${at}.literal`);
         } else if ("regexp" in p) {
-            keys(p, ["regexp", "flags", "boundary", "captureEmpty"], at);
+            keys(p, ["regexp", "flags", "boundary"], at);
             string(p.regexp, `${at}.regexp`);
             if (p.flags !== undefined) string(p.flags, `${at}.flags`, true);
-            if (p.captureEmpty !== undefined && (!Number.isInteger(p.captureEmpty) || Number(p.captureEmpty) < 1))
-                throw new Error(`${at}.captureEmpty: expected a positive capture index`);
         } else {
             keys(p, ["sequence", "separator"], at);
             if (p.separator !== undefined) string(p.separator, `${at}.separator`);
