@@ -39,7 +39,7 @@ Node.js 22以上のfull ICU環境と、textlint 15.3.0以上が必要です。
 利用するプロジェクトに、textlintとこのルールをインストールします。
 
 ```sh
-pnpm add --save-dev textlint textlint-rule-wording
+npm install --save-dev textlint textlint-rule-wording
 ```
 
 現在はnpm公開前です。上のコマンドは公開後に利用できます。
@@ -62,8 +62,8 @@ pnpm add --save-dev textlint textlint-rule-wording
 ```
 
 ```sh
-pnpm exec textlint document.md
-pnpm exec textlint --fix document.md
+npx textlint document.md
+npx textlint --fix document.md
 ```
 
 辞書はYAMLとJSONに対応します。
@@ -94,9 +94,9 @@ pnpm exec textlint --fix document.md
 インストール後は `textlint-rule-wording` コマンドで実際の区切りを確認できます。
 
 ```sh
-pnpm exec textlint-rule-wording segment '吾輩は猫である。' --language ja
+npx textlint-rule-wording segment '吾輩は猫である。' --language ja
 # ["吾輩", "は", "猫", "で", "ある", "。"]
-pnpm exec textlint-rule-wording segment 'This comp works.' --language en --detail
+npx textlint-rule-wording segment 'This comp works.' --language en --detail
 ```
 
 `--detail` は各区切りの文字列、UTF-16での開始・終了位置、`isWordLike` をJSONで出します。
@@ -339,8 +339,8 @@ rules:
 実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
 
 ```sh
-pnpm exec textlint-rule-wording check ./wording.yml
-pnpm exec textlint-rule-wording --schema > wording.schema.json
+npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording --schema > wording.schema.json
 ```
 
 [JSON Schema](schema.json)をエディターの入力補助に使えます。区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
@@ -424,7 +424,7 @@ pnpm build
 設定と実行は[使い方](#使い方)と同じです。
 
 ```sh
-pnpm add --save-dev textlint /path/to/textlint-rule-wording
+npm install --save-dev textlint /path/to/textlint-rule-wording
 ```
 
 このリポジトリ内では `node lib/cli.js` でCLIを直接実行できます。

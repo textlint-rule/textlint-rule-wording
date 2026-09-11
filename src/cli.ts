@@ -123,16 +123,16 @@ Dictionary tests and imports:
   and expected diagnostics (errors.json) for each format.
 
 Examples:
-  textlint-rule-wording segment 'することが可能です' --language ja
-  textlint-rule-wording segment 'a lot of' --language en --detail
-  textlint-rule-wording check ./wording.yml
-  textlint-rule-wording --schema > wording.schema.json
+  npx textlint-rule-wording segment 'することが可能です' --language ja
+  npx textlint-rule-wording segment 'a lot of' --language en --detail
+  npx textlint-rule-wording check ./wording.yml
+  npx textlint-rule-wording --schema > wording.schema.json
 
 Use with textlint (.textlintrc.json):
   { "rules": { "wording": { "rulePaths": ["./wording.yml"] } } }
 
-  pnpm exec textlint document.md
-  pnpm exec textlint --fix document.md
+  npx textlint document.md
+  npx textlint --fix document.md
 
 Exit codes: 0 = success; 1 = invalid arguments, dictionary or failed specs.
 check validates dictionary rules; document diagnostics come from textlint.

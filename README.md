@@ -39,7 +39,7 @@ Requires Node.js 22 or later with full ICU and textlint 15.3.0 or later.
 Install textlint and this rule in the project where you want to use them:
 
 ```sh
-pnpm add --save-dev textlint textlint-rule-wording
+npm install --save-dev textlint textlint-rule-wording
 ```
 
 This package has not been published to npm yet. The command above will work after publication.
@@ -61,8 +61,8 @@ Relative dictionary paths resolve from the configuration file's directory. Absol
 ```
 
 ```sh
-pnpm exec textlint document.md
-pnpm exec textlint --fix document.md
+npx textlint document.md
+npx textlint --fix document.md
 ```
 
 Dictionaries can be YAML or JSON.
@@ -92,9 +92,9 @@ Within one rule, overlapping matches are processed from left to right, preferrin
 After installation, use the `textlint-rule-wording` command to inspect segmentation:
 
 ```sh
-pnpm exec textlint-rule-wording segment '吾輩は猫である。' --language ja
+npx textlint-rule-wording segment '吾輩は猫である。' --language ja
 # ["吾輩", "は", "猫", "で", "ある", "。"]
-pnpm exec textlint-rule-wording segment 'This comp works.' --language en --detail
+npx textlint-rule-wording segment 'This comp works.' --language en --detail
 ```
 
 `--detail` returns each segment, its UTF-16 start/end offsets, and `isWordLike` as JSON.
@@ -337,8 +337,8 @@ Report-only and suggestion-only rules require an `errors` or `suggestions` asser
 Test actual Markdown and interactions between multiple rules separately with textlint.
 
 ```sh
-pnpm exec textlint-rule-wording check ./wording.yml
-pnpm exec textlint-rule-wording --schema > wording.schema.json
+npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording --schema > wording.schema.json
 ```
 
 Use the [JSON Schema](schema.json) for editor assistance.
@@ -422,7 +422,7 @@ See the [Git hook documentation](https://git-scm.com/docs/git-hook) for configur
 To try the built rule, install the local package in a consumer project, then follow [Usage](#usage):
 
 ```sh
-pnpm add --save-dev textlint /path/to/textlint-rule-wording
+npm install --save-dev textlint /path/to/textlint-rule-wording
 ```
 
 Inside this repository, invoke the CLI directly with `node lib/cli.js`.
