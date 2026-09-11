@@ -19,27 +19,41 @@ test("JSON and YAML dictionaries use the same validation", () => {
     assert.throws(() => parseDictionary("version: 2"), /version/);
     assert.throws(() => parseDictionary("version: 1\nrules:\n - patterns: foo\n   suggestons: [bar]"), /suggestons/);
 });
-test("imports resolve relative to each dictionary and support exclusions by ID", (t) => {
+test("configured files, contents and inline rules preserve order and independent defaults", (t) => {
     const dir = temp(t);
     fs.mkdirSync(path.join(dir, "nested"));
     fs.writeFileSync(
-        path.join(dir, "root.yml"),
-        "version: 1\nlanguage: en\nimports:\n - path: nested/child.json\n   ignoreRules: [skip]\nrules:\n - patterns: comp\n   expected: component\n"
+        path.join(dir, "common.yml"),
+        "version: 1\nlanguage: en\nrules:\n - patterns: comp\n   expected: component\n"
     );
     fs.writeFileSync(
-        path.join(dir, "nested/child.json"),
+        path.join(dir, "nested/project.json"),
         JSON.stringify({
             version: 1,
             rules: [
-                { id: "skip", expected: "Foo" },
-                { id: "keep", patterns: "colour", expected: "color" }
+                { patterns: "猫", expected: "犬" },
+                { language: "tr", patterns: "İZİN", expected: "onay", ignoreCase: true }
             ]
         })
     );
-    const rules = loadRules({ rulePaths: ["root.yml"] }, dir);
-    assert.equal(rules.length, 2);
-    assert.equal(rules[0].language, "en");
-    assert.equal(new WordingEngine(rules).fix("colour comp"), "color component");
+    const rules = loadRules(
+        {
+            language: "ja",
+            rulePaths: ["common.yml", "nested/project.json"],
+            ruleContents: ["version: 1\nlanguage: en\nrules:\n - patterns: colour\n   expected: color"],
+            rules: [{ patterns: "サーバ", expected: "サーバー" }]
+        },
+        dir
+    );
+    assert.deepEqual(
+        rules.map((rule) => rule.expected),
+        ["component", "犬", "onay", "color", "サーバー"]
+    );
+    assert.deepEqual(
+        rules.map((rule) => rule.language),
+        ["en", "ja", "tr", "en", "ja"]
+    );
+    assert.equal(new WordingEngine(rules).fix("comp 猫 izin colour サーバ"), "component 犬 onay color サーバー");
 });
 test("dictionary and rule languages override outer defaults", () => {
     const rules = loadRules({
@@ -51,17 +65,17 @@ test("dictionary and rule languages override outer defaults", () => {
         ["en", "tr"]
     );
 });
-test("circular imports including symlinks fail with the import chain", (t) => {
+test("dictionary imports are rejected instead of silently dropping referenced rules", (t) => {
     const dir = temp(t);
     fs.writeFileSync(path.join(dir, "a.yml"), "version: 1\nimports: [b.yml]");
-    fs.symlinkSync("a.yml", path.join(dir, "b.yml"));
-    assert.throws(() => loadRules({ rulePaths: ["a.yml"] }, dir), /Circular dictionary import/);
+    assert.throws(() => loadRules({ rulePaths: ["a.yml"] }, dir), /a\.yml:.*unknown property "imports"/);
+    assert.throws(() => loadRules({ ruleContents: ["version: 1\nimports: []"] }), /unknown property "imports"/);
 });
-test("disableImports intentionally omits child imports", (t) => {
+test("configured paths can point to symlinked dictionaries", (t) => {
     const dir = temp(t);
-    fs.writeFileSync(path.join(dir, "a.yml"), "version: 1\nimports:\n - path: b.yml\n   disableImports: true");
-    fs.writeFileSync(path.join(dir, "b.yml"), "version: 1\nimports: [missing.yml]\nrules:\n - expected: Hello");
-    assert.equal(loadRules({ rulePaths: ["a.yml"] }, dir).length, 1);
+    fs.writeFileSync(path.join(dir, "a.yml"), "version: 1\nrules:\n - expected: Hello");
+    fs.symlinkSync("a.yml", path.join(dir, "b.yml"));
+    assert.equal(loadRules({ rulePaths: ["b.yml"] }, dir)[0].expected, "Hello");
 });
 test("read changes without stale process-wide dictionary cache", (t) => {
     const dir = temp(t);

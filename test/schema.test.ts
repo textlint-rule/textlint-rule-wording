@@ -4,6 +4,11 @@ import Ajv from "ajv/dist/2020";
 import fs from "node:fs";
 import { parse } from "yaml";
 const validate = new Ajv({ strict: false }).compile(JSON.parse(fs.readFileSync("schema.json", "utf8")));
+for (const imports of [[], ["./common.yml"], [{ path: "./common.yml", ignoreRules: ["term"], disableImports: true }]]) {
+    test(`schema rejects dictionary imports ${JSON.stringify(imports)}`, () => {
+        assert.equal(validate({ version: 1, imports }), false);
+    });
+}
 for (const file of [
     "examples/wording.yml",
     "examples/formats.yml",

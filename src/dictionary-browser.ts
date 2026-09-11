@@ -15,11 +15,6 @@ export function loadRules(options: WordingOptions): WordingRule[] {
     return [
         ...(options.ruleContents ?? []).flatMap((content, i) => {
             const dictionary = parseDictionary(content, `ruleContents[${i}]`);
-            if (dictionary.imports?.length) {
-                throw new Error(
-                    `ruleContents[${i}]: imports is unavailable in browsers; pass each dictionary in ruleContents`
-                );
-            }
             const effective = { ...defaults, ...matchOptions(dictionary) };
             return (dictionary.rules ?? []).map((rule) => ({ ...effective, ...rule }));
         }),

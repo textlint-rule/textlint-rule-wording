@@ -11,13 +11,20 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const directory = path.join(root, entry.name);
     const errors: FixtureErrors = JSON.parse(fs.readFileSync(path.join(directory, "errors.json"), "utf8"));
+    const optionsPath = path.join(directory, "options.json");
+    const options: WordingOptions = fs.existsSync(optionsPath)
+        ? JSON.parse(fs.readFileSync(optionsPath, "utf8"))
+        : { rulePaths: ["./wording.yml"] };
     tester.run(`wording format: ${entry.name}`, rule, {
         valid: [],
         invalid: [
             {
                 inputPath: path.join(directory, "input.md"),
                 output: fs.readFileSync(path.join(directory, "output.md"), "utf8"),
-                options: { rulePaths: [path.join(directory, "wording.yml")] } satisfies WordingOptions,
+                options: {
+                    ...options,
+                    rulePaths: options.rulePaths?.map((file) => path.resolve(directory, file))
+                } satisfies WordingOptions,
                 errors
             }
         ]

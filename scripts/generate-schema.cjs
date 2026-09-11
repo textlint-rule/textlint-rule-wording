@@ -65,15 +65,7 @@ const schema = {
         {
             version: { const: 1 },
             ...match,
-            rules: array(ref("rule")),
-            imports: array({
-                oneOf: [
-                    nonEmpty,
-                    object({ path: nonEmpty, ignoreRules: array(nonEmpty), disableImports: { type: "boolean" } }, [
-                        "path"
-                    ])
-                ]
-            })
+            rules: array(ref("rule"))
         },
         ["version"]
     ),

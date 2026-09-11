@@ -17,7 +17,7 @@ Commands:
   segment  Print Intl.Segmenter word segments as a JSON array.
            --language is a BCP 47 language tag (default: ja), e.g. en or tr.
            --detail adds UTF-16 index/end and isWordLike for each segment.
-  check    Load YAML/JSON dictionaries and imports; verify every rule's specs.
+  check    Load a YAML/JSON dictionary and verify every rule's specs.
            Print JSON rule/spec counts. Does not lint or modify documents.
            --language supplies a default; dictionary/rule language overrides it.
   --schema Print the complete JSON Schema; no dictionary is required.
@@ -110,15 +110,17 @@ Matching options:
   are rejected. Add boundary: word to require outer word boundaries.
   Intl.Segmenter boundaries vary by runtime; verify specs in the target runtime.
 
-Dictionary tests and imports:
+Dictionary tests and loading:
   specs.from         Input text for this rule alone.
   specs.to           Expected automatically fixed text.
   specs.errors       Expected diagnostic count; 0 checks a non-match.
   specs.suggestions  Flat replacement strings in diagnostic/candidate order.
   Report-only and suggestion-only specs require errors or suggestions.
-  imports: [./common.yml] resolves relative to the importing dictionary.
-  textlint rulePaths resolves relative to .textlintrc.json.
-  Unknown properties, invalid patterns, circular imports and failing specs fail check.
+  Combine dictionaries in textlint options: rulePaths: ["./common.yml", "./project.yml"].
+  Paths resolve relative to .textlintrc.json. For YAML/JSON strings use ruleContents.
+  Each dictionary inherits textlint options, then applies its own defaults.
+  Dictionaries do not load other dictionaries; imports is unsupported.
+  Unknown properties, invalid patterns and failing specs fail check.
   See test/fixtures/formats in the package for dictionaries, input/output Markdown
   and expected diagnostics (errors.json) for each format.
 

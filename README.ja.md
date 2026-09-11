@@ -311,11 +311,6 @@ except: [フィルター, フィルタリング]
 ```yaml
 version: 1
 language: ja
-imports:
-    - ./common.yml
-    - path: ./terms.json
-      ignoreRules: [legacy-term]
-      disableImports: true
 rules:
     - id: comp
       language: en
@@ -329,10 +324,21 @@ rules:
             errors: 0
 ```
 
-`imports` のパスは、それを書いた辞書ファイルからの相対パスです。
-取り込み先は取り込み元の言語などの既定値を引き継ぎ、独自の指定があれば上書きします。
-`ignoreRules` は除外するルールの `id`、`disableImports` はそのファイルからの再取り込みを止める指定です。
-循環参照、未知のプロパティ、重複したYAMLキー、不正な正規表現、テストの失敗は読み込みエラーにします。
+複数の辞書は `.textlintrc.json` の設定側で列挙します。
+
+```json
+{
+    "rules": {
+        "wording": {
+            "rulePaths": ["./common.yml", "./terms.json", "./wording.yml"]
+        }
+    }
+}
+```
+
+相対パスはtextlintの設定ファイルから解決します。各辞書はtextlint側の既定値を引き継ぎ、辞書、個別ルールの順に上書きします。ほかの辞書の設定は引き継ぎません。
+辞書内から別の辞書を読み込む機能はありません。YAML/JSON文字列の場合は `ruleContents` に各辞書を列挙します。
+未知のプロパティ、重複したYAMLキー、不正な正規表現、テストの失敗は読み込みエラーにします。
 
 `specs` は各ルール単独で検証します。`to` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
@@ -392,8 +398,8 @@ engine.fix("comp"); // "component"
 ```
 
 パッケージの `browser` 条件に対応するバンドラーでは、通常のimportもブラウザ用に切り替わります。
-`rules` と `ruleContents` に対応し、ファイルシステムを使う `rulePaths` と辞書内の `imports` はエラーにします。
-複数の辞書を使う場合は、利用側で必要な内容を取得し、`imports` を取り除いた各辞書を `ruleContents` に渡してください。
+`rules` と `ruleContents` に対応し、ファイルシステムを使う `rulePaths` はエラーにします。
+複数の辞書を使う場合は、各辞書を別々の文字列として `ruleContents` に渡してください。
 
 `@textlint/kernel` 15.8.0と組み合わせる場合、kernelのAST検証が使う `node:assert` にブラウザ用の補助設定が必要です。
 [ブラウザ用の結合テスト](test/browser.test.ts)では、esbuildで `node:assert` を `assert` に置き換え、同ライブラリ用に `process` を注入しています。

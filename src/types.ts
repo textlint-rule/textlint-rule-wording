@@ -34,7 +34,6 @@ export interface WordingRule extends MatchOptions {
 }
 export interface Dictionary extends MatchOptions {
     version: 1;
-    imports?: (string | { path: string; ignoreRules?: string[]; disableImports?: boolean })[];
     rules?: WordingRule[];
 }
 export interface WordingOptions extends MatchOptions {

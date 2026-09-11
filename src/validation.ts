@@ -133,27 +133,12 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
 }
 export function validateDictionary(value: unknown, label: string): asserts value is Dictionary {
     object(value, label);
-    keys(value, [...matchKeys, "version", "imports", "rules"], label);
+    keys(value, [...matchKeys, "version", "rules"], label);
     if (value.version !== 1) throw new Error(`${label}.version: expected 1`);
     validateMatchOptions(value, label);
     if (value.rules !== undefined) {
         list(value.rules, `${label}.rules`);
         value.rules.forEach((r, i) => validateRule(r, `${label}.rules[${i}]`));
-    }
-    if (value.imports !== undefined) {
-        list(value.imports, `${label}.imports`);
-        value.imports.forEach((entry) => {
-            if (typeof entry === "string") return string(entry, `${label}.imports`);
-            object(entry, `${label}.imports`);
-            keys(entry, ["path", "ignoreRules", "disableImports"], `${label}.imports`);
-            string(entry.path, `${label}.imports.path`);
-            if (entry.disableImports !== undefined && typeof entry.disableImports !== "boolean")
-                throw new Error(`${label}.imports.disableImports: expected a boolean`);
-            if (entry.ignoreRules !== undefined) {
-                list(entry.ignoreRules, `${label}.imports.ignoreRules`);
-                entry.ignoreRules.forEach((id) => string(id, `${label}.imports.ignoreRules`));
-            }
-        });
     }
 }
 export function validateOptions(value: unknown): asserts value is WordingOptions {

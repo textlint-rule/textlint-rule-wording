@@ -37,7 +37,7 @@ test("browser dictionaries reject file access instead of ignoring rules", () => 
     assert.throws(() => loadRules({ rulePaths: ["./wording.yml"] }), /rulePaths is unavailable in browsers/);
     assert.throws(
         () => loadRules({ ruleContents: ["version: 1\nimports: [./other.yml]"] }),
-        /imports is unavailable in browsers/
+        /unknown property "imports"/
     );
 });
 

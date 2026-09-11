@@ -309,11 +309,6 @@ In the tested ICU versions, `フィルタリング` splits into `フィルタ` a
 ```yaml
 version: 1
 language: ja
-imports:
-    - ./common.yml
-    - path: ./terms.json
-      ignoreRules: [legacy-term]
-      disableImports: true
 rules:
     - id: comp
       language: en
@@ -327,10 +322,21 @@ rules:
             errors: 0
 ```
 
-Import paths resolve relative to the dictionary declaring them.
-Imported dictionaries inherit defaults such as language from the importing dictionary and may override them.
-`ignoreRules` lists rule IDs to exclude; `disableImports` stops further imports from that file.
-Circular imports, unknown properties, duplicate YAML keys, invalid regexps, and failing specs cause loading errors.
+Combine dictionaries in `.textlintrc.json` by listing their paths:
+
+```json
+{
+    "rules": {
+        "wording": {
+            "rulePaths": ["./common.yml", "./terms.json", "./wording.yml"]
+        }
+    }
+}
+```
+
+Relative paths resolve from the textlint configuration file's directory. Each dictionary inherits textlint's defaults, then applies its own dictionary and rule options. Defaults do not carry over from one dictionary to another.
+Dictionaries do not load other dictionaries. For YAML/JSON strings, list each dictionary in `ruleContents` instead.
+Unknown properties, duplicate YAML keys, invalid regexps, and failing specs cause loading errors.
 
 Each rule's `specs` run in isolation. `to` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.
 Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
@@ -391,8 +397,8 @@ engine.fix("comp"); // "component"
 ```
 
 Bundlers supporting the `browser` export condition also select the browser implementation for ordinary package imports.
-The browser implementation accepts `rules` and `ruleContents`. Filesystem-based `rulePaths` and dictionary `imports` cause errors.
-For multiple dictionaries, retrieve their contents in your application and pass each dictionary through `ruleContents` after removing `imports`.
+The browser implementation accepts `rules` and `ruleContents`. Filesystem-based `rulePaths` causes an error.
+For multiple dictionaries, pass each dictionary as a separate string in `ruleContents`.
 
 When combining the rule with `@textlint/kernel` 15.8.0, the kernel's AST validator needs a browser replacement for `node:assert`.
 The [browser integration test](test/browser.test.ts) aliases `node:assert` to `assert` in esbuild and injects `process` for that library.

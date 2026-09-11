@@ -1,0 +1,3 @@
+{
+  "rulePaths": ["./common.json", "./wording.yml"]
+}

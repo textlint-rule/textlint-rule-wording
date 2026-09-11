@@ -13,7 +13,7 @@ Use pnpm for repository development. Keep implementation and tests in TypeScript
 
 ## Fixtures and verification
 
-Format examples live in `test/fixtures/formats/<name>/`: `wording.yml`, `input.md`, `output.md`, and `errors.json`. The `textlint-tester` suite discovers these directories automatically. Review expected diagnostics and fixes together with the dictionary; do not automatically accept snapshots just to make a failing test pass. Preserve whitespace in input/output fixtures.
+Format examples live in `test/fixtures/formats/<name>/`: `wording.yml`, `input.md`, `output.md`, and `errors.json`. An optional `options.json` specifies rule options, with `rulePaths` relative to the fixture directory; otherwise the suite loads `wording.yml`. The `textlint-tester` suite discovers these directories automatically. Review expected diagnostics and fixes together with the dictionary; do not automatically accept snapshots just to make a failing test pass. Preserve whitespace in input/output fixtures.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm format:check` after code changes. `pnpm test` builds and type-checks both implementation and tests. For documentation-only changes, check formatting, links, and example consistency without adding tests that merely duplicate prose.
 
