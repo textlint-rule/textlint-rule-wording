@@ -4,7 +4,6 @@ rules:
   - patterns: a lot of
     expected: many
     ignoreCase: true
-    whitespace: flexible
   - patterns:
       sequence: [in, " ", order, " ", to]
     expected: to

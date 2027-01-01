@@ -65,10 +65,9 @@ rules:
     language: en
     patterns: a lot of
     ignoreCase: true
-    whitespace: flexible
     expected: many
     specs:
-      - input: A   LOT OF items
+      - input: A LOT OF items
         output: many items
 
   - id: canonical-spelling

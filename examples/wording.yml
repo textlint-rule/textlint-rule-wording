@@ -44,7 +44,6 @@ rules:
   - id: many
     language: en
     patterns: a lot of
-    whitespace: flexible
     suggestions: [many]
   - id: jquery
     expected: jQuery

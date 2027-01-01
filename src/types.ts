@@ -20,7 +20,6 @@ export interface MatchOptions {
     language?: string;
     ignoreCase?: boolean;
     normalize?: false | "NFC" | "NFKC";
-    whitespace?: "exact" | "flexible";
 }
 export interface Spec {
     input: string;

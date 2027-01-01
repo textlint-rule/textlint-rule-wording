@@ -14,8 +14,7 @@ const object = (properties, required = [], extra = {}) => ({
 const match = {
     language: nonEmpty,
     ignoreCase: { type: "boolean" },
-    normalize: { enum: [false, "NFC", "NFKC"] },
-    whitespace: { enum: ["exact", "flexible"] }
+    normalize: { enum: [false, "NFC", "NFKC"] }
 };
 const boundary = { enum: ["word", "none"] };
 const type = { const: "Code" };

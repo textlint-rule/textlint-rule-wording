@@ -1,3 +1,3 @@
-A   LOT OF items in order to use JQUERY and ｊＱｕｅｒｙ.
+A LOT OF items in order to use JQUERY and ｊＱｕｅｒｙ.
 
 izin / IZIN
