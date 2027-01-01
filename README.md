@@ -180,6 +180,7 @@ expected: ECMAScript $1
 ```
 
 Write JavaScript regexp source without surrounding `/` delimiters.
+In YAML, write a regexp with `\` in single quotes, such as `'bit\b'`. In double quotes, `"bit\b"` means a backspace character, which causes a loading error.
 Use `flags` for options such as `i`, `m`, and `s`. The engine adds `u` unless `u` or `v` is present.
 Do not specify `g` or `y`; the rule searches for all matches itself. Zero-width matches cause an error.
 Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matches.
@@ -427,7 +428,15 @@ npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-Use the [JSON Schema](schema.json) for editor assistance.
+Use the [JSON Schema](schema.json) for completion and validation in editors. In YAML, write the path in a comment, which the [YAML language server](https://github.com/redhat-developer/yaml-language-server) reads, for example in VS Code with the YAML extension:
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+In JSON, write `"$schema": "./node_modules/textlint-rule-wording/schema.json"`.
+
 `textlint-rule-wording check` validates segmentation, regexps, runtime language support, dictionary specs, and conflicts between rules.
 
 `textlint-rule-wording --help` contains a writing workflow and examples covering all formats, exceptions, captures, suggestions, and specs.

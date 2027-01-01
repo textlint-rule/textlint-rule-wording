@@ -64,6 +64,7 @@ const schema = {
         "Patterns are literal strings with Intl.Segmenter boundaries, explicit sequences, or explicit regular expressions.",
     ...object(
         {
+            $schema: nonEmpty,
             version: { const: 1 },
             ...match,
             rules: array(ref("rule"))

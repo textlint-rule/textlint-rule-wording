@@ -182,6 +182,7 @@ expected: ECMAScript $1
 ```
 
 `regexp` には `/` で囲まないJavaScript正規表現のソースを書きます。
+YAMLで `\` を含む正規表現は、`'bit\b'` のように一重引用符で書いてください。二重引用符の `"bit\b"` はバックスペース文字になるため、読み込みエラーにします。
 `flags` で `i`、`m`、`s` などを指定できます。`u` または `v` がなければ `u` を付けます。
 全件検索はルール側で行うので、`g` と `y` は指定しません。空文字列への一致はエラーにします。
 `boundary: word` を指定すると、正規表現の一致にも `Intl.Segmenter` の境界を要求します。
@@ -429,7 +430,16 @@ npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-[JSON Schema](schema.json)をエディターの入力補助に使えます。区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
+[JSON Schema](schema.json)をエディターの入力補助と検証に使えます。YAMLでは、先頭のコメントにパスを書きます。[YAML language server](https://github.com/redhat-developer/yaml-language-server)が読み取り、VS CodeならYAML拡張機能で使えます。
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+JSONでは `"$schema": "./node_modules/textlint-rule-wording/schema.json"` と書きます。
+
+区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
 
 `textlint-rule-wording --help` には、辞書の作成手順、各書式、例外、キャプチャ、候補、`specs` を含む記述例を載せています。
 AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` を参照し、作成後に `check` を実行してください。

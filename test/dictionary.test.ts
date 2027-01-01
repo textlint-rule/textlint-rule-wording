@@ -103,6 +103,23 @@ test("disabledRules turns off rules of any source by id", (t) => {
         /disabledRules: unknown rule id: typo$/
     );
 });
+test("a dictionary can name its schema", () => {
+    assert.deepEqual(parseDictionary('{ "$schema": "./schema.json", "version": 1 }').version, 1);
+});
+for (const [name, rule, message] of [
+    ["a double-quoted \\b", '{ patterns: { regexp: "bit\\b" }, message: x }', /\.regexp: contains .* U\+0008/],
+    ["an unquoted number", "{ patterns: [2027], message: x }", /patterns\[0\]: expected a string, .* number 2027/],
+    ["an unquoted number in expected", "{ patterns: a, expected: 2027 }", /expected: expected a string, .* 2027/],
+    ["an unquoted boolean in a sequence", "{ patterns: { sequence: [true] }, message: x }", /boolean true; put/]
+] satisfies [string, string, RegExp][]) {
+    test(`a YAML mistake is explained: ${name}`, () =>
+        assert.throws(() => parseDictionary(`version: 1\nrules:\n  - ${rule}`), message));
+}
+test("regexps in single quotes or without quotes keep their backslash", () => {
+    const rules = ["'bit\\b'", "bit\\b"].map((regexp) => `\n  - patterns: { regexp: ${regexp} }\n    message: x`);
+    for (const rule of parseDictionary(`version: 1\nrules:${rules.join("")}`).rules!)
+        assert.deepEqual(rule.patterns, { regexp: "bit\\b" });
+});
 const invalidOptions: unknown[] = [
     {},
     { rulePaths: "a" },
