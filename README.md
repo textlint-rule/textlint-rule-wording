@@ -75,7 +75,7 @@ Rules load in this order: files, dictionary strings, then inline rules. Explicit
 | --------------------------------------------- | --------------------------------------------------------------------- |
 | `patterns: 猫である。`                        | A literal phrase whose start and end are word boundaries              |
 | `patterns: [サーバ, サーバー]`                | Any of the alternatives                                               |
-| `patterns: { sequence: "猫\|で\|ある\|。" }`  | A sequence whose boundaries exactly match those from `Intl.Segmenter` |
+| `patterns: { sequence: [猫, で, ある, 。] }`  | A sequence whose boundaries exactly match those from `Intl.Segmenter` |
 | `patterns: { regexp: "ECMAScript([0-9]+)" }`  | A regular expression, without word boundary constraints by default    |
 | `patterns: { literal: "猫", boundary: none }` | Explicit substring matching, including matches within a word          |
 
@@ -119,15 +119,15 @@ npx textlint-rule-wording segment 'comp.' --language en --detail
 ]
 ```
 
-An explicit sequence can be a string or an array. The default separator is `|`; use `separator` to change it.
+To match an explicit sequence, write its segments as an array. The output of `segment` can be pasted as it is.
 
 ```yaml
 patterns:
-    sequence: "する|こと|が|可能|です"
+    sequence: [する, こと, が, 可能, です]
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-Use an array when part of the sequence needs a regular expression or a capture:
+An element can also be a regular expression or a capture:
 
 ```yaml
 patterns:
@@ -190,7 +190,7 @@ Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined
 
 ### Complete format examples
 
-This dictionary demonstrates alternatives and exceptions, both sequence forms, a custom separator, token captures, regular expressions, explicit substring matching, English spacing and case, canonical spelling, report-only rules, suggestions, and deletion.
+This dictionary demonstrates alternatives and exceptions, sequences, token captures, regular expressions, explicit substring matching, English spacing and case, canonical spelling, report-only rules, suggestions, and deletion.
 Each rule includes a `specs` example. These examples are intentionally independent; use the rules relevant to your writing style.
 
 ```yaml
@@ -205,23 +205,13 @@ rules:
           - input: フィルタとフィルタリング
             output: フィルターとフィルタリング
 
-    - id: sequence-string
+    - id: sequence
       patterns:
-          sequence: "猫|で|ある|。"
+          sequence: [猫, で, ある, 。]
       expected: 猫です。
       specs:
           - input: 猫である。子猫である。
             output: 猫です。子猫である。
-
-    - id: custom-separator
-      language: en
-      patterns:
-          sequence: "a/ /lot/ /of"
-          separator: "/"
-      expected: many
-      specs:
-          - input: a lot of items
-            output: many items
 
     - id: sequence-regexp
       patterns:

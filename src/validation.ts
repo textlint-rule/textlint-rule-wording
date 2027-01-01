@@ -47,38 +47,32 @@ export function validatePatterns(value: unknown, label: string): asserts value i
             string(p.regexp, `${at}.regexp`);
             if (p.flags !== undefined) string(p.flags, `${at}.flags`, true);
         } else {
-            keys(p, ["sequence", "separator"], at);
-            if (p.separator !== undefined) string(p.separator, `${at}.separator`);
-            if (typeof p.sequence === "string") {
-                const parts = p.sequence.split((p.separator as string) ?? "|");
-                parts.forEach((part) => string(part, `${at}.sequence token`));
-            } else {
-                list(p.sequence, `${at}.sequence`);
-                if (p.sequence.length === 0) throw new Error(`${at}.sequence: expected at least one token`);
-                const captures = new Set<string>();
-                p.sequence.forEach((token, n) => {
-                    const tokenAt = `${at}.sequence[${n}]`;
-                    if (typeof token === "string") return string(token, tokenAt);
-                    object(token, tokenAt);
-                    keys(token, ["type", "any", "regexp", "flags", "capture"], tokenAt);
-                    if (
-                        "any" in token
-                            ? token.any !== true || "regexp" in token || "flags" in token
-                            : typeof token.regexp !== "string"
-                    )
-                        throw new Error(`${tokenAt}: use any: true or regexp`);
-                    if (token.type !== undefined && token.type !== "Code")
-                        throw new Error(`${tokenAt}.type: expected Code`);
-                    if (token.regexp !== undefined) string(token.regexp, `${tokenAt}.regexp`);
-                    if (token.flags !== undefined) string(token.flags, `${tokenAt}.flags`, true);
-                    if (token.capture !== undefined) {
-                        string(token.capture, `${tokenAt}.capture`);
-                        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(token.capture) || captures.has(token.capture))
-                            throw new Error(`${tokenAt}.capture: invalid or duplicate capture name`);
-                        captures.add(token.capture);
-                    }
-                });
-            }
+            keys(p, ["sequence"], at);
+            list(p.sequence, `${at}.sequence`);
+            if (p.sequence.length === 0) throw new Error(`${at}.sequence: expected at least one token`);
+            const captures = new Set<string>();
+            p.sequence.forEach((token, n) => {
+                const tokenAt = `${at}.sequence[${n}]`;
+                if (typeof token === "string") return string(token, tokenAt);
+                object(token, tokenAt);
+                keys(token, ["type", "any", "regexp", "flags", "capture"], tokenAt);
+                if (
+                    "any" in token
+                        ? token.any !== true || "regexp" in token || "flags" in token
+                        : typeof token.regexp !== "string"
+                )
+                    throw new Error(`${tokenAt}: use any: true or regexp`);
+                if (token.type !== undefined && token.type !== "Code")
+                    throw new Error(`${tokenAt}.type: expected Code`);
+                if (token.regexp !== undefined) string(token.regexp, `${tokenAt}.regexp`);
+                if (token.flags !== undefined) string(token.flags, `${tokenAt}.flags`, true);
+                if (token.capture !== undefined) {
+                    string(token.capture, `${tokenAt}.capture`);
+                    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(token.capture) || captures.has(token.capture))
+                        throw new Error(`${tokenAt}.capture: invalid or duplicate capture name`);
+                    captures.add(token.capture);
+                }
+            });
         }
         if (p.boundary !== undefined && p.boundary !== "word" && p.boundary !== "none")
             throw new Error(`${at}.boundary: expected word or none`);

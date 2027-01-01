@@ -76,7 +76,7 @@ npx textlint --fix document.md
 | --------------------------------------------- | -------------------------------------------------------------- |
 | `patterns: 猫である。`                        | 文字列が一致し、その先頭と末尾が単語の境界にある箇所           |
 | `patterns: [サーバ, サーバー]`                | いずれかの文字列に一致する箇所                                 |
-| `patterns: { sequence: "猫\|で\|ある\|。" }`  | 指定した区切りが `Intl.Segmenter` の区切りと完全に一致する箇所 |
+| `patterns: { sequence: [猫, で, ある, 。] }`  | 指定した区切りが `Intl.Segmenter` の区切りと完全に一致する箇所 |
 | `patterns: { regexp: "ECMAScript([0-9]+)" }`  | 正規表現で一致する箇所。単語境界の制約は既定では付けない       |
 | `patterns: { literal: "猫", boundary: none }` | 単語の途中も含む、明示的な部分一致                             |
 
@@ -121,15 +121,15 @@ npx textlint-rule-wording segment 'comp.' --language en --detail
 ]
 ```
 
-区切りを明示したい場合は文字列か配列を使います。区切り文字の既定値は `|` で、`separator` で変更できます。
+区切りを明示したい場合は、区切りを配列で書きます。`segment` の出力をそのまま貼り付けられます。
 
 ```yaml
 patterns:
-    sequence: "する|こと|が|可能|です"
+    sequence: [する, こと, が, 可能, です]
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-一部に正規表現を使ったり、語尾をキャプチャしたりする場合は配列で書きます。
+要素には、正規表現やキャプチャも書けます。
 
 ```yaml
 patterns:
@@ -207,23 +207,13 @@ rules:
           - input: フィルタとフィルタリング
             output: フィルターとフィルタリング
 
-    - id: sequence-string
+    - id: sequence
       patterns:
-          sequence: "猫|で|ある|。"
+          sequence: [猫, で, ある, 。]
       expected: 猫です。
       specs:
           - input: 猫である。子猫である。
             output: 猫です。子猫である。
-
-    - id: custom-separator
-      language: en
-      patterns:
-          sequence: "a/ /lot/ /of"
-          separator: "/"
-      expected: many
-      specs:
-          - input: a lot of items
-            output: many items
 
     - id: sequence-regexp
       patterns:

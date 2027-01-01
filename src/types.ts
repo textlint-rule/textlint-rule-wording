@@ -13,7 +13,7 @@ export interface InlinePart {
 export type Pattern =
     | string
     | { literal: string; boundary?: Boundary }
-    | { sequence: string | TokenPattern[]; separator?: string }
+    | { sequence: TokenPattern[] }
     | { regexp: string; flags?: string; boundary?: Boundary };
 export type Patterns = Pattern | Pattern[];
 export interface MatchOptions {

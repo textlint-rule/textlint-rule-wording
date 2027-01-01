@@ -78,17 +78,11 @@ const cases: [name: string, rule: WordingRule, input: string, output: string][] 
     ["explicit substring", { patterns: { literal: "猫", boundary: "none" }, expected: "犬" }, "子猫", "子犬"],
     [
         "sequence",
-        { patterns: { sequence: "猫|で|ある|。" }, expected: "犬です。" },
+        { patterns: { sequence: ["猫", "で", "ある", "。"] }, expected: "犬です。" },
         "吾輩は猫である。子猫である。",
         "吾輩は犬です。子猫である。"
     ],
-    ["sequence boundaries are exact", { patterns: { sequence: "子|猫" }, expected: "犬" }, "子猫", "子猫"],
-    [
-        "custom separator",
-        { patterns: { sequence: "猫/で/ある/。", separator: "/" }, expected: "犬です。" },
-        "猫である。",
-        "犬です。"
-    ],
+    ["sequence boundaries are exact", { patterns: { sequence: ["子", "猫"] }, expected: "犬" }, "子猫", "子猫"],
     ["array sequence with literal pipe", { patterns: { sequence: ["a", "|", "b"] }, expected: "c" }, "a|b", "c"],
     [
         "English sequence preserves spaces",
@@ -365,7 +359,7 @@ const invalid: unknown[] = [
     { patterns: { regexp: "(" }, expected: "x" },
     { patterns: { regexp: "x", flags: "gg" }, expected: "x" },
     { patterns: { regexp: "x*" }, expected: "x" },
-    { patterns: { sequence: "a||b" }, expected: "x" },
+    { patterns: { sequence: ["a", "", "b"] }, expected: "x" },
     { patterns: { sequence: [] }, expected: "x" },
     { patterns: { sequence: [null] }, expected: "x" },
     { patterns: { sequence: [{ any: false }] }, expected: "x" },

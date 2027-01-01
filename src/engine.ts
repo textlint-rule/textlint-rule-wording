@@ -150,8 +150,7 @@ function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Bou
         };
         return { text: matcher, keywords: requiredLiterals(regexp.source, regexp.flags), original: true };
     }
-    const sequence: TokenPattern[] =
-        typeof pattern.sequence === "string" ? pattern.sequence.split(pattern.separator ?? "|") : pattern.sequence;
+    const { sequence } = pattern;
     const tests = sequence.map((token) =>
         typeof token === "string"
             ? undefined

@@ -293,23 +293,11 @@
           "type": "object",
           "properties": {
             "sequence": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "minLength": 1
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/token"
-                  },
-                  "minItems": 1
-                }
-              ]
-            },
-            "separator": {
-              "type": "string",
-              "minLength": 1
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/token"
+              },
+              "minItems": 1
             }
           },
           "required": ["sequence"],
