@@ -1,3 +1,4 @@
+export type Severity = "error" | "warning" | "info";
 export type Boundary = "word" | "none";
 export type TokenPattern =
     | string
@@ -33,6 +34,8 @@ export interface WordingRule extends MatchOptions {
     patterns?: Patterns;
     expected?: string;
     message?: string;
+    /** Used unless the textlint options set severity. Needs textlint 16.2.6 or later. */
+    severity?: Severity;
     suggestions?: (string | { text: string; message: string })[];
     except?: Patterns;
     specs?: Spec[];
@@ -62,5 +65,6 @@ export interface Finding {
     /** Ends with the id of the rule in parentheses if the dictionary gives one. */
     message: string;
     expected?: string;
+    severity?: Severity;
     suggestions: { text: string; message: string }[];
 }

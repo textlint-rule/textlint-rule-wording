@@ -311,6 +311,7 @@ For the full Markdown input, fixed output, and diagnostic ranges for each format
 | `message`     | Give the reason; on its own, report without an automatic fix           |
 | `expected`    | Replace the matched range; an empty string deletes it                  |
 | `suggestions` | Offer replacements for the user to choose; `--fix` does not apply them |
+| `severity`    | `error` (default), `warning`, or `info`                                |
 
 These properties can be combined. With `expected`, the diagnostic always shows the replacement, and `message` follows it, so write only the reason:
 
@@ -326,6 +327,16 @@ message: 副詞はひらがなで書きます。
 ```
 
 When the rule has an `id`, the diagnostic ends with it in parentheses, such as `サーバ => サーバー (server)`. Use it to [turn off the rule](#turning-off-rules).
+
+Use `severity` to separate rules that must be followed from rules that only ask for a review:
+
+```yaml
+patterns: [絶対, 絶対に]
+message: 断定の根拠を確認してください。
+severity: info
+```
+
+`severity` in the textlint options applies to every rule and wins over the dictionary. The `severity` of a rule needs textlint 16.2.6 or later; older versions report it as an error.
 
 Each suggestion is a string or `{ text: "replacement", message: "explanation" }`.
 Suggestions use textlint's Suggestion API; their presentation depends on the editor or formatter.

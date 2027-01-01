@@ -18,7 +18,7 @@ const repo = path.resolve(process.argv[2]);
 const git = (...args) =>
     execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }).trimEnd();
 const kernel = new TextlintKernel();
-const base = { ext: ".md", plugins: [{ pluginId: "markdown", plugin: markdown.default }] };
+const base = { ext: ".md", plugins: [{ pluginId: "markdown", plugin: markdown }] };
 const oldOptions = {
     ...base,
     rules: [

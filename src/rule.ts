@@ -49,6 +49,7 @@ export function createRule(
                     node,
                     new RuleError(finding.message, {
                         padding: locator.range(range),
+                        ...(finding.severity ? { severity: finding.severity } : {}),
                         ...(finding.expected !== undefined
                             ? { fix: fixer.replaceTextRange(range, finding.expected) }
                             : {}),

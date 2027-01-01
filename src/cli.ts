@@ -111,6 +111,9 @@ Actions and captures:
                message, so do not repeat the replacement in it.
   suggestions  Choices for the user; never applied by textlint --fix.
                Items are strings or { text: "replacement", message: "reason" }.
+  severity     error (default), warning or info; for example, info for a rule that
+               only asks for a review. severity in the textlint options wins over it.
+               Needs textlint 16.2.6 or later; older versions report an error.
   Actions may be combined. expected equal to the match produces no diagnostic.
   Captures: $& = full match, $1...$99 = numbered captures, $<name> = named capture.
   Captures expand in expected, message and suggestions. Use $$ for a literal $.

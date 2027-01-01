@@ -357,6 +357,7 @@ const invalid: unknown[] = [
     { patterns: "foo", suggestions: [] },
     { patterns: "foo", suggestions: [null] },
     { patterns: "foo", message: "" },
+    { patterns: "foo", message: "x", severity: "off" },
     { patterns: "foo", expected: "x", ignoreCase: "false" },
     { expected: "x", normalize: "nfc" },
     { expected: "x", language: "made_up" },
