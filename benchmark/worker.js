@@ -20,7 +20,7 @@ const texts = fs
 
 // Parse each document once. The time of the Markdown parser is not the time of the rule.
 const parsed = new Map();
-const { preProcess, postProcess } = new markdown.default.Processor().processor(".md");
+const { preProcess, postProcess } = new markdown.Processor().processor(".md");
 const plugin = {
     Processor: class {
         availableExtensions() {
