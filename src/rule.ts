@@ -1,7 +1,7 @@
 import type { TextlintFixableRuleModule, TextlintRuleReporter } from "@textlint/types";
-import type { TxtNode } from "@textlint/ast-node-types";
+import type { TxtCodeNode, TxtNode, TxtParentNode } from "@textlint/ast-node-types";
 import { WordingEngine } from "./engine.js";
-import type { WordingOptions, WordingRule } from "./types.js";
+import type { Finding, InlinePart, WordingOptions, WordingRule } from "./types.js";
 
 export function createRule(
     loadRules: (options: WordingOptions, baseDirectory?: string) => WordingRule[]
@@ -24,8 +24,8 @@ export function createRule(
             }
             return false;
         };
-        const check = (node: TxtNode, text: string, offset = 0) => {
-            for (const finding of engine.find(text)) {
+        const reportAll = (node: TxtNode, findings: Finding[], offset = 0) => {
+            for (const finding of findings) {
                 const range: [number, number] = [offset + finding.range[0], offset + finding.range[1]];
                 report(
                     node,
@@ -47,9 +47,29 @@ export function createRule(
                 );
             }
         };
+        /** Check text and inline code that follow each other, starting from the first of them. */
+        const checkInline = (node: TxtNode) => {
+            if (!engine.usesCode || !node.parent || ignored(node)) return;
+            const siblings: readonly TxtNode[] = (node.parent as TxtParentNode).children;
+            const isInline = (sibling?: TxtNode) => sibling?.type === Syntax.Str || sibling?.type === Syntax.Code;
+            const start = siblings.indexOf(node);
+            if (isInline(siblings[start - 1])) return;
+            const parts: InlinePart[] = [];
+            for (let i = start; isInline(siblings[i]); i++) {
+                const text = getSource(siblings[i]);
+                parts.push(
+                    siblings[i].type === Syntax.Code ? { text, code: (siblings[i] as TxtCodeNode).value } : { text }
+                );
+            }
+            reportAll(node, engine.findInline(parts));
+        };
         return {
             [Syntax.Str](node) {
-                if (!ignored(node)) check(node, getSource(node));
+                if (!ignored(node)) reportAll(node, engine.find(getSource(node)));
+                checkInline(node);
+            },
+            [Syntax.Code](node) {
+                checkInline(node);
             },
             async [Syntax.CodeBlock](node) {
                 if (ignored(node) || !node.lang || !options.checkCodeComment?.includes(node.lang)) return;
@@ -78,7 +98,7 @@ export function createRule(
                 }
                 for (const comment of ast.comments ?? []) {
                     if (comment.start !== undefined && comment.start !== null)
-                        check(node, comment.value, codeStart + comment.start + 2);
+                        reportAll(node, engine.find(comment.value), codeStart + comment.start + 2);
                 }
             }
         };

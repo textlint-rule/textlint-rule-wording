@@ -1,4 +1,4 @@
-import type { Finding, MatchOptions, Pattern, Patterns, TokenPattern, WordingRule } from "./types.js";
+import type { Finding, InlinePart, MatchOptions, Pattern, Patterns, TokenPattern, WordingRule } from "./types.js";
 import { validateMatchOptions, validateRule } from "./validation.js";
 export type * from "./types.js";
 
@@ -9,12 +9,23 @@ type Match = {
     captures: (string | undefined)[];
     groups: Record<string, string | undefined>;
 };
-type Token = { text: string; index: number; end: number };
+/** code is set only for an inline code, whose text includes the backticks. */
+type Token = { text: string; index: number; end: number; code?: string };
 type View = { text: string; offsets: Map<number, number>; boundaries: Set<number>; tokens: Token[] };
 /** Segmenting text is the most expensive step, so get() runs it only once a pattern can match. */
 type LazyView = { get(): View; mayContain(needle: string): boolean };
 type Matcher = (text: string, view: LazyView) => Match[];
-type CompiledRule = { raw: WordingRule; id: string; options: Options; patterns: Matcher[]; except: Matcher[] };
+type PlacedPart = InlinePart & { index: number };
+type InlineView = { parts: PlacedPart[]; views: LazyView[]; tokens(): Token[] };
+type CompiledPattern = { text: Matcher } | { inline: (view: InlineView) => Match[] };
+type CompiledRule = {
+    raw: WordingRule;
+    id: string;
+    options: Options;
+    patterns: CompiledPattern[];
+    except: CompiledPattern[];
+    usesCode: boolean;
+};
 const defaults: Options = { language: "ja", ignoreCase: false, normalize: "NFC", whitespace: "exact" };
 const matchOptions = (options: MatchOptions): MatchOptions =>
     Object.fromEntries(
@@ -73,13 +84,15 @@ function compileRegExp(source: string, flags = "", full = false): RegExp {
     return full ? result : new RegExp(result.source, `${result.flags}g`);
 }
 
-function compilePattern(pattern: Pattern, options: Options): Matcher {
+const isCodeToken = (token: TokenPattern): boolean => typeof token !== "string" && token.type === "Code";
+
+function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
     if (typeof pattern === "string" || "literal" in pattern) {
         const literal = typeof pattern === "string" ? pattern : pattern.literal;
         const wordBoundary = typeof pattern === "string" || pattern.boundary !== "none";
         const needle = transform(literal, options);
         if (!needle) throw new Error("literal: normalization produced an empty pattern");
-        return (_text, lazyView) => {
+        const matcher: Matcher = (_text, lazyView) => {
             if (!lazyView.mayContain(needle)) return [];
             const view = lazyView.get();
             const results: Match[] = [];
@@ -92,11 +105,12 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
             }
             return results;
         };
+        return { text: matcher };
     }
     if ("regexp" in pattern) {
         const regexp = compileRegExp(pattern.regexp, pattern.flags);
         if (regexp.test("")) throw new Error("regexp: patterns matching empty text are not supported");
-        return (text, lazyView) => {
+        const matcher: Matcher = (text, lazyView) => {
             regexp.lastIndex = 0;
             const results: Match[] = [];
             for (const match of text.matchAll(regexp)) {
@@ -111,6 +125,7 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
             }
             return results;
         };
+        return { text: matcher };
     }
     const sequence: TokenPattern[] =
         typeof pattern.sequence === "string" ? pattern.sequence.split(pattern.separator ?? "|") : pattern.sequence;
@@ -122,23 +137,26 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
               : undefined
     );
     const needles = sequence.filter((token) => typeof token === "string").map((token) => transform(token, options));
-    return (_text, lazyView) => {
-        if (!needles.every((needle) => lazyView.mayContain(needle))) return [];
-        const view = lazyView.get();
+    const matchTokens = (tokens: Token[]): Match[] => {
         const matches: Match[] = [];
-        for (let start = 0; start <= view.tokens.length - sequence.length; start++) {
-            const found = emptyMatch(view.tokens[start].index, view.tokens[start + sequence.length - 1].end);
+        for (let start = 0; start <= tokens.length - sequence.length; start++) {
+            const found = emptyMatch(tokens[start].index, tokens[start + sequence.length - 1].end);
             let valid = true;
             for (let i = 0; i < sequence.length; i++) {
                 const patternToken = sequence[i];
-                const actual = view.tokens[start + i].text;
+                const { text: actual, code } = tokens[start + i];
+                // An inline code matches only type: Code, and type: Code matches nothing else.
+                if (isCodeToken(patternToken) !== (code !== undefined)) {
+                    valid = false;
+                    break;
+                }
                 if (typeof patternToken === "string") {
                     if (transform(actual, options) !== transform(patternToken, options)) {
                         valid = false;
                         break;
                     }
                 } else {
-                    if (tests[i] && !tests[i]!.test(actual)) {
+                    if (tests[i] && !tests[i]!.test(code ?? actual)) {
                         valid = false;
                         break;
                     }
@@ -152,6 +170,37 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
         }
         return matches;
     };
+    const codeTests = sequence.flatMap((token, i) => (isCodeToken(token) ? [tests[i]] : []));
+    if (codeTests.length > 0) {
+        return {
+            inline: ({ parts, views, tokens }) => {
+                const hasCode = (test?: RegExp) =>
+                    parts.some(({ code }) => code !== undefined && (!test || test.test(code)));
+                const possible =
+                    codeTests.every(hasCode) &&
+                    needles.every((needle) => views.some((view) => view.mayContain(needle)));
+                return possible ? matchTokens(tokens()) : [];
+            }
+        };
+    }
+    return {
+        text: (_text, lazyView) =>
+            needles.every((needle) => lazyView.mayContain(needle)) ? matchTokens(lazyView.get().tokens) : []
+    };
+}
+
+/** Split a spec at inline code (equal runs of backticks) without a Markdown parser. */
+function splitInlineCode(text: string): InlinePart[] {
+    const parts: InlinePart[] = [];
+    let end = 0;
+    for (const match of text.matchAll(/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/gsu)) {
+        if (match.index > end) parts.push({ text: text.slice(end, match.index) });
+        // As in Markdown, one space on both sides is not part of the code.
+        parts.push({ text: match[0], code: match[2].replace(/^ (.*[^ ].*) $/su, "$1") });
+        end = match.index + match[0].length;
+    }
+    if (end < text.length) parts.push({ text: text.slice(end) });
+    return parts;
 }
 
 /** JavaScript-style replacement references, also shared by messages and sequence captures. */
@@ -190,6 +239,8 @@ export function applyFixes(text: string, findings: Finding[]): string {
 }
 
 export class WordingEngine {
+    /** True when a rule has type: Code, so callers need to call findInline too. */
+    readonly usesCode: boolean;
     private readonly rules: CompiledRule[];
     private readonly segmenters = new Map<string, { words: Intl.Segmenter; graphemes: Intl.Segmenter }>();
     constructor(rules: WordingRule[], options: MatchOptions = {}) {
@@ -206,20 +257,16 @@ export class WordingEngine {
             const canonical = raw.patterns === undefined ? { ignoreCase: true, normalize: "NFKC" as const } : {};
             const effective = { ...defaults, ...canonical, ...matchOptions(options), ...matchOptions(raw) };
             try {
-                return {
-                    raw,
-                    id,
-                    options: effective,
-                    patterns: patternsArray(raw.patterns ?? raw.expected!).map((p) => compilePattern(p, effective)),
-                    except:
-                        raw.except === undefined
-                            ? []
-                            : patternsArray(raw.except).map((p) => compilePattern(p, effective))
-                };
+                const patterns = patternsArray(raw.patterns ?? raw.expected!).map((p) => compilePattern(p, effective));
+                const except =
+                    raw.except === undefined ? [] : patternsArray(raw.except).map((p) => compilePattern(p, effective));
+                const usesCode = [...patterns, ...except].some((p) => "inline" in p);
+                return { raw, id, options: effective, patterns, except, usesCode };
             } catch (error) {
                 throw new Error(`${id}: ${(error as Error).message}`, { cause: error });
             }
         });
+        this.usesCode = this.rules.some((rule) => rule.usesCode);
         for (const rule of this.rules) this.verifySpecs(rule);
     }
     private view(text: string, options: Options): LazyView {
@@ -245,10 +292,47 @@ export class WordingEngine {
         }
         return makeView(text, options, segmenters.words, segmenters.graphemes);
     }
-    private findRule(text: string, rule: CompiledRule, view: LazyView): Finding[] {
-        const matches = rule.patterns.flatMap((p) => p(text, view)).sort((a, b) => a.start - b.start || b.end - a.end);
+    private inlineView(parts: InlinePart[], options: Options): InlineView {
+        let index = 0;
+        const placed = parts.map((part): PlacedPart => {
+            const start = index;
+            index += part.text.length;
+            return { ...part, index: start };
+        });
+        const views = placed.map((part) => this.view(part.code === undefined ? part.text : "", options));
+        let tokens: Token[] | undefined;
+        return {
+            parts: placed,
+            views,
+            tokens: () =>
+                (tokens ??= placed.flatMap(({ text, code, index }, i) =>
+                    code === undefined
+                        ? views[i]
+                              .get()
+                              .tokens.map((t) => ({ text: t.text, index: index + t.index, end: index + t.end }))
+                        : [{ text, code, index, end: index + text.length }]
+                ))
+        };
+    }
+    private matchPatterns(patterns: CompiledPattern[], view: InlineView): Match[] {
+        const matches: Match[] = [];
+        for (const pattern of patterns) {
+            if ("inline" in pattern) {
+                matches.push(...pattern.inline(view));
+                continue;
+            }
+            for (const [i, { text, code, index }] of view.parts.entries()) {
+                if (code !== undefined) continue;
+                for (const m of pattern.text(text, view.views[i]))
+                    matches.push({ ...m, start: index + m.start, end: index + m.end });
+            }
+        }
+        return matches;
+    }
+    private findRule(text: string, rule: CompiledRule, view: InlineView): Finding[] {
+        const matches = this.matchPatterns(rule.patterns, view).sort((a, b) => a.start - b.start || b.end - a.end);
         if (matches.length === 0) return [];
-        const except = rule.except.flatMap((p) => p(text, view));
+        const except = this.matchPatterns(rule.except, view);
         let previousEnd = -1;
         const findings: Finding[] = [];
         for (const match of matches) {
@@ -285,7 +369,11 @@ export class WordingEngine {
     }
     private verifySpecs(rule: CompiledRule): void {
         for (const [i, spec] of (rule.raw.specs ?? []).entries()) {
-            const findings = this.findRule(spec.from, rule, this.view(spec.from, rule.options));
+            const findings = this.findRule(
+                spec.from,
+                rule,
+                this.inlineView(rule.usesCode ? splitInlineCode(spec.from) : [{ text: spec.from }], rule.options)
+            );
             const output = applyFixes(spec.from, findings);
             const suggestions = findings.flatMap((f) => f.suggestions.map((s) => s.text));
             if (
@@ -299,14 +387,24 @@ export class WordingEngine {
             }
         }
     }
+    /** Find matches of the rules without type: Code in one text. */
     find(text: string): Finding[] {
-        const views = new Map<string, LazyView>();
+        return this.findInParts([{ text }], false);
+    }
+    /** Find matches of the rules with type: Code. Ranges are offsets in the joined text of the parts. */
+    findInline(parts: InlinePart[]): Finding[] {
+        return this.findInParts(parts, true);
+    }
+    private findInParts(parts: InlinePart[], usesCode: boolean): Finding[] {
+        const text = parts.map((part) => part.text).join("");
+        const views = new Map<string, InlineView>();
         const findings: Finding[] = [];
         for (const rule of this.rules) {
+            if (rule.usesCode !== usesCode) continue;
             const key = JSON.stringify(rule.options);
             let view = views.get(key);
             if (!view) {
-                view = this.view(text, rule.options);
+                view = this.inlineView(parts, rule.options);
                 views.set(key, view);
             }
             findings.push(...this.findRule(text, rule, view));

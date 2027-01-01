@@ -268,6 +268,40 @@ test("specs verify detection, fixing, suggestions and no-match examples", () => 
         /failed/
     );
 });
+test("type: Code matches the content of inline code next to text", () => {
+    const engine = new WordingEngine([
+        {
+            patterns: { sequence: [{ type: "Code", regexp: "file|https?", capture: "scheme" }, "スキーマ"] },
+            expected: "$<scheme>スキーム",
+            specs: [
+                { from: "`file`スキーマでは", to: "`file`スキームでは", errors: 1 },
+                { from: "`` file ``スキーマ", to: "`` file ``スキーム" },
+                { from: "`profile`スキーマ、`file`のスキーマ、fileスキーマ、`file` スキーマ", errors: 0 }
+            ]
+        },
+        { patterns: "スキーマ", message: "plain" }
+    ]);
+    assert.equal(engine.usesCode, true);
+    const parts = [{ text: "この" }, { text: "`file`", code: "file" }, { text: "スキーマでは" }];
+    assert.deepEqual(
+        engine.findInline(parts).map((f) => [f.range, f.expected]),
+        [[[2, 12], "`file`スキーム"]]
+    );
+    assert.deepEqual(
+        engine.find("スキーマ").map((f) => f.message),
+        ["plain"]
+    );
+});
+test("text patterns and exceptions work in a rule with type: Code", () => {
+    new WordingEngine([
+        {
+            patterns: [{ sequence: [{ type: "Code", any: true }, "スキーマ"] }, "サーバ"],
+            except: [{ sequence: [{ type: "Code", regexp: "User" }, "スキーマ"] }, { regexp: "サーバ室" }],
+            message: "review",
+            specs: [{ from: "`file`スキーマ、`User`スキーマ、サーバ、サーバ室", errors: 2 }]
+        }
+    ]);
+});
 const invalid: unknown[] = [
     null,
     {},
@@ -300,6 +334,8 @@ const invalid: unknown[] = [
         },
         expected: "x"
     },
+    { patterns: { sequence: [{ type: "Link", any: true }] }, message: "x" },
+    { patterns: { sequence: [{ type: "Code" }] }, message: "x" },
     { patterns: { literal: "a", regexp: "b" }, expected: "x" },
     { patterns: { literal: "a", boundary: "auto" }, expected: "x" },
     { patterns: "a", except: [], expected: "x" },

@@ -27,7 +27,7 @@ test("help dictionary examples are valid and their specs pass", () => {
     const result = cli("--help");
     const dictionary = result.stdout.split("Dictionary example (wording.yml):\n")[1].split("\nPattern forms:")[0];
     const rules = loadRules({ ruleContents: [dictionary] });
-    assert.equal(rules.length, 5);
+    assert.equal(rules.length, 6);
     new WordingEngine(rules);
 });
 for (const command of ["segment", "check"]) {

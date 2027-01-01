@@ -62,13 +62,15 @@ export function validatePatterns(value: unknown, label: string): asserts value i
                     const tokenAt = `${at}.sequence[${n}]`;
                     if (typeof token === "string") return string(token, tokenAt);
                     object(token, tokenAt);
-                    keys(token, ["any", "regexp", "flags", "capture"], tokenAt);
+                    keys(token, ["type", "any", "regexp", "flags", "capture"], tokenAt);
                     if (
                         "any" in token
                             ? token.any !== true || "regexp" in token || "flags" in token
                             : typeof token.regexp !== "string"
                     )
                         throw new Error(`${tokenAt}: use any: true or regexp`);
+                    if (token.type !== undefined && token.type !== "Code")
+                        throw new Error(`${tokenAt}.type: expected Code`);
                     if (token.regexp !== undefined) string(token.regexp, `${tokenAt}.regexp`);
                     if (token.flags !== undefined) string(token.flags, `${tokenAt}.flags`, true);
                     if (token.capture !== undefined) {

@@ -1,8 +1,14 @@
 export type Boundary = "word" | "none";
 export type TokenPattern =
     | string
-    | { regexp: string; flags?: string; capture?: string }
-    | { any: true; capture?: string };
+    /** type: Code matches one inline code; regexp is then tested against its content without the backticks. */
+    | { type?: "Code"; regexp: string; flags?: string; capture?: string }
+    | { type?: "Code"; any: true; capture?: string };
+/** A piece of text in document order. code is the content if the piece is an inline code. */
+export interface InlinePart {
+    text: string;
+    code?: string;
+}
 export type Pattern =
     | string
     | { literal: string; boundary?: Boundary }

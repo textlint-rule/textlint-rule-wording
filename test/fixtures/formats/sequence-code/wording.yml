@@ -1,0 +1,32 @@
+version: 1
+language: ja
+rules:
+  - id: url-scheme
+    patterns:
+      sequence:
+        - { type: Code, regexp: "file|https?", capture: scheme }
+        - スキーマ
+    expected: $<scheme>スキーム
+    specs:
+      - from: "`file`スキーマでは動作しません。"
+        to: "`file`スキームでは動作しません。"
+      - from: "`User`スキーマと、JSONのスキーマを定義する。"
+        errors: 0
+
+  - id: call-function
+    patterns:
+      sequence:
+        - メソッド
+        - { type: Code, regexp: "parse(Int|Float)", capture: name }
+    expected: 関数$<name>
+    specs:
+      - from: "メソッド`parseInt`と、メソッド`push`を呼び出す。"
+        to: "関数`parseInt`と、メソッド`push`を呼び出す。"
+
+  - id: any-code
+    patterns:
+      sequence: [{ type: Code, any: true, capture: name }, など]
+    message: 「$<name>など」は対象をすべて書けないか確認してください。
+    specs:
+      - from: "`map`などを使う。配列などを使う。"
+        errors: 1
