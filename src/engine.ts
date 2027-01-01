@@ -10,7 +10,7 @@ type Match = {
     captures: (string | undefined)[];
     groups: Record<string, string | undefined>;
 };
-/** code is set only for an inline code, whose text includes the backticks. */
+/** code is set only for an inline code, whose text includes the markup around it. */
 type Token = { text: string; index: number; end: number; code?: string };
 type View = { text: string; offsets: Map<number, number>; boundaries: Set<number>; tokens: Token[] };
 /** Segmenting text is the most expensive step, so get() runs it only once a pattern can match. */

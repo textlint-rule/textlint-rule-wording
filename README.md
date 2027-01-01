@@ -127,7 +127,8 @@ Refer to captured text in `expected`, `message`, and `suggestions` using `$<endi
 
 ### Inline code
 
-Use `type: Code` in a `sequence` array to match one inline code of Markdown next to the text.
+Use `type: Code` in a `sequence` array to match one inline code next to the text.
+Inline code is the `Code` node of textlint, such as `` `file` `` in Markdown and `<code>file</code>` in HTML with [textlint-plugin-html](https://github.com/textlint/textlint-plugin-html).
 This rule corrects `` `file`スキーマ `` but leaves `` `User`スキーマ `` unchanged:
 
 ```yaml
@@ -143,11 +144,11 @@ specs:
       errors: 0
 ```
 
-The `regexp` must match the whole content of the code, without the backticks. Use `any: true` instead to match any inline code.
-The code can be at any place in the sequence. A capture keeps the backticks, so `$<scheme>` puts the code back as it was written.
+The `regexp` must match the whole content of the code, without the markup around it such as backticks. Use `any: true` instead to match any inline code.
+The code can be at any place in the sequence. A capture keeps the markup, so `$<scheme>` puts the code back as it was written.
 As in any sequence, a space between the code and the text is a segment: write `" "` for it.
 Only text and inline code that directly follow each other are matched; code inside a link or strong text is not next to the text outside it.
-In `specs`, text between backticks is read as inline code only for rules that use `type: Code`.
+In `specs`, text between backticks is read as inline code only for rules that use `type: Code`. Write it with backticks for every document format.
 
 ### Regular expressions
 
