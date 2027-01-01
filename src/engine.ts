@@ -11,7 +11,9 @@ type Match = {
 };
 type Token = { text: string; index: number; end: number };
 type View = { text: string; offsets: Map<number, number>; boundaries: Set<number>; tokens: Token[] };
-type Matcher = (text: string, view: View) => Match[];
+/** Segmenting text is the most expensive step, so get() runs it only once a pattern can match. */
+type LazyView = { get(): View; mayContain(needle: string): boolean };
+type Matcher = (text: string, view: LazyView) => Match[];
 type CompiledRule = { raw: WordingRule; id: string; options: Options; patterns: Matcher[]; except: Matcher[] };
 const defaults: Options = { language: "ja", ignoreCase: false, normalize: "NFC", whitespace: "exact" };
 const matchOptions = (options: MatchOptions): MatchOptions =>
@@ -77,7 +79,9 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
         const wordBoundary = typeof pattern === "string" || pattern.boundary !== "none";
         const needle = transform(literal, options);
         if (!needle) throw new Error("literal: normalization produced an empty pattern");
-        return (_text, view) => {
+        return (_text, lazyView) => {
+            if (!lazyView.mayContain(needle)) return [];
+            const view = lazyView.get();
             const results: Match[] = [];
             for (let index = view.text.indexOf(needle); index !== -1; index = view.text.indexOf(needle, index + 1)) {
                 const start = view.offsets.get(index);
@@ -92,14 +96,17 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
     if ("regexp" in pattern) {
         const regexp = compileRegExp(pattern.regexp, pattern.flags);
         if (regexp.test("")) throw new Error("regexp: patterns matching empty text are not supported");
-        return (text, view) => {
+        return (text, lazyView) => {
             regexp.lastIndex = 0;
             const results: Match[] = [];
             for (const match of text.matchAll(regexp)) {
                 if (!match[0]) throw new Error("regexp: zero-width matches are not supported");
                 const start = match.index!;
                 const end = start + match[0].length;
-                if (pattern.boundary === "word" && (!view.boundaries.has(start) || !view.boundaries.has(end))) continue;
+                if (pattern.boundary === "word") {
+                    const { boundaries } = lazyView.get();
+                    if (!boundaries.has(start) || !boundaries.has(end)) continue;
+                }
                 results.push({ start, end, captures: match.slice(1), groups: match.groups ?? {} });
             }
             return results;
@@ -114,7 +121,10 @@ function compilePattern(pattern: Pattern, options: Options): Matcher {
               ? compileRegExp(token.regexp, token.flags, true)
               : undefined
     );
-    return (_text, view) => {
+    const needles = sequence.filter((token) => typeof token === "string").map((token) => transform(token, options));
+    return (_text, lazyView) => {
+        if (!needles.every((needle) => lazyView.mayContain(needle))) return [];
+        const view = lazyView.get();
         const matches: Match[] = [];
         for (let start = 0; start <= view.tokens.length - sequence.length; start++) {
             const found = emptyMatch(view.tokens[start].index, view.tokens[start + sequence.length - 1].end);
@@ -212,7 +222,19 @@ export class WordingEngine {
         });
         for (const rule of this.rules) this.verifySpecs(rule);
     }
-    private view(text: string, options: Options): View {
+    private view(text: string, options: Options): LazyView {
+        let view: View | undefined;
+        let transformed: string | undefined;
+        return {
+            get: () => (view ??= this.createView(text, options)),
+            mayContain: (needle) => {
+                transformed ??= transform(text, options);
+                // The lowercase of Σ depends on its place in the word, so only the segmented view is accurate.
+                return transformed.includes(needle) || (options.ignoreCase && /[Σσς]/u.test(text));
+            }
+        };
+    }
+    private createView(text: string, options: Options): View {
         let segmenters = this.segmenters.get(options.language);
         if (!segmenters) {
             segmenters = {
@@ -223,9 +245,10 @@ export class WordingEngine {
         }
         return makeView(text, options, segmenters.words, segmenters.graphemes);
     }
-    private findRule(text: string, rule: CompiledRule, view: View): Finding[] {
-        const except = rule.except.flatMap((p) => p(text, view));
+    private findRule(text: string, rule: CompiledRule, view: LazyView): Finding[] {
         const matches = rule.patterns.flatMap((p) => p(text, view)).sort((a, b) => a.start - b.start || b.end - a.end);
+        if (matches.length === 0) return [];
+        const except = rule.except.flatMap((p) => p(text, view));
         let previousEnd = -1;
         const findings: Finding[] = [];
         for (const match of matches) {
@@ -277,7 +300,7 @@ export class WordingEngine {
         }
     }
     find(text: string): Finding[] {
-        const views = new Map<string, View>();
+        const views = new Map<string, LazyView>();
         const findings: Finding[] = [];
         for (const rule of this.rules) {
             const key = JSON.stringify(rule.options);
