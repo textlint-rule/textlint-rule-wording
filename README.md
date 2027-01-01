@@ -325,6 +325,8 @@ message: 副詞はひらがなで書きます。
 副詞はひらがなで書きます。
 ```
 
+When the rule has an `id`, the diagnostic ends with it in parentheses, such as `サーバ => サーバー (server)`. Use it to [turn off the rule](#turning-off-rules).
+
 Each suggestion is a string or `{ text: "replacement", message: "explanation" }`.
 Suggestions use textlint's Suggestion API; their presentation depends on the editor or formatter.
 
@@ -393,6 +395,23 @@ Combine dictionaries in `.textlintrc.json` by listing their paths:
 Relative paths resolve from the textlint configuration file's directory. Each dictionary inherits textlint's defaults, then applies its own dictionary and rule options. Defaults do not carry over from one dictionary to another.
 Dictionaries do not load other dictionaries. For YAML/JSON strings, list each dictionary in `ruleContents` instead.
 Unknown properties, duplicate YAML keys, and invalid regexps cause loading errors.
+
+### Turning off rules
+
+Turn off single rules of a shared dictionary with `disabledRules`. List the `id` shown at the end of the diagnostic:
+
+```json
+{
+    "rules": {
+        "wording": {
+            "rulePaths": ["./common.yml", "./wording.yml"],
+            "disabledRules": ["server"]
+        }
+    }
+}
+```
+
+To replace a rule, turn it off and write your own with another `id`. An `id` that no dictionary has causes a loading error. Rules without an `id` cannot be turned off, so give every rule of a shared dictionary an `id`.
 
 `specs` run only in `textlint-rule-wording check`. textlint does not run them, so a failing spec does not stop linting: run `check` in CI or before committing a dictionary.
 Each rule's `specs` run in isolation. `output` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.

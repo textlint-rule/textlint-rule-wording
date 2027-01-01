@@ -87,12 +87,29 @@ test("read changes without stale process-wide dictionary cache", (t) => {
 });
 test("file errors identify the path", () =>
     assert.throws(() => loadRules({ rulePaths: ["missing-wording.yml"] }), /missing-wording.yml/));
+test("disabledRules turns off rules of any source by id", (t) => {
+    const dir = temp(t);
+    fs.writeFileSync(
+        path.join(dir, "common.yml"),
+        "version: 1\nrules:\n - { id: a, expected: Hello }\n - { id: b, expected: World }"
+    );
+    const options = { rulePaths: ["common.yml"], rules: [{ id: "c", expected: "Foo" }, { expected: "Bar" }] };
+    assert.deepEqual(
+        loadRules({ ...options, disabledRules: ["a", "c"] }, dir).map((r) => r.expected),
+        ["World", "Bar"]
+    );
+    assert.throws(
+        () => loadRules({ ...options, disabledRules: ["a", "typo"] }, dir),
+        /disabledRules: unknown rule id: typo$/
+    );
+});
 const invalidOptions: unknown[] = [
     {},
     { rulePaths: "a" },
     { rules: null },
     { rules: [], checkLink: "true" },
     { rules: [], checkCodeComment: true },
+    { rules: [], disabledRules: "a" },
     { rules: [], languages: ["en"] }
 ];
 for (const options of invalidOptions) {

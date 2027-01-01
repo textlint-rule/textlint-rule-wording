@@ -260,6 +260,8 @@ export class WordingEngine {
     /** True when a rule has type: Code, so callers need to call findInline too. */
     readonly usesCode: boolean;
     private readonly rules: CompiledRule[];
+    /** The ids written in the dictionary, without the generated ones. */
+    private readonly ids = new Set<string>();
     private readonly groups: RuleGroup[];
     private readonly segmenters = new Map<string, { words: Intl.Segmenter; graphemes: Intl.Segmenter }>();
     constructor(rules: WordingRule[], options: MatchOptions = {}) {
@@ -267,12 +269,11 @@ export class WordingEngine {
             throw new Error("wording requires Intl.Segmenter (Node.js 22 or later with full ICU)");
         validateMatchOptions(options, "wording");
         if (!Array.isArray(rules)) throw new Error("wording.rules: expected an array");
-        const ids = new Set<string>();
         this.rules = rules.map((raw, i) => {
             const id = raw?.id ?? `rule-${i + 1}`;
             validateRule(raw, id);
-            if (raw.id && ids.has(raw.id)) throw new Error(`Duplicate rule id: ${raw.id}`);
-            if (raw.id) ids.add(raw.id);
+            if (raw.id && this.ids.has(raw.id)) throw new Error(`Duplicate rule id: ${raw.id}`);
+            if (raw.id) this.ids.add(raw.id);
             const canonical = raw.patterns === undefined ? { ignoreCase: true, normalize: "NFKC" as const } : {};
             const effective = { ...defaults, ...canonical, ...matchOptions(options), ...matchOptions(raw) };
             try {
@@ -474,7 +475,8 @@ export class WordingEngine {
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;
-            });
+            })
+            .map((f) => (this.ids.has(f.ruleId) ? { ...f, message: `${f.message} (${f.ruleId})` } : f));
     }
     fix(text: string): string {
         return applyFixes(text, this.find(text));
