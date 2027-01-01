@@ -428,15 +428,17 @@ To replace a rule, turn it off and write your own with another `id`. An `id` tha
 `specs` run only in `textlint-rule-wording check`. textlint does not run them, so a failing spec does not stop linting: run `check` in CI or before committing a dictionary.
 Each rule's `specs` run in isolation. `output` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.
 Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
-Test actual Markdown and interactions between multiple rules separately with textlint.
+Test actual Markdown separately with textlint.
+
+After the specs, `check` runs all rules together on their literals and spec inputs, except rules with `type: Code`. It fails if two rules replace the same text differently, or if fixes undo each other and never settle. Pass every dictionary in `rulePaths` to find conflicts between them. Regular expressions are checked only on the spec inputs, so add `specs` to them.
 
 ```sh
-npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
 Use the [JSON Schema](schema.json) for editor assistance.
-`textlint-rule-wording check` validates segmentation, regexps, runtime language support, and dictionary specs.
+`textlint-rule-wording check` validates segmentation, regexps, runtime language support, dictionary specs, and conflicts between rules.
 
 `textlint-rule-wording --help` contains a writing workflow and examples covering all formats, exceptions, captures, suggestions, and specs.
 When asking AI to write a dictionary, have it read this help and `--schema` first, then run `check` on the result.
