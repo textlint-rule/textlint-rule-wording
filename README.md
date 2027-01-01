@@ -308,11 +308,23 @@ For the full Markdown input, fixed output, and diagnostic ranges for each format
 
 | Property      | Behavior                                                               |
 | ------------- | ---------------------------------------------------------------------- |
-| `message`     | Report a diagnostic without an automatic fix                           |
+| `message`     | Give the reason; on its own, report without an automatic fix           |
 | `expected`    | Replace the matched range; an empty string deletes it                  |
 | `suggestions` | Offer replacements for the user to choose; `--fix` does not apply them |
 
-These properties can be combined. The rule supplies a default diagnostic message when `message` is omitted.
+These properties can be combined. With `expected`, the diagnostic always shows the replacement, and `message` follows it, so write only the reason:
+
+```yaml
+patterns: 全て
+expected: すべて
+message: 副詞はひらがなで書きます。
+```
+
+```
+全て => すべて
+副詞はひらがなで書きます。
+```
+
 Each suggestion is a string or `{ text: "replacement", message: "explanation" }`.
 Suggestions use textlint's Suggestion API; their presentation depends on the editor or formatter.
 

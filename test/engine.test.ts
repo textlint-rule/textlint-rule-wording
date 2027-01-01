@@ -187,6 +187,12 @@ test("report-only rules have no automatic fix", () => {
     assert.equal(engine.find("obviously")[0].expected, undefined);
     assert.equal(engine.find("obviously")[0].message, "Explain why.");
 });
+test("a report with a fix shows the replacement before the reason", () => {
+    const engine = new WordingEngine([
+        { patterns: { regexp: "([0-9]+)コ" }, expected: "$1個", message: "「$&」の数え方をそろえます。" }
+    ]);
+    assert.equal(engine.find("3コ")[0].message, "3コ => 3個\n「3コ」の数え方をそろえます。");
+});
 test("suggestions do not become automatic fixes", () => {
     const engine = new WordingEngine([
         { patterns: "適応", message: "意味を確認", suggestions: ["適用", { text: "対応", message: "対応を検討" }] }
