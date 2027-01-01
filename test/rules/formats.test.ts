@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import TextlintTester from "textlint-tester";
+import textlintTester from "textlint-tester";
 import rule from "../../src/index.js";
 import type { WordingOptions } from "../../src/types.js";
 
-const tester = new TextlintTester();
-type FixtureErrors = NonNullable<Parameters<TextlintTester["run"]>[2]["invalid"]>[number]["errors"];
-const root = path.resolve(__dirname, "../fixtures/formats");
+const tester = new textlintTester.default();
+type FixtureErrors = NonNullable<Parameters<typeof tester.run>[2]["invalid"]>[number]["errors"];
+const root = path.resolve(import.meta.dirname, "../fixtures/formats");
 for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const directory = path.join(root, entry.name);

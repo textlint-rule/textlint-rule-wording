@@ -12,6 +12,7 @@
   "bugs": {
     "url": "https://github.com/textlint-rule/textlint-rule-wording/issues"
   },
+  "type": "module",
   "main": "lib/index.js",
   "bin": {
     "textlint-rule-wording": "lib/cli.js"
@@ -57,8 +58,8 @@
     "typecheck": "tsc -p tsconfig.test.json",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "migrate:js-primer": "pnpm build && node scripts/migrate-js-primer.cjs",
-    "verify:js-primer": "pnpm build && node scripts/verify-js-primer.cjs",
+    "migrate:js-primer": "pnpm build && node scripts/migrate-js-primer.js",
+    "verify:js-primer": "pnpm build && node scripts/verify-js-primer.js",
     "prepack": "pnpm build",
     "test:unit": "node --import=tsx --test test/*.test.ts",
     "test:rules": "mocha --import=tsx \"test/rules/**/*.test.ts\"",

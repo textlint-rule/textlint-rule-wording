@@ -1,9 +1,9 @@
-import TextlintTester from "textlint-tester";
+import textlintTester from "textlint-tester";
 import path from "node:path";
 import rule from "../../src/index.js";
 import type { WordingOptions } from "../../src/types.js";
 
-const tester = new TextlintTester();
+const tester = new textlintTester.default();
 
 tester.run(
     "wording: reviewed js-primer migration",
@@ -13,7 +13,7 @@ tester.run(
                 ruleId: "wording",
                 rule,
                 options: {
-                    rulePaths: [path.resolve(__dirname, "../../examples/js-primer.yml")]
+                    rulePaths: [path.resolve(import.meta.dirname, "../../examples/js-primer.yml")]
                 } satisfies WordingOptions
             }
         ]

@@ -1,5 +1,5 @@
-const fs = require("node:fs");
-const path = require("node:path");
+import fs from "node:fs";
+import path from "node:path";
 const str = { type: "string" };
 const nonEmpty = { type: "string", minLength: 1 };
 const ref = (name) => ({ $ref: `#/$defs/${name}` });
@@ -92,4 +92,4 @@ const schema = {
         patterns: { oneOf: [ref("pattern"), array(ref("pattern"), { minItems: 1 })] }
     }
 };
-fs.writeFileSync(path.join(__dirname, "../schema.json"), JSON.stringify(schema, null, 2) + "\n");
+fs.writeFileSync(path.join(import.meta.dirname, "../schema.json"), JSON.stringify(schema, null, 2) + "\n");

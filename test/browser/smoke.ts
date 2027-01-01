@@ -27,7 +27,7 @@ export async function smoke(
     const kernel = new TextlintKernel();
     const config = {
         ext: ".md",
-        plugins: [{ pluginId: "markdown", plugin: markdown }],
+        plugins: [{ pluginId: "markdown", plugin: markdown.default }],
         rules: [{ ruleId: "wording", rule: wording, options }]
     };
     const input = "# 😀 comp\n\n- 適応\n\nvery good";

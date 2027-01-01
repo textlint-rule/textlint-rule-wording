@@ -1,11 +1,11 @@
 // Reproducible migration of the pinned js-primer dictionary, not a general PRH importer.
-const fs = require("node:fs");
-const path = require("node:path");
-const { parse, stringify } = require("yaml");
-const { Rule } = require("prh/lib/rule");
-const { WordingEngine } = require("../lib/engine.js");
-const root = path.resolve(__dirname, "..");
-/** @typedef {import("prh/lib/raw").Rule & { prh?: string }} PrhRule */
+import fs from "node:fs";
+import path from "node:path";
+import { parse, stringify } from "yaml";
+import { Rule } from "prh/lib/rule.js";
+import { WordingEngine } from "../lib/engine.js";
+const root = path.resolve(import.meta.dirname, "..");
+/** @typedef {import("prh/lib/raw.js").Rule & { prh?: string }} PrhRule */
 /** @typedef {import("../src/types.js").WordingRule} WordingRule */
 /** @type {{ rules: PrhRule[] }} */
 const original = parse(fs.readFileSync(path.join(root, "test/fixtures/upstream/js-primer-prh.yml"), "utf8"));
@@ -175,5 +175,5 @@ function generate() {
         )
     );
 }
-if (require.main === module) generate();
-module.exports = { original, migrate, exactRule, additionalRules, generate };
+if (process.argv[1] === import.meta.filename) generate();
+export { original, migrate, exactRule, additionalRules, generate };

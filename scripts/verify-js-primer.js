@@ -1,15 +1,15 @@
 // Read-only comparison against a local js-primer checkout. All outputs stay in this project.
-const fs = require("node:fs");
-const path = require("node:path");
-const crypto = require("node:crypto");
-const { execFileSync } = require("node:child_process");
-const { TextlintKernel } = require("@textlint/kernel");
-const markdown = require("@textlint/textlint-plugin-markdown").default;
-const prh = require("textlint-rule-prh").default;
-const wording = require("../lib/index.js");
-const { original, migrate } = require("./migrate-js-primer.cjs");
-const { WordingEngine } = require("../lib/engine.js");
-const root = path.resolve(__dirname, "..");
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { TextlintKernel } from "@textlint/kernel";
+import markdown from "@textlint/textlint-plugin-markdown";
+import prh from "textlint-rule-prh";
+import wording from "../lib/index.js";
+import { original, migrate } from "./migrate-js-primer.js";
+import { WordingEngine } from "../lib/engine.js";
+const root = path.resolve(import.meta.dirname, "..");
 if (!process.argv[2]) {
     console.error("Usage: pnpm verify:js-primer /path/to/js-primer");
     process.exit(1);
@@ -18,13 +18,13 @@ const repo = path.resolve(process.argv[2]);
 const git = (...args) =>
     execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }).trimEnd();
 const kernel = new TextlintKernel();
-const base = { ext: ".md", plugins: [{ pluginId: "markdown", plugin: markdown }] };
+const base = { ext: ".md", plugins: [{ pluginId: "markdown", plugin: markdown.default }] };
 const oldOptions = {
     ...base,
     rules: [
         {
             ruleId: "prh",
-            rule: prh,
+            rule: prh.default,
             options: { rulePaths: [path.join(root, "test/fixtures/upstream/js-primer-prh.yml")] }
         }
     ]

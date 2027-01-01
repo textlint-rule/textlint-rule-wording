@@ -13,7 +13,7 @@ import type { WordingOptions } from "../src/types.js";
 test("textlint severity stays a textlint setting", async () => {
     const result = await new TextlintKernel().lintText("comp", {
         ext: ".md",
-        plugins: [{ pluginId: "markdown", plugin: markdown }],
+        plugins: [{ pluginId: "markdown", plugin: markdown.default }],
         rules: [
             {
                 ruleId: "wording",
@@ -32,7 +32,7 @@ function lint(text: string, options: WordingOptions, configBaseDir: string) {
     return new TextlintKernel().lintText(text, {
         ext: ".md",
         configBaseDir,
-        plugins: [{ pluginId: "markdown", plugin: markdown }],
+        plugins: [{ pluginId: "markdown", plugin: markdown.default }],
         rules: [{ ruleId: "wording", rule, options }]
     });
 }
