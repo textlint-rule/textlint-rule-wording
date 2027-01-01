@@ -19,6 +19,8 @@ for (const file of [
     test(`schema validates ${file}`, () =>
         assert.ok(validate(parse(fs.readFileSync(file, "utf8"))), JSON.stringify(validate.errors)));
 }
+test("schema accepts the $schema of a JSON dictionary", () =>
+    assert.ok(validate({ $schema: "./schema.json", version: 1 })));
 for (const rule of [
     { patterns: "foo" },
     { patterns: [], expected: "bar" },

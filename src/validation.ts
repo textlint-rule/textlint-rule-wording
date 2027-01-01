@@ -12,6 +12,22 @@ export function string(value: unknown, label: string, empty = false): asserts va
     if (typeof value !== "string" || (!empty && value.length === 0))
         throw new Error(`${label}: expected ${empty ? "a" : "a non-empty"} string`);
 }
+/** A double-quoted "\b" in YAML or JSON is a backspace, so the pattern would load and never match. */
+function patternText(value: unknown, label: string): asserts value is string {
+    string(value, label);
+    // oxlint-disable-next-line no-control-regex -- Control characters are what this looks for.
+    const control = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.exec(value);
+    if (!control) return;
+    const code = control[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, "0");
+    throw new Error(
+        `${label}: contains the control character U+${code}; for a regexp such as \\b, use single quotes in YAML or \\\\b in JSON`
+    );
+}
+/** YAML reads an unquoted 2027 or true as another type than a string. */
+function rejectUnquoted(value: unknown, label: string): void {
+    if (["number", "boolean"].includes(typeof value))
+        throw new Error(`${label}: expected a string, but got the ${typeof value} ${value}; put it in quotes`);
+}
 export function list(value: unknown, label: string): asserts value is unknown[] {
     if (!Array.isArray(value)) throw new Error(`${label}: expected an array`);
 }
@@ -35,16 +51,17 @@ export function validatePatterns(value: unknown, label: string): asserts value i
     if (patterns.length === 0) throw new Error(`${label}: expected at least one pattern`);
     patterns.forEach((p, i) => {
         const at = `${label}[${i}]`;
-        if (typeof p === "string") return string(p, at);
+        if (typeof p === "string") return patternText(p, at);
+        rejectUnquoted(p, at);
         object(p, at);
         const kinds = ["literal", "regexp", "sequence"].filter((key) => key in p);
         if (kinds.length !== 1) throw new Error(`${at}: use exactly one of literal, regexp or sequence`);
         if ("literal" in p) {
             keys(p, ["literal", "boundary"], at);
-            string(p.literal, `${at}.literal`);
+            patternText(p.literal, `${at}.literal`);
         } else if ("regexp" in p) {
             keys(p, ["regexp", "flags", "boundary"], at);
-            string(p.regexp, `${at}.regexp`);
+            patternText(p.regexp, `${at}.regexp`);
             if (p.flags !== undefined) string(p.flags, `${at}.flags`, true);
         } else {
             keys(p, ["sequence"], at);
@@ -53,7 +70,8 @@ export function validatePatterns(value: unknown, label: string): asserts value i
             const captures = new Set<string>();
             p.sequence.forEach((token, n) => {
                 const tokenAt = `${at}.sequence[${n}]`;
-                if (typeof token === "string") return string(token, tokenAt);
+                if (typeof token === "string") return patternText(token, tokenAt);
+                rejectUnquoted(token, tokenAt);
                 object(token, tokenAt);
                 keys(token, ["type", "any", "regexp", "flags", "capture"], tokenAt);
                 if (
@@ -64,7 +82,7 @@ export function validatePatterns(value: unknown, label: string): asserts value i
                     throw new Error(`${tokenAt}: use any: true or regexp`);
                 if (token.type !== undefined && token.type !== "Code")
                     throw new Error(`${tokenAt}.type: expected Code`);
-                if (token.regexp !== undefined) string(token.regexp, `${tokenAt}.regexp`);
+                if (token.regexp !== undefined) patternText(token.regexp, `${tokenAt}.regexp`);
                 if (token.flags !== undefined) string(token.flags, `${tokenAt}.flags`, true);
                 if (token.capture !== undefined) {
                     string(token.capture, `${tokenAt}.capture`);
@@ -99,6 +117,7 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
     validateMatchOptions(value, label);
     for (const field of ["id", "description", "message"])
         if (value[field] !== undefined) string(value[field], `${label}.${field}`);
+    rejectUnquoted(value.expected, `${label}.expected`);
     if (value.expected !== undefined) string(value.expected, `${label}.expected`, true);
     if (value.patterns !== undefined) validatePatterns(value.patterns, `${label}.patterns`);
     else string(value.expected, `${label}.expected (required when patterns is omitted)`);
@@ -140,7 +159,8 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
 }
 export function validateDictionary(value: unknown, label: string): asserts value is Dictionary {
     object(value, label);
-    keys(value, [...matchKeys, "version", "rules"], label);
+    keys(value, [...matchKeys, "$schema", "version", "rules"], label);
+    if (value.$schema !== undefined) string(value.$schema, `${label}.$schema`);
     if (value.version !== 1) throw new Error(`${label}.version: expected 1`);
     validateMatchOptions(value, label);
     if (value.rules !== undefined) {

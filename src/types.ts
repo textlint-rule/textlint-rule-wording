@@ -41,6 +41,8 @@ export interface WordingRule extends MatchOptions {
     specs?: Spec[];
 }
 export interface Dictionary extends MatchOptions {
+    /** For editors. wording does not read it. */
+    $schema?: string;
     version: 1;
     rules?: WordingRule[];
 }
