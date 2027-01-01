@@ -1,0 +1,26 @@
+[
+  {
+    "message": "リンク先の内容がわかる文字にしてください。 (link-text)",
+    "range": [5, 31]
+  },
+  {
+    "message": "リンク先の内容がわかる文字にしてください。 (link-text)",
+    "range": [38, 64]
+  },
+  {
+    "message": "[`file`](https://example.com)スキーマ => [`file`](https://example.com)スキーム (linked-scheme)",
+    "range": [106, 139]
+  },
+  {
+    "message": "**注意**： => **注意**: (note-label)",
+    "range": [201, 208]
+  },
+  {
+    "message": "画像の内容がわかる代替テキストにしてください。 (image-alt)",
+    "range": [234, 246]
+  },
+  {
+    "message": "リンク先の内容がわかる文字にしてください。 (link-text)",
+    "range": [270, 295]
+  }
+]

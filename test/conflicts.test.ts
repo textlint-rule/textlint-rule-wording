@@ -29,6 +29,32 @@ const cases: [name: string, rules: WordingRule[], expected: RegExp[]][] = [
         [/^Fixes never settle for "foo": a$/]
     ],
     [
+        "different fixes of the same node",
+        [
+            en({
+                id: "a",
+                patterns: { sequence: [{ type: "Code", regexp: "foo" }] },
+                expected: "bar",
+                specs: [{ input: "a `foo`", output: "a bar" }]
+            }),
+            en({ id: "b", patterns: { sequence: [{ type: "Code", any: true }] }, expected: "baz" })
+        ],
+        [/^a \("`foo`" => "bar"\) conflicts with b/]
+    ],
+    [
+        "a node and a text that undo each other",
+        [
+            en({
+                id: "a",
+                patterns: { sequence: [{ type: "Code", any: true, capture: "code" }, " ", "foo"] },
+                expected: "$<code> bar",
+                specs: [{ input: "`x` foo", output: "`x` bar" }]
+            }),
+            en({ id: "b", patterns: "bar", expected: "foo" })
+        ],
+        [/^Fixes never settle for "`x` foo": a$/]
+    ],
+    [
         "fixes that settle after another rule",
         [en({ id: "a", patterns: "foo", expected: "bar" }), en({ id: "b", patterns: "bar", expected: "baz" })],
         []

@@ -99,10 +99,12 @@ Pattern forms:
   a regexp. Use the explicit object forms.
   sequence tokens: string, { regexp: "...", capture: name }, or
   { any: true, capture: name }. Token regexps match one complete segment.
-  { type: Code, regexp: "...", capture: name } matches one inline code: the Code
-  node of textlint, such as \`file\` in Markdown and <code>file</code> in HTML.
-  Its regexp is tested against the whole content, without the markup around it; its
-  capture keeps the markup. Use any: true instead of regexp for any inline code.
+  { type: Code, regexp: "...", capture: name } matches one inline code, such as
+  \`file\` in Markdown and <code>file</code> in HTML. type is a node of textlint: Code,
+  Link, LinkReference, Image, ImageReference, Strong, Emphasis, Delete, Html or Break.
+  Its regexp is tested against the whole text of the node without markup (the
+  alternative text of an image, not the URL of a link); its capture keeps the markup.
+  Use any: true instead of regexp for any node of the type.
   English spaces are segments: sequence: [a, " ", lot, " ", of].
   For ordinary English phrases, prefer patterns: "a lot of".
 
@@ -137,8 +139,9 @@ Dictionary tests and loading:
   specs.input        Input text for this rule alone.
   specs.output       Expected automatically fixed text.
   specs.errors       Expected diagnostic count; 0 checks a non-match.
-  Write inline code in specs with backticks, whatever the document format is.
-  Only rules that use type: Code read backticks as inline code.
+  Write nodes in specs as \`code\`, [link](url), ![image](url), **strong**,
+  *emphasis*, ~~delete~~ and <tag>, whatever the document format is. A rule reads only
+  the notations of the types it uses; the others are plain text.
   specs.suggestions  Flat replacement strings in diagnostic/candidate order.
   Report-only and suggestion-only specs require errors or suggestions.
   Combine dictionaries in textlint options: rulePaths: ["./common.yml", "./project.yml"].

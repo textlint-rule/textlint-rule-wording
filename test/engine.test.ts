@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WordingEngine } from "../src/engine.js";
-
-import type { WordingRule } from "../src/types.js";
+import { inlineNodeTypes, splitInlineNodes } from "../src/inline-nodes.js";
+import type { InlinePart, TokenPattern, WordingRule } from "../src/types.js";
 
 const cases: [name: string, rule: WordingRule, input: string, output: string][] = [
     [
@@ -315,8 +315,12 @@ test("type: Code matches the content of inline code next to text", () => {
         { patterns: "スキーマ", message: "plain" }
     ]);
     engine.verifySpecs();
-    assert.equal(engine.usesCode, true);
-    const parts = [{ text: "この" }, { text: "`file`", code: "file" }, { text: "スキーマでは" }];
+    assert.deepEqual([...engine.nodeTypes], ["Code"]);
+    const parts = [
+        { text: "この" },
+        { text: "`file`", type: "Code", value: "file" },
+        { text: "スキーマでは" }
+    ] satisfies InlinePart[];
     assert.deepEqual(
         engine.findInline(parts).map((f) => [f.range, f.expected]),
         [[[2, 12], "`file`スキーム"]]
@@ -325,6 +329,49 @@ test("type: Code matches the content of inline code next to text", () => {
         engine.find("スキーマ").map((f) => f.message),
         ["plain"]
     );
+});
+test("a token with a type matches only nodes of that type", () => {
+    const nodes = {
+        Code: "`a`",
+        Link: "[a](u)",
+        LinkReference: "[a][b]",
+        Image: "![a](u)",
+        ImageReference: "![a][b]",
+        Strong: "**a**",
+        Emphasis: "*a*",
+        Delete: "~~a~~",
+        Html: "<a>",
+        Break: "  \n"
+    };
+    for (const type of inlineNodeTypes) {
+        const engine = new WordingEngine([{ patterns: { sequence: [{ type, any: true }] }, message: "x" }]);
+        for (const [other, text] of Object.entries(nodes))
+            assert.equal(engine.findInline(splitInlineNodes(text)).length, other === type ? 1 : 0, `${type}: ${text}`);
+    }
+});
+test("notations of types that a rule does not use are text in its specs", () => {
+    const sequence: TokenPattern[] = [{ type: "Code", regexp: "file", capture: "code" }, "スキーマ"];
+    new WordingEngine([
+        {
+            patterns: [{ sequence }, "サーバ"],
+            message: "x",
+            specs: [
+                { input: "**`file`スキーマ**と**サーバ**", errors: 2 },
+                { input: "**`file`**スキーマと[`file`](u)スキーマと![`file`スキーマ](u)", errors: 0 }
+            ]
+        },
+        {
+            patterns: { sequence: [{ type: "Link", any: true }] },
+            message: "x",
+            specs: [{ input: "**[a](u)**と`[a](u)`と![a](u)と[`a`](u)", errors: 2 }]
+        }
+    ]).verifySpecs();
+});
+test("rules without a type read the notations of nodes in specs as text", () => {
+    new WordingEngine([
+        { patterns: { regexp: "\\*\\*a\\*\\*" }, message: "x", specs: [{ input: "**a**", errors: 1 }] },
+        { patterns: { sequence: [{ any: true }] }, message: "x", specs: [{ input: "`a`", errors: 3 }] }
+    ]).verifySpecs();
 });
 test("text patterns and exceptions work in a rule with type: Code", () => {
     new WordingEngine([
@@ -372,7 +419,7 @@ const invalid: unknown[] = [
         },
         expected: "x"
     },
-    { patterns: { sequence: [{ type: "Link", any: true }] }, message: "x" },
+    { patterns: { sequence: [{ type: "Paragraph", any: true }] }, message: "x" },
     { patterns: { sequence: [{ type: "Code" }] }, message: "x" },
     { patterns: { literal: "a", regexp: "b" }, expected: "x" },
     { patterns: { literal: "a", boundary: "auto" }, expected: "x" },

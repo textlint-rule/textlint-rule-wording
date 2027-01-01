@@ -143,15 +143,15 @@ patterns:
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-配列の要素には文字列、`{ regexp: "…", flags: "i", capture: ending }`、`{ any: true, capture: ending }` を使えます。[インラインコード](#インラインコード)に一致させるには `type: Code` を加えます。
+配列の要素には文字列、`{ regexp: "…", flags: "i", capture: ending }`、`{ any: true, capture: ending }` を使えます。[インラインコードやリンクなどのノード](#インラインコードやリンクなどのノード)に一致させるには `type` を加えます。
 正規表現は1つの区切り全体に一致する場合に限ります。`any` は空白や句読点を含む任意の1区切りです。
 英語の空白も1区切りなので、`sequence: [a, " ", lot]` のように書きます。
 `capture` で記憶した文字列は、`expected`、`message`、`suggestions` で `$<ending>`、または記憶した順に `$1`、`$2` として参照できます。
 
-### インラインコード
+### インラインコードやリンクなどのノード
 
-`sequence` の配列に `type: Code` を書くと、文章の隣にあるインラインコード1つに一致します。
-インラインコードはtextlintの `Code` ノードのことです。Markdownの `` `file` `` や、[textlint-plugin-html](https://github.com/textlint/textlint-plugin-html) を使ったHTMLの `<code>file</code>` が当てはまります。
+`sequence` の配列に `type` を書くと、インラインコードやリンクなど、文書のノード1つに一致します。
+名前は[TxtAST](https://textlint.org/docs/txtnode)のノード名です。そのため、同じルールをMarkdownの `` `file` `` にも、[textlint-plugin-html](https://github.com/textlint/textlint-plugin-html) を使ったHTMLの `<code>file</code>` にも使えます。
 次のルールは `` `file`スキーマ `` を修正し、`` `User`スキーマ `` はそのまま残します。
 
 ```yaml
@@ -167,11 +167,34 @@ specs:
       errors: 0
 ```
 
-`regexp` は、バッククォートなどの囲む記号を除いたコードの中身全体に一致する必要があります。どのコードでもよい場合は、代わりに `any: true` を書きます。
-コードは並びのどこにでも置けます。キャプチャは囲む記号を含むため、`$<scheme>` は元の表記のままコードを戻します。
-ほかの `sequence` と同じく、コードと文章の間の空白も1つの区切りです。空白がある表現には `" "` を書きます。
-一致するのは、直接隣り合う文章とインラインコードだけです。リンクや太字の中のコードは、その外側の文章とは隣り合いません。
-`specs` では、`type: Code` を使うルールに限り、バッククォートで囲んだ部分をインラインコードとして読みます。文書の形式にかかわらず、バッククォートで書きます。
+次のルールは、リンクの文字を見直すように指摘します。
+
+```yaml
+patterns:
+    sequence: [{ type: Link, regexp: こちら|ここ }]
+message: リンク先の内容がわかる文字にしてください。
+specs:
+    - input: "詳細は[こちら](https://example.com)です。"
+      errors: 1
+```
+
+| `type`                    | Markdownでの例                         | `regexp` と照合する文字 |
+| ------------------------- | -------------------------------------- | ----------------------- |
+| `Code`                    | `` `file` ``                           | `file`                  |
+| `Link`                    | `[文字](url)`、`<https://example.com>` | リンクの文字(URLは除く) |
+| `LinkReference`           | `[文字][id]`                           | リンクの文字            |
+| `Image`、`ImageReference` | `![文字](url)`、`![文字][id]`          | 代替テキスト            |
+| `Strong`、`Emphasis`      | `**文字**`、`*文字*`                   | 中の文字                |
+| `Delete`                  | `~~文字~~`                             | 中の文字                |
+| `Html`                    | `<br>` などのタグやコメント1つ         | タグやコメントそのもの  |
+| `Break`                   | 段落の中の強制改行                     | 改行文字                |
+
+`regexp` は、囲む記号や中の記号を除いた、ノードの文字全体に一致する必要があります。その種類のノードなら何でもよい場合は、代わりに `any: true` を書きます。
+ノードは並びのどこにでも置けます。キャプチャは囲む記号を含むため、`$<scheme>` は元の表記のままノードを戻します。
+ほかの `sequence` と同じく、ノードと文章の間の空白も1つの区切りです。空白がある表現には `" "` を書きます。
+一致するのは、直接隣り合う文章とノードだけです。リンクや太字の中のコードは、その外側の文章とは隣り合いません。
+`checkLink` や `checkEmphasis` が `false` でも、`type: Link` や `type: Emphasis` を使うルールはノードそのものに一致します。これらのオプションは、ノードの中の文章を対象にするかを決めるものだからです。
+`specs` では、文書の形式にかかわらず、ノードを表の書き方で書きます。ノードとして読むのは、そのルールが使う `type` の書き方だけです。ほかの書き方は普通の文字として読みます。
 
 ### 正規表現
 
@@ -423,7 +446,7 @@ rules:
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
 実際のMarkdownはtextlintで別途検証してください。
 
-`check` は `specs` のあとに、`type: Code` を使うルールを除く全ルールを、パターンの文字列と `specs` の `input` にまとめて適用します。2つのルールが同じ範囲を別の表記に直す場合と、修正が互いを打ち消して終わらない場合は失敗します。辞書どうしの矛盾も見つけるには、`rulePaths` に並べる辞書をすべて渡してください。正規表現は `specs` の `input` でしか確かめられないので、`specs` を書いてください。
+`check` は `specs` のあとに、全ルールを、パターンの文字列と `specs` の `input` にまとめて適用します。2つのルールが同じ範囲を別の表記に直す場合と、修正が互いを打ち消して終わらない場合は失敗します。辞書どうしの矛盾も見つけるには、`rulePaths` に並べる辞書をすべて渡してください。正規表現は `specs` の `input` でしか確かめられないので、`specs` を書いてください。
 
 ```sh
 npx textlint-rule-wording check ./common.yml ./wording.yml
@@ -449,7 +472,7 @@ AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` 
 
 PRHと同じ既定値で `Str` ノードを調べます。
 リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード(その中のコメントも含む)、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
+コード(その中のコメントも含む)、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type`](#インラインコードやリンクなどのノード) を使った `sequence` を除いて一致しません。
 
 `checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
 文書内での無効化はtextlintのフィルタールールを使ってください。
@@ -457,7 +480,7 @@ PRHと同じ既定値で `Str` ノードを調べます。
 ## エンジン単体での利用
 
 照合部分は `textlint-rule-wording/engine` の `WordingEngine` として利用できます。
-`find(text)` と `fix(text)` は `type: Code` を使わないルールを適用します。使うルールには、文章とインラインコードを順に並べて ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])`` のように渡します。
+`find(text)` と `fix(text)` は `type` を使わないルールを適用します。使うルールには、文章とノードを順に並べて ``findInline([{ text: "`file`", type: "Code", value: "file" }, { text: "スキーマでは" }])`` のように渡します。`nodeTypes` には、ルールが使う種類が入っています。
 この部分はファイルシステムやPRHに依存しません。ルールの `specs` は `engine.verifySpecs()` で実行でき、失敗があれば一覧を含むエラーになります。辞書ファイルの読み込みは `textlint-rule-wording/dictionary` の `loadRules` が担当します。
 
 ## ブラウザでの利用
