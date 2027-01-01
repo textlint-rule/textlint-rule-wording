@@ -180,6 +180,7 @@ expected: ECMAScript $1
 ```
 
 Write JavaScript regexp source without surrounding `/` delimiters.
+In YAML, write a regexp with `\` in single quotes, such as `'bit\b'`. In double quotes, `"bit\b"` means a backspace character, which causes a loading error.
 Use `flags` for options such as `i`, `m`, and `s`. The engine adds `u` unless `u` or `v` is present.
 Do not specify `g` or `y`; the rule searches for all matches itself. Zero-width matches cause an error.
 Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matches.
@@ -427,7 +428,15 @@ npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-Use the [JSON Schema](schema.json) for editor assistance.
+Use the [JSON Schema](schema.json) for completion and validation in editors. In YAML, write the path in a comment, which the [YAML language server](https://github.com/redhat-developer/yaml-language-server) reads, for example in VS Code with the YAML extension:
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+In JSON, write `"$schema": "./node_modules/textlint-rule-wording/schema.json"`.
+
 `textlint-rule-wording check` validates segmentation, regexps, runtime language support, dictionary specs, and conflicts between rules.
 
 `textlint-rule-wording --help` contains a writing workflow and examples covering all formats, exceptions, captures, suggestions, and specs.
@@ -438,11 +447,9 @@ When asking AI to write a dictionary, have it read this help and `--schema` firs
 
 The rule checks `Str` nodes using the same default scope as PRH.
 Links, block quotes, and emphasis are excluded by default. Headings, paragraphs, and strong text are included.
-Code, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
+Code, including the comments in it, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
 
 `checkLink`, `checkBlockQuote`, and `checkEmphasis` default to `false`; `checkHeader` and `checkParagraph` default to `true`.
-With `checkCodeComment: [js, javascript]`, fenced code blocks carrying those language labels are parsed as JavaScript, and only their comments are checked.
-Unparseable code is skipped, or reported as a parsing error with `debug: true`.
 Use textlint filter rules for inline suppression.
 
 ## Using the engine directly
@@ -483,7 +490,7 @@ For multiple dictionaries, pass each dictionary as a separate string in `ruleCon
 
 When combining the rule with `@textlint/kernel` 15.8.0, the kernel's AST validator needs a browser replacement for `node:assert`.
 The [browser integration test](test/browser.test.ts) aliases `node:assert` to `assert` in esbuild and injects `process` for that library.
-This rule itself needs neither polyfill. JavaScript comment checks through `checkCodeComment` use `@babel/parser` in browsers as well.
+This rule itself needs neither polyfill.
 
 ## Limitations
 

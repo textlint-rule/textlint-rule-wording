@@ -68,7 +68,6 @@
     "prepare": "git config set --local include.path ../.gitconfig"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.8",
     "@textlint/types": "^16.2.6",
     "yaml": "^2.9.0"
   },

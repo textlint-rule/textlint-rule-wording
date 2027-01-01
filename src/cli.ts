@@ -90,6 +90,7 @@ Pattern forms:
                                          of segment, or use the tokens below.
   patterns: { regexp: "ECMAScript([0-9]+)", flags: "i" }
                                          Raw JavaScript regexp, without / delimiters.
+                                         Use single quotes for \\ in YAML: 'bit\\b'.
   patterns: { literal: "猫", boundary: none }
                                          Explicit substring matching.
   expected: jQuery                        Shorthand for case/NFKC normalization.
@@ -145,6 +146,8 @@ Dictionary tests and loading:
   Each dictionary inherits textlint options, then applies its own defaults.
   Dictionaries do not load other dictionaries; imports is unsupported.
   Specs run only in check. textlint does not run them, so run check in CI.
+  For completion in editors, start a YAML dictionary with this comment:
+    # yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
   Unknown properties, invalid patterns and failing specs fail check.
   See test/fixtures/formats in the package for dictionaries, input/output Markdown
   and expected diagnostics (errors.json) for each format.

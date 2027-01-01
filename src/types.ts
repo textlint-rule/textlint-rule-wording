@@ -41,6 +41,8 @@ export interface WordingRule extends MatchOptions {
     specs?: Spec[];
 }
 export interface Dictionary extends MatchOptions {
+    /** For editors. wording does not read it. */
+    $schema?: string;
     version: 1;
     rules?: WordingRule[];
 }
@@ -55,8 +57,6 @@ export interface WordingOptions extends MatchOptions {
     checkEmphasis?: boolean;
     checkHeader?: boolean;
     checkParagraph?: boolean;
-    checkCodeComment?: string[];
-    debug?: boolean;
 }
 export interface Finding {
     ruleId: string;

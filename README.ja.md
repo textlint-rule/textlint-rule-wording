@@ -182,6 +182,7 @@ expected: ECMAScript $1
 ```
 
 `regexp` には `/` で囲まないJavaScript正規表現のソースを書きます。
+YAMLで `\` を含む正規表現は、`'bit\b'` のように一重引用符で書いてください。二重引用符の `"bit\b"` はバックスペース文字になるため、読み込みエラーにします。
 `flags` で `i`、`m`、`s` などを指定できます。`u` または `v` がなければ `u` を付けます。
 全件検索はルール側で行うので、`g` と `y` は指定しません。空文字列への一致はエラーにします。
 `boundary: word` を指定すると、正規表現の一致にも `Intl.Segmenter` の境界を要求します。
@@ -429,7 +430,16 @@ npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-[JSON Schema](schema.json)をエディターの入力補助に使えます。区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
+[JSON Schema](schema.json)をエディターの入力補助と検証に使えます。YAMLでは、先頭のコメントにパスを書きます。[YAML language server](https://github.com/redhat-developer/yaml-language-server)が読み取り、VS CodeならYAML拡張機能で使えます。
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+JSONでは `"$schema": "./node_modules/textlint-rule-wording/schema.json"` と書きます。
+
+区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
 
 `textlint-rule-wording --help` には、辞書の作成手順、各書式、例外、キャプチャ、候補、`specs` を含む記述例を載せています。
 AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` を参照し、作成後に `check` を実行してください。
@@ -439,11 +449,9 @@ AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` 
 
 PRHと同じ既定値で `Str` ノードを調べます。
 リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
+コード(その中のコメントも含む)、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
 
 `checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
-`checkCodeComment: [js, javascript]` を指定した場合は、指定した言語ラベルのフェンス付きコードブロックをJavaScriptとして解析し、コメントの中だけを調べます。
-コードが解析できない場合は除外し、`debug: true` なら解析エラーを報告します。
 文書内での無効化はtextlintのフィルタールールを使ってください。
 
 ## エンジン単体での利用
@@ -484,7 +492,7 @@ engine.fix("comp"); // "component"
 
 `@textlint/kernel` 15.8.0と組み合わせる場合、kernelのAST検証が使う `node:assert` にブラウザ用の補助設定が必要です。
 [ブラウザ用の結合テスト](test/browser.test.ts)では、esbuildで `node:assert` を `assert` に置き換え、同ライブラリ用に `process` を注入しています。
-このルール単体にはどちらも不要です。`checkCodeComment` によるJavaScriptコメントの検査には、ブラウザでも `@babel/parser` を使います。
+このルール単体にはどちらも不要です。
 
 ## 制約
 

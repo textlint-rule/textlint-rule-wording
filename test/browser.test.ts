@@ -108,7 +108,6 @@ test("published browser exports bundle and run with textlint without Node global
             { range: [13, 15], text: "対応" }
         ],
         output: "# 😀 component\n\n- 適応\n\nvery good",
-        codeOutput: '```js\nconst s = "comp"; // component\n```',
         migratedOutput: "イベントリスナーとフィルタリング"
     });
 });
