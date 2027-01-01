@@ -1,4 +1,5 @@
 import type { Finding, InlinePart, MatchOptions, Pattern, Patterns, TokenPattern, WordingRule } from "./types.js";
+import { KeywordScanner, requiredLiterals } from "./keyword-scan.js";
 import { validateMatchOptions, validateRule } from "./validation.js";
 export type * from "./types.js";
 
@@ -17,7 +18,22 @@ type LazyView = { get(): View; mayContain(needle: string): boolean };
 type Matcher = (text: string, view: LazyView) => Match[];
 type PlacedPart = InlinePart & { index: number };
 type InlineView = { parts: PlacedPart[]; views: LazyView[]; tokens(): Token[] };
-type CompiledPattern = { text: Matcher } | { inline: (view: InlineView) => Match[] };
+type CompiledPattern = ({ text: Matcher } | { inline: (view: InlineView) => Match[] }) & {
+    /** A text without any of these cannot match. undefined if the pattern has to be tested on every text. */
+    keywords?: string[];
+    /** True if the pattern reads the original text, not the normalized one. */
+    original?: boolean;
+};
+/** Rules with the same options see the same transformed text, so one scan finds the keywords of them all. */
+type RuleGroup = {
+    options: Options;
+    usesCode: boolean;
+    /** Indexes of all rules, and of the rules that no keyword can rule out. */
+    all: number[];
+    always: number[];
+    normalized: KeywordScanner;
+    original: KeywordScanner;
+};
 type CompiledRule = {
     raw: WordingRule;
     id: string;
@@ -43,6 +59,9 @@ function transform(text: string, options: Options): string {
     if (options.whitespace === "flexible") value = value.replace(/[^\S\r\n]+/gu, " ");
     return value;
 }
+
+/** The lowercase of Σ depends on its place in the word, so only the segmented view is accurate. */
+const hasContextualCase = (text: string, options: Options) => options.ignoreCase && /[Σσς]/u.test(text);
 
 /** The transformed view retains UTF-16 offsets in the original text, including NFKC expansions. */
 function makeView(text: string, options: Options, segmenter: Intl.Segmenter, graphemes: Intl.Segmenter): View {
@@ -105,7 +124,7 @@ function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
             }
             return results;
         };
-        return { text: matcher };
+        return { text: matcher, keywords: [needle] };
     }
     if ("regexp" in pattern) {
         const regexp = compileRegExp(pattern.regexp, pattern.flags);
@@ -125,7 +144,7 @@ function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
             }
             return results;
         };
-        return { text: matcher };
+        return { text: matcher, keywords: requiredLiterals(regexp.source, regexp.flags), original: true };
     }
     const sequence: TokenPattern[] =
         typeof pattern.sequence === "string" ? pattern.sequence.split(pattern.separator ?? "|") : pattern.sequence;
@@ -170,9 +189,13 @@ function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
         }
         return matches;
     };
+    // Every string token has to be in the text, so the longest one, which is the rarest, is enough.
+    const longest = needles.reduce((a, b) => (b.length > a.length ? b : a), "");
+    const keywords = longest ? [longest] : undefined;
     const codeTests = sequence.flatMap((token, i) => (isCodeToken(token) ? [tests[i]] : []));
     if (codeTests.length > 0) {
         return {
+            keywords,
             inline: ({ parts, views, tokens }) => {
                 const hasCode = (test?: RegExp) =>
                     parts.some(({ code }) => code !== undefined && (!test || test.test(code)));
@@ -184,6 +207,7 @@ function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
         };
     }
     return {
+        keywords,
         text: (_text, lazyView) =>
             needles.every((needle) => lazyView.mayContain(needle)) ? matchTokens(lazyView.get().tokens) : []
     };
@@ -242,6 +266,7 @@ export class WordingEngine {
     /** True when a rule has type: Code, so callers need to call findInline too. */
     readonly usesCode: boolean;
     private readonly rules: CompiledRule[];
+    private readonly groups: RuleGroup[];
     private readonly segmenters = new Map<string, { words: Intl.Segmenter; graphemes: Intl.Segmenter }>();
     constructor(rules: WordingRule[], options: MatchOptions = {}) {
         if (typeof Intl.Segmenter !== "function")
@@ -267,6 +292,26 @@ export class WordingEngine {
             }
         });
         this.usesCode = this.rules.some((rule) => rule.usesCode);
+        const groups = new Map<string, RuleGroup>();
+        for (const [i, { options, usesCode, patterns }] of this.rules.entries()) {
+            const key = JSON.stringify([options, usesCode]);
+            const group = groups.get(key) ?? {
+                options,
+                usesCode,
+                all: [],
+                always: [],
+                normalized: new KeywordScanner(),
+                original: new KeywordScanner()
+            };
+            groups.set(key, group);
+            group.all.push(i);
+            if (patterns.some((p) => !p.keywords)) group.always.push(i);
+            else {
+                for (const { keywords, original } of patterns)
+                    for (const keyword of keywords!) (original ? group.original : group.normalized).add(keyword, i);
+            }
+        }
+        this.groups = [...groups.values()];
     }
     private view(text: string, options: Options): LazyView {
         let view: View | undefined;
@@ -275,8 +320,7 @@ export class WordingEngine {
             get: () => (view ??= this.createView(text, options)),
             mayContain: (needle) => {
                 transformed ??= transform(text, options);
-                // The lowercase of Σ depends on its place in the word, so only the segmented view is accurate.
-                return transformed.includes(needle) || (options.ignoreCase && /[Σσς]/u.test(text));
+                return transformed.includes(needle) || hasContextualCase(text, options);
             }
         };
     }
@@ -401,20 +445,31 @@ export class WordingEngine {
     findInline(parts: InlinePart[]): Finding[] {
         return this.findInParts(parts, true);
     }
+    /** The first step of matching: only the rules whose keyword is in the text go on to segments and regexps. */
+    private selectRules(
+        parts: InlinePart[],
+        { options, all, always, normalized, original }: RuleGroup
+    ): Iterable<number> {
+        const found = new Set(always);
+        for (const { text, code } of parts) {
+            if (code !== undefined) continue;
+            if (hasContextualCase(text, options)) return all;
+            normalized.scan(transform(text, options), found);
+            original.scan(text, found);
+        }
+        return found;
+    }
     private findInParts(parts: InlinePart[], usesCode: boolean): Finding[] {
         const text = parts.map((part) => part.text).join("");
-        const views = new Map<string, InlineView>();
-        const findings: Finding[] = [];
-        for (const rule of this.rules) {
-            if (rule.usesCode !== usesCode) continue;
-            const key = JSON.stringify(rule.options);
-            let view = views.get(key);
-            if (!view) {
-                view = this.inlineView(parts, rule.options);
-                views.set(key, view);
-            }
-            findings.push(...this.findRule(text, rule, view));
+        const candidates: { index: number; view: InlineView }[] = [];
+        for (const group of this.groups) {
+            if (group.usesCode !== usesCode) continue;
+            const view = this.inlineView(parts, group.options);
+            for (const index of this.selectRules(parts, group)) candidates.push({ index, view });
         }
+        // Dictionary order decides between findings at the same range.
+        candidates.sort((a, b) => a.index - b.index);
+        const findings = candidates.flatMap(({ index, view }) => this.findRule(text, this.rules[index], view));
         // Keep distinct diagnostics, even when fixes overlap, but collapse duplicate dictionary entries.
         const seen = new Set<string>();
         return findings
