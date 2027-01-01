@@ -99,6 +99,7 @@ textlintは文書ごとにルールを作るため、辞書の解析と組み立
 
 `keyword-scan.ts` はキーワードの走査と、正規表現からのキーワードの取り出しを扱う。
 `engine.ts` は文字列の照合、区切り、例外、キャプチャ、辞書内テストを扱う。
+`conflicts.ts` は辞書全体の矛盾の検出を扱う。
 `dictionary.ts` は設定で列挙されたYAML/JSONファイルの読み込みを扱う。
 `rule.ts` はtextlintのAST、修正位置、Suggestion APIへの変換を扱う。
 `index.ts` と `browser.ts` は、Node.js用とブラウザ用の辞書読み込みをそれぞれ組み合わせる。
@@ -108,4 +109,6 @@ textlintは文書ごとにルールを作るため、辞書の解析と組み立
 辞書内テスト（`specs`）のキーは `input` / `output` とする。textlint-testerの `output` と、書式のfixturesの `input.md` / `output.md` に名前を揃えるためである。PRHの `from` / `to` は移植時に置き換える。
 辞書内テストは `textlint-rule-wording check` だけで実行する。辞書の検証と文書の検査を分け、辞書内テストの失敗で文書の検査を止めないためである。
 辞書内テストの失敗や、サポートされない言語の指定は `textlint-rule-wording check` で検出する。
+ルール単独の `specs` がすべて成功しても、組み合わせると矛盾することがある。`check` は全ルールをまとめて適用し、同じ範囲を別の表記に直すルールと、終わらない修正を失敗にする。
+修正した結果を別のルールがさらに直すだけなら、最後に落ち着くので矛盾とはみなさない。
 PRHは移植・比較用の開発依存に限定し、照合エンジンからは呼ばない。

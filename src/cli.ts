@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { WordingEngine } from "./engine.js";
 import { loadRules } from "./dictionary.js";
+import { findConflicts } from "./conflicts.js";
 import { validateMatchOptions } from "./validation.js";
 
 const help = `textlint-rule-wording: Write and validate dictionaries for textlint-rule-wording.
 
 Usage:
   textlint-rule-wording segment <text> [--language ja] [--detail]
-  textlint-rule-wording check <dictionary.yml|dictionary.yaml|dictionary.json> [--language ja]
+  textlint-rule-wording check <dictionary.yml|dictionary.yaml|dictionary.json>... [--language ja]
   textlint-rule-wording --schema
   textlint-rule-wording --help
 
@@ -17,7 +18,10 @@ Commands:
   segment  Print Intl.Segmenter word segments as a JSON array.
            --language is a BCP 47 language tag (default: ja), e.g. en or tr.
            --detail adds UTF-16 index/end and isWordLike for each segment.
-  check    Load a YAML/JSON dictionary and verify every rule's specs.
+  check    Load YAML/JSON dictionaries and verify every rule's specs. Then run all
+           rules together on their literals and specs, and fail if two rules fix
+           the same text differently or if fixes undo each other. Pass all the
+           dictionaries you list in rulePaths to check them together.
            Print JSON rule/spec counts. Does not lint or modify documents.
            --language supplies a default; dictionary/rule language overrides it.
   --schema Print the complete JSON Schema; no dictionary is required.
@@ -151,7 +155,7 @@ Dictionary tests and loading:
 Examples:
   npx textlint-rule-wording segment 'することが可能です' --language ja
   npx textlint-rule-wording segment 'a lot of' --language en --detail
-  npx textlint-rule-wording check ./wording.yml
+  npx textlint-rule-wording check ./common.yml ./wording.yml
   npx textlint-rule-wording --schema > wording.schema.json
 
 Use with textlint (.textlintrc.json):
@@ -160,7 +164,7 @@ Use with textlint (.textlintrc.json):
   npx textlint document.md
   npx textlint --fix document.md
 
-Exit codes: 0 = success; 1 = invalid arguments, dictionary or failed specs.
+Exit codes: 0 = success; 1 = invalid arguments, dictionary, failed specs or conflicts.
 check validates dictionary rules; document diagnostics come from textlint.
 `;
 
@@ -178,9 +182,13 @@ function main(args: string[]): void {
         process.stdout.write(readFileSync(path.join(import.meta.dirname, "../schema.json"), "utf8"));
         return;
     }
-    const [command, value, ...flags] = args;
-    if (!["segment", "check"].includes(command) || value === undefined)
-        throw new Error("Expected segment <text> or check <dictionary>; see --help");
+    const [command, ...rest] = args;
+    // segment takes any text, even one that looks like an option.
+    const count = command === "check" ? rest.findIndex((arg) => arg.startsWith("--")) : 1;
+    const values = count === -1 ? rest : rest.slice(0, count);
+    const flags = count === -1 ? [] : rest.slice(count);
+    if (!["segment", "check"].includes(command) || values.length === 0)
+        throw new Error("Expected segment <text> or check <dictionary>...; see --help");
     let language = "ja";
     let detail = false;
     for (let i = 0; i < flags.length; i++) {
@@ -191,7 +199,7 @@ function main(args: string[]): void {
     }
     validateMatchOptions({ language }, "wording");
     if (command === "segment") {
-        const segments = [...new Intl.Segmenter(language, { granularity: "word" }).segment(value)];
+        const segments = [...new Intl.Segmenter(language, { granularity: "word" }).segment(values[0])];
         process.stdout.write(
             JSON.stringify(
                 segments.map((s) =>
@@ -209,8 +217,10 @@ function main(args: string[]): void {
             ) + "\n"
         );
     } else {
-        const rules = loadRules({ rulePaths: [value], language });
+        const rules = loadRules({ rulePaths: values, language });
         new WordingEngine(rules).verifySpecs();
+        const conflicts = findConflicts(rules);
+        if (conflicts.length > 0) throw new Error(conflicts.join("\n"));
         process.stdout.write(
             JSON.stringify(
                 { rules: rules.length, specs: rules.reduce((count, rule) => count + (rule.specs?.length ?? 0), 0) },

@@ -430,10 +430,12 @@ rules:
 `specs` は `textlint-rule-wording check` だけで実行します。textlintの実行時には動かず、失敗しても文書の検査は止まりません。CIや辞書のコミット前に `check` を実行してください。
 `specs` は各ルール単独で検証します。`output` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
-実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
+実際のMarkdownはtextlintで別途検証してください。
+
+`check` は `specs` のあとに、`type: Code` を使うルールを除く全ルールを、パターンの文字列と `specs` の `input` にまとめて適用します。2つのルールが同じ範囲を別の表記に直す場合と、修正が互いを打ち消して終わらない場合は失敗します。辞書どうしの矛盾も見つけるには、`rulePaths` に並べる辞書をすべて渡してください。正規表現は `specs` の `input` でしか確かめられないので、`specs` を書いてください。
 
 ```sh
-npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
