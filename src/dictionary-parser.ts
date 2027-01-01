@@ -1,12 +1,11 @@
-import { parseDocument } from "yaml";
+import { CORE_SCHEMA, load } from "js-yaml";
 import type { Dictionary, WordingRule } from "./types.js";
 import { validateDictionary } from "./validation.js";
 
 export function parseDictionary(text: string, source = "dictionary"): Dictionary {
     try {
-        const document = parseDocument(text, { uniqueKeys: true });
-        if (document.errors.length > 0) throw document.errors[0];
-        const value: unknown = document.toJS({ maxAliasCount: 100 });
+        // The core schema of YAML 1.2 keeps a date such as 2020-01-01 a string.
+        const value: unknown = load(text, { schema: CORE_SCHEMA });
         validateDictionary(value, source);
         return value;
     } catch (error) {

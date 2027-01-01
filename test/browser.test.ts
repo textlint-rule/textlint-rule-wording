@@ -21,7 +21,7 @@ test("browser dictionaries preserve languages, validation and embedded specs", (
     };
     assert.deepEqual(loadRules(options), loadNodeRules(options));
     assert.equal(new WordingEngine(loadRules(options)).fix("comp 猫 colour"), "component 犬 color");
-    assert.throws(() => parseDictionary("version: 1\nversion: 1"), /unique/);
+    assert.throws(() => parseDictionary("version: 1\nversion: 1"), /duplicated mapping key/);
     assert.throws(
         () =>
             new WordingEngine(

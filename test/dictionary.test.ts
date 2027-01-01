@@ -15,7 +15,7 @@ test("JSON and YAML dictionaries use the same validation", () => {
         parseDictionary('{"version":1,"rules":[{"expected":"jQuery"}]}'),
         parseDictionary("version: 1\nrules:\n  - expected: jQuery\n")
     );
-    assert.throws(() => parseDictionary("version: 1\nversion: 1"), /unique/);
+    assert.throws(() => parseDictionary("version: 1\nversion: 1"), /duplicated mapping key/);
     assert.throws(() => parseDictionary("version: 2"), /version/);
     assert.throws(() => parseDictionary("version: 1\nrules:\n - patterns: foo\n   suggestons: [bar]"), /suggestons/);
 });
