@@ -28,7 +28,7 @@ test("browser dictionaries preserve languages, validation and embedded specs", (
                 loadRules({
                     rules: [{ patterns: "comp", expected: "component", specs: [{ from: "comp", to: "wrong" }] }]
                 })
-            ),
+            ).verifySpecs(),
         /specs/
     );
 });

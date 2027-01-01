@@ -133,6 +133,7 @@ Dictionary tests and loading:
   Paths resolve relative to .textlintrc.json. For YAML/JSON strings use ruleContents.
   Each dictionary inherits textlint options, then applies its own defaults.
   Dictionaries do not load other dictionaries; imports is unsupported.
+  Specs run only in check. textlint does not run them, so run check in CI.
   Unknown properties, invalid patterns and failing specs fail check.
   See test/fixtures/formats in the package for dictionaries, input/output Markdown
   and expected diagnostics (errors.json) for each format.
@@ -199,7 +200,7 @@ function main(args: string[]): void {
         );
     } else {
         const rules = loadRules({ rulePaths: [value], language });
-        new WordingEngine(rules);
+        new WordingEngine(rules).verifySpecs();
         process.stdout.write(
             JSON.stringify(
                 { rules: rules.length, specs: rules.reduce((count, rule) => count + (rule.specs?.length ?? 0), 0) },

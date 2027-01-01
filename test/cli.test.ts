@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { loadRules } from "../src/dictionary.js";
 import { WordingEngine } from "../src/engine.js";
@@ -28,7 +30,7 @@ test("help dictionary examples are valid and their specs pass", () => {
     const dictionary = result.stdout.split("Dictionary example (wording.yml):\n")[1].split("\nPattern forms:")[0];
     const rules = loadRules({ ruleContents: [dictionary] });
     assert.equal(rules.length, 6);
-    new WordingEngine(rules);
+    new WordingEngine(rules).verifySpecs();
 });
 for (const command of ["segment", "check"]) {
     test(`${command} --help explains dictionary syntax instead of treating help as input`, () => {
@@ -55,6 +57,28 @@ test("check validates migrated dictionary and embedded specs", () => {
     assert.equal(JSON.parse(result.stdout).rules, 226);
     assert.ok(JSON.parse(result.stdout).specs >= 39);
 });
+test("check reports every failing spec", () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "wording-"));
+    try {
+        const file = path.join(directory, "wording.json");
+        const rule = { patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] };
+        fs.writeFileSync(
+            file,
+            JSON.stringify({
+                version: 1,
+                rules: [
+                    { id: "a", ...rule },
+                    { id: "b", ...rule }
+                ]
+            })
+        );
+        const result = cli("check", file);
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /a specs\[0\] failed[^\n]*\nb specs\[0\] failed/);
+    } finally {
+        fs.rmSync(directory, { recursive: true });
+    }
+});
 test("schema output is valid JSON Schema", () => {
     const result = cli("--schema");
     assert.equal(result.status, 0);
@@ -72,5 +96,12 @@ for (const args of [
         assert.equal(result.status, 1);
         assert.ok(result.stderr);
         assert.equal(result.stdout, "");
+    });
+}
+for (const file of fs.globSync("test/fixtures/formats/*/*.{yml,json}")) {
+    if (/(?:errors|options)\.json$/.test(file)) continue;
+    test(`check passes for ${file}`, () => {
+        const result = cli("check", file);
+        assert.equal(result.status, 0, result.stderr);
     });
 }

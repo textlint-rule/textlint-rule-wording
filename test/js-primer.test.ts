@@ -65,8 +65,8 @@ for (const [i, raw] of original.rules.entries()) {
     const migrated = migrate(raw, i);
     test(`js-primer rule ${i + 1}: original and migrated specs load`, () => {
         new Rule(raw);
-        new WordingEngine([exactRule(raw, i)]);
-        new WordingEngine([migrated]);
+        new WordingEngine([exactRule(raw, i)]).verifySpecs();
+        new WordingEngine([migrated]).verifySpecs();
     });
     const source = raw.pattern || raw.patterns;
     const literals = source
@@ -106,11 +106,14 @@ test("checked-in migration matches the source plus reviewed changes", () => {
         rules.map(({ language, ...rule }) => rule),
         [...original.rules.map(migrate), ...additionalRules]
     );
-    new WordingEngine(rules);
+    new WordingEngine(rules).verifySpecs();
 });
 test("readable example loads and verifies all embedded specs", () => {
-    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/wording.yml")] }));
+    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/wording.yml")] })).verifySpecs();
 });
 test("documented format examples load and verify all embedded specs", () => {
-    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/formats.yml")] }));
+    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/formats.yml")] })).verifySpecs();
+});
+test("morpheme-match example loads and verifies all embedded specs", () => {
+    new WordingEngine(loadRules({ rulePaths: [path.resolve("examples/morpheme-match.yml")] })).verifySpecs();
 });
