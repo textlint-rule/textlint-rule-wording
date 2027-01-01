@@ -1,0 +1,45 @@
+name: Performance profile
+# Compare the performance of a pull request with its base. See "Performance" in AGENTS.md.
+# This runs the code of the pull request, so keep it on pull_request, without secrets or write permissions.
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "benchmark/**"
+      - "examples/js-primer.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig.json"
+      - ".github/workflows/profile.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    name: compare with the base
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The base is built in a worktree.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Compare
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        # A difference does not fail the job, because the times on a shared runner vary.
+        shell: bash
+        run: node benchmark/profile.js --base "origin/$BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: performance-profile
+          path: profile-result/

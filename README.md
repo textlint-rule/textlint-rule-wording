@@ -529,6 +529,8 @@ pnpm typecheck
 pnpm format:check
 pnpm migrate:js-primer
 pnpm verify:js-primer /path/to/js-primer
+pnpm profile
+pnpm compare
 pnpm pack --out /tmp/textlint-rule-wording.tgz
 ```
 
@@ -539,6 +541,9 @@ Engine, dictionary, CLI, and PRH comparison tests use `node:test` (`pnpm test:un
 Browser tests bundle the published entry points with esbuild and run matching and textlint fixes in a VM without Node.js globals.
 Normal tests need neither network access nor a js-primer checkout.
 `verify:js-primer` reads the supplied checkout and saves its comparison to `docs/js-primer-comparison.json` in this repository.
+`pnpm profile` measures how long the rule takes to load and to check js-primer, and lists the functions that use the most CPU time.
+`pnpm compare` measures `origin/main` too, and also compares the diagnostics. Pass `--base <ref>` for another commit. Both download js-primer on the first run.
+The results, including CPU profiles for Chrome DevTools, go to `profile-result/`. CI runs the same comparison on pull requests and writes it to the job summary.
 
 ## License
 

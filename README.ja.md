@@ -532,6 +532,8 @@ pnpm typecheck
 pnpm format:check
 pnpm migrate:js-primer
 pnpm verify:js-primer /path/to/js-primer
+pnpm profile
+pnpm compare
 pnpm pack --out /tmp/textlint-rule-wording.tgz
 ```
 
@@ -542,6 +544,9 @@ pnpm pack --out /tmp/textlint-rule-wording.tgz
 ブラウザ用のテストでは、配布用のエントリーをesbuildでバンドルし、Node.jsのグローバル変数を渡さないVMで辞書の照合とtextlintによる修正を確認します。
 通常のテストにはネットワークやjs-primerのチェックアウトは不要です。
 `verify:js-primer` は指定したチェックアウトを読み取り、比較結果をこのプロジェクトの `docs/js-primer-comparison.json` に保存します。
+`pnpm profile` は、ルールの読み込みとjs-primerの検査にかかる時間を測り、CPU時間の長い関数を一覧にします。
+`pnpm compare` は `origin/main` も測り、検出結果の違いも調べます。別のコミットと比べるには `--base <ref>` を指定します。どちらも初回にjs-primerをダウンロードします。
+結果は、Chrome DevToolsで開けるCPUプロファイルも含めて `profile-result/` に保存します。CIでもプルリクエストごとに同じ比較を行い、ジョブの概要に書き出します。
 
 ## License
 
