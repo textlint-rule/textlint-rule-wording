@@ -96,10 +96,31 @@ npx textlint --fix document.md
 ```sh
 npx textlint-rule-wording segment '吾輩は猫である。' --language ja
 # ["吾輩", "は", "猫", "で", "ある", "。"]
-npx textlint-rule-wording segment 'This comp works.' --language en --detail
 ```
 
-`--detail` は各区切りの文字列、UTF-16での開始・終了位置、`isWordLike` をJSONで出します。
+`--detail` を付けると、各区切りの文字列、UTF-16での開始・終了位置、`isWordLike` をJSONで出します。
+
+```sh
+npx textlint-rule-wording segment 'comp.' --language en --detail
+```
+
+```json
+[
+    {
+        "segment": "comp",
+        "index": 0,
+        "end": 4,
+        "isWordLike": true
+    },
+    {
+        "segment": ".",
+        "index": 4,
+        "end": 5,
+        "isWordLike": false
+    }
+]
+```
+
 区切りを明示したい場合は文字列か配列を使います。区切り文字の既定値は `|` で、`separator` で変更できます。
 
 ```yaml
