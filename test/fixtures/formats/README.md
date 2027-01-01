@@ -12,7 +12,7 @@
 | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | [literal](literal/wording.yml)                              | 文字列と単語境界、辞書内の `specs`                               |
 | [alternatives](alternatives/wording.yml)                    | 候補の配列と `except`                                            |
-| [sequence-string](sequence-string/wording.yml)              | `sequence: "する\|こと\|が\|可能\|です"` と区切り文字の変更      |
+| [sequence](sequence/wording.yml)                            | `sequence: [する, こと, が, 可能, です]`                         |
 | [sequence-capture](sequence-capture/wording.yml)            | 配列の `sequence`、1区切りの正規表現、`any`、名前付きキャプチャ  |
 | [sequence-code](sequence-code/wording.yml)                  | 配列の `sequence` の `type: Code`、コードの前後の表現、`any`     |
 | [regexp](regexp/wording.yml)                                | 正規表現、フラグ、`$1`、単語境界、正規表現の例外                 |

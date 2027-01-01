@@ -1,3 +1,4 @@
+export type Severity = "error" | "warning" | "info";
 export type Boundary = "word" | "none";
 export type TokenPattern =
     | string
@@ -12,7 +13,7 @@ export interface InlinePart {
 export type Pattern =
     | string
     | { literal: string; boundary?: Boundary }
-    | { sequence: string | TokenPattern[]; separator?: string }
+    | { sequence: TokenPattern[] }
     | { regexp: string; flags?: string; boundary?: Boundary };
 export type Patterns = Pattern | Pattern[];
 export interface MatchOptions {
@@ -33,11 +34,15 @@ export interface WordingRule extends MatchOptions {
     patterns?: Patterns;
     expected?: string;
     message?: string;
+    /** Used unless the textlint options set severity. Needs textlint 16.2.6 or later. */
+    severity?: Severity;
     suggestions?: (string | { text: string; message: string })[];
     except?: Patterns;
     specs?: Spec[];
 }
 export interface Dictionary extends MatchOptions {
+    /** For editors. wording does not read it. */
+    $schema?: string;
     version: 1;
     rules?: WordingRule[];
 }
@@ -45,19 +50,21 @@ export interface WordingOptions extends MatchOptions {
     rules?: WordingRule[];
     rulePaths?: string[];
     ruleContents?: string[];
+    /** IDs of dictionary rules to turn off, for example in a shared dictionary. */
+    disabledRules?: string[];
     checkLink?: boolean;
     checkBlockQuote?: boolean;
     checkEmphasis?: boolean;
     checkHeader?: boolean;
     checkParagraph?: boolean;
-    checkCodeComment?: string[];
-    debug?: boolean;
 }
 export interface Finding {
     ruleId: string;
     range: [number, number];
     actual: string;
+    /** Ends with the id of the rule in parentheses if the dictionary gives one. */
     message: string;
     expected?: string;
+    severity?: Severity;
     suggestions: { text: string; message: string }[];
 }

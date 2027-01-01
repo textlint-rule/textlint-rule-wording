@@ -76,7 +76,7 @@ npx textlint --fix document.md
 | --------------------------------------------- | -------------------------------------------------------------- |
 | `patterns: 猫である。`                        | 文字列が一致し、その先頭と末尾が単語の境界にある箇所           |
 | `patterns: [サーバ, サーバー]`                | いずれかの文字列に一致する箇所                                 |
-| `patterns: { sequence: "猫\|で\|ある\|。" }`  | 指定した区切りが `Intl.Segmenter` の区切りと完全に一致する箇所 |
+| `patterns: { sequence: [猫, で, ある, 。] }`  | 指定した区切りが `Intl.Segmenter` の区切りと完全に一致する箇所 |
 | `patterns: { regexp: "ECMAScript([0-9]+)" }`  | 正規表現で一致する箇所。単語境界の制約は既定では付けない       |
 | `patterns: { literal: "猫", boundary: none }` | 単語の途中も含む、明示的な部分一致                             |
 
@@ -121,15 +121,15 @@ npx textlint-rule-wording segment 'comp.' --language en --detail
 ]
 ```
 
-区切りを明示したい場合は文字列か配列を使います。区切り文字の既定値は `|` で、`separator` で変更できます。
+区切りを明示したい場合は、区切りを配列で書きます。`segment` の出力をそのまま貼り付けられます。
 
 ```yaml
 patterns:
-    sequence: "する|こと|が|可能|です"
+    sequence: [する, こと, が, 可能, です]
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-一部に正規表現を使ったり、語尾をキャプチャしたりする場合は配列で書きます。
+要素には、正規表現やキャプチャも書けます。
 
 ```yaml
 patterns:
@@ -182,13 +182,14 @@ expected: ECMAScript $1
 ```
 
 `regexp` には `/` で囲まないJavaScript正規表現のソースを書きます。
+YAMLで `\` を含む正規表現は、`'bit\b'` のように一重引用符で書いてください。二重引用符の `"bit\b"` はバックスペース文字になるため、読み込みエラーにします。
 `flags` で `i`、`m`、`s` などを指定できます。`u` または `v` がなければ `u` を付けます。
 全件検索はルール側で行うので、`g` と `y` は指定しません。空文字列への一致はエラーにします。
 `boundary: word` を指定すると、正規表現の一致にも `Intl.Segmenter` の境界を要求します。
 
 正規表現は元の文字列を直接調べます。`ignoreCase`、`normalize` は文字列パターン用なので、正規表現の大小文字は `flags: i`、空白は `\s` などで指定してください。
 候補ごとにキャプチャ番号は独立しています。`$1`〜`$99`、`$<name>`、`$&`、`$$`、前後の文字列を表すJavaScriptの置換記法に対応します。
-除外条件は `except` に書きます。たとえば `patterns: { regexp: "事" }` と `except: { regexp: "記事" }` を組み合わせると、「記事」の中の「事」を除外できます。
+除外条件は `except` に書きます。たとえば `patterns: { regexp: "事" }` と `except: 記事` を組み合わせると、「記事」の中の「事」を除外できます。
 
 ### 書式ごとの辞書例
 
@@ -207,23 +208,13 @@ rules:
           - input: フィルタとフィルタリング
             output: フィルターとフィルタリング
 
-    - id: sequence-string
+    - id: sequence
       patterns:
-          sequence: "猫|で|ある|。"
+          sequence: [猫, で, ある, 。]
       expected: 猫です。
       specs:
           - input: 猫である。子猫である。
             output: 猫です。子猫である。
-
-    - id: custom-separator
-      language: en
-      patterns:
-          sequence: "a/ /lot/ /of"
-          separator: "/"
-      expected: many
-      specs:
-          - input: a lot of items
-            output: many items
 
     - id: sequence-regexp
       patterns:
@@ -310,11 +301,36 @@ rules:
 
 | 指定          | 動作                                             |
 | ------------- | ------------------------------------------------ |
-| `message`     | 検出してメッセージを出す。自動修正しない         |
+| `message`     | 理由を伝える。単独なら検出だけで自動修正しない   |
 | `expected`    | 一致範囲を自動修正できる。空文字列なら削除       |
 | `suggestions` | ユーザーが選択できる候補。`--fix` では適用しない |
+| `severity`    | `error`(既定値)、`warning`、`info`               |
 
-これらは併記できます。`message` を省略した場合は既定のメッセージを出します。
+これらは併記できます。`expected` があれば、指摘には置換後の表記を必ず表示し、続けて `message` を表示します。`message` には理由だけを書きます。
+
+```yaml
+patterns: 全て
+expected: すべて
+message: 副詞はひらがなで書きます。
+```
+
+```
+全て => すべて
+副詞はひらがなで書きます。
+```
+
+ルールに `id` があれば、`サーバ => サーバー (server)` のように、指摘の末尾に括弧で付けます。この `id` で[ルールを無効にできます](#ルールを無効にする)。
+
+必ず守るルールと、確認を促すだけのルールは `severity` で分けられます。
+
+```yaml
+patterns: [絶対, 絶対に]
+message: 断定の根拠を確認してください。
+severity: info
+```
+
+textlintのオプションに `severity` を書くと、すべてのルールに適用され、辞書の指定より優先されます。ルールごとの `severity` にはtextlint 16.2.6以降が必要です。それより古い場合はエラーとして報告します。
+
 `suggestions` の要素は文字列か、`{ text: "置換後", message: "候補の説明" }` です。
 候補はtextlintのSuggestion APIに渡します。表示方法は利用するエディターや出力形式に依存します。
 
@@ -348,6 +364,7 @@ except: [フィルター, フィルタリング]
 ```
 
 `except` は `patterns` と同じ書式です。例外に一致する範囲と重なった指摘を除外します。
+`patterns` の文字列と違い、`except` の文字列は単語の途中にも一致します。たとえば `except: 変更に` は、単語の区切りが「によって」の後ろにある「変更によって」も除外します。単語の区切りを条件にする場合は `{ literal: "変更に", boundary: word }` と書きます。
 現在のICUでは「フィルタリング」が「フィルタ」「リング」に分かれるため、単語境界だけではこの誤検知を防げません。
 
 ## 辞書の読み込みとテスト
@@ -384,17 +401,45 @@ rules:
 辞書内から別の辞書を読み込む機能はありません。YAML/JSON文字列の場合は `ruleContents` に各辞書を列挙します。
 未知のプロパティ、重複したYAMLキー、不正な正規表現は読み込みエラーにします。
 
+### ルールを無効にする
+
+共有の辞書にある一部のルールだけを使わない場合は、指摘の末尾に出る `id` を `disabledRules` に並べます。
+
+```json
+{
+    "rules": {
+        "wording": {
+            "rulePaths": ["./common.yml", "./wording.yml"],
+            "disabledRules": ["server"]
+        }
+    }
+}
+```
+
+ルールを差し替える場合は、元のルールを無効にし、別の `id` で書きます。どの辞書にもない `id` は読み込みエラーにします。`id` のないルールは無効にできないので、共有する辞書ではすべてのルールに `id` を付けてください。
+
 `specs` は `textlint-rule-wording check` だけで実行します。textlintの実行時には動かず、失敗しても文書の検査は止まりません。CIや辞書のコミット前に `check` を実行してください。
 `specs` は各ルール単独で検証します。`output` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
-実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
+実際のMarkdownはtextlintで別途検証してください。
+
+`check` は `specs` のあとに、`type: Code` を使うルールを除く全ルールを、パターンの文字列と `specs` の `input` にまとめて適用します。2つのルールが同じ範囲を別の表記に直す場合と、修正が互いを打ち消して終わらない場合は失敗します。辞書どうしの矛盾も見つけるには、`rulePaths` に並べる辞書をすべて渡してください。正規表現は `specs` の `input` でしか確かめられないので、`specs` を書いてください。
 
 ```sh
-npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-[JSON Schema](schema.json)をエディターの入力補助に使えます。区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
+[JSON Schema](schema.json)をエディターの入力補助と検証に使えます。YAMLでは、先頭のコメントにパスを書きます。[YAML language server](https://github.com/redhat-developer/yaml-language-server)が読み取り、VS CodeならYAML拡張機能で使えます。
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+JSONでは `"$schema": "./node_modules/textlint-rule-wording/schema.json"` と書きます。
+
+区切りや正規表現の妥当性、言語の実行環境での対応状況、`specs` の実行は `textlint-rule-wording check` で確認します。
 
 `textlint-rule-wording --help` には、辞書の作成手順、各書式、例外、キャプチャ、候補、`specs` を含む記述例を載せています。
 AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` を参照し、作成後に `check` を実行してください。
@@ -404,11 +449,9 @@ AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` 
 
 PRHと同じ既定値で `Str` ノードを調べます。
 リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
+コード(その中のコメントも含む)、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
 
 `checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
-`checkCodeComment: [js, javascript]` を指定した場合は、指定した言語ラベルのフェンス付きコードブロックをJavaScriptとして解析し、コメントの中だけを調べます。
-コードが解析できない場合は除外し、`debug: true` なら解析エラーを報告します。
 文書内での無効化はtextlintのフィルタールールを使ってください。
 
 ## エンジン単体での利用
@@ -449,7 +492,7 @@ engine.fix("comp"); // "component"
 
 `@textlint/kernel` 15.8.0と組み合わせる場合、kernelのAST検証が使う `node:assert` にブラウザ用の補助設定が必要です。
 [ブラウザ用の結合テスト](test/browser.test.ts)では、esbuildで `node:assert` を `assert` に置き換え、同ライブラリ用に `process` を注入しています。
-このルール単体にはどちらも不要です。`checkCodeComment` によるJavaScriptコメントの検査には、ブラウザでも `@babel/parser` を使います。
+このルール単体にはどちらも不要です。
 
 ## 制約
 

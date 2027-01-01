@@ -70,15 +70,14 @@
     "prepare": "git config set --local include.path ../.gitconfig"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.8",
-    "@textlint/types": "^15.8.0",
+    "@textlint/types": "^16.2.6",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@textlint/ast-node-types": "^15.8.0",
-    "@textlint/kernel": "^15.8.0",
-    "@textlint/textlint-plugin-markdown": "^15.8.0",
-    "@textlint/textlint-plugin-text": "^15.8.0",
+    "@textlint/ast-node-types": "^16.2.6",
+    "@textlint/kernel": "^16.2.6",
+    "@textlint/textlint-plugin-markdown": "^16.2.6",
+    "@textlint/textlint-plugin-text": "^16.2.6",
     "@types/node": "^22.20.2",
     "ajv": "^8.20.0",
     "assert": "^2.1.0",
@@ -88,9 +87,9 @@
     "oxlint": "^1.82.0",
     "prh": "^5.4.4",
     "process": "^0.11.10",
-    "textlint": "^15.8.0",
+    "textlint": "^16.2.6",
     "textlint-rule-prh": "^6.1.0",
-    "textlint-tester": "^15.8.0",
+    "textlint-tester": "^16.2.6",
     "tsx": "^4.23.13",
     "typescript": "^5.9.3"
   },

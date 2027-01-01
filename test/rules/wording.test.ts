@@ -69,25 +69,3 @@ tester.run("wording: Markdown scope", rule, {
         }
     ]
 });
-
-const invalidCode = "```js\nconst =; // comp\n```";
-tester.run("wording: JavaScript comments", rule, {
-    valid: [{ text: invalidCode, options: options({ checkCodeComment: ["js"] }) }],
-    invalid: [
-        ...["```", "~~~~", "````"].map((fence) => {
-            const text = `${fence}js\r\nconst text = "// comp"; // comp\r\n/* 😀 comp */\r\n${fence}`;
-            return {
-                text,
-                output: `${fence}js\r\nconst text = "// comp"; // component\r\n/* 😀 component */\r\n${fence}`,
-                options: options({ checkCodeComment: ["js"] }),
-                errors: [compError(text.indexOf("; // comp") + 5), compError(text.lastIndexOf("comp"))]
-            };
-        }),
-        {
-            text: invalidCode,
-            output: invalidCode,
-            options: options({ checkCodeComment: ["js"], debug: true }),
-            errors: [{ message: "Cannot parse code comments: Unexpected token (1:6)" }]
-        }
-    ]
-});

@@ -75,7 +75,7 @@ Rules load in this order: files, dictionary strings, then inline rules. Explicit
 | --------------------------------------------- | --------------------------------------------------------------------- |
 | `patterns: 猫である。`                        | A literal phrase whose start and end are word boundaries              |
 | `patterns: [サーバ, サーバー]`                | Any of the alternatives                                               |
-| `patterns: { sequence: "猫\|で\|ある\|。" }`  | A sequence whose boundaries exactly match those from `Intl.Segmenter` |
+| `patterns: { sequence: [猫, で, ある, 。] }`  | A sequence whose boundaries exactly match those from `Intl.Segmenter` |
 | `patterns: { regexp: "ECMAScript([0-9]+)" }`  | A regular expression, without word boundary constraints by default    |
 | `patterns: { literal: "猫", boundary: none }` | Explicit substring matching, including matches within a word          |
 
@@ -119,15 +119,15 @@ npx textlint-rule-wording segment 'comp.' --language en --detail
 ]
 ```
 
-An explicit sequence can be a string or an array. The default separator is `|`; use `separator` to change it.
+To match an explicit sequence, write its segments as an array. The output of `segment` can be pasted as it is.
 
 ```yaml
 patterns:
-    sequence: "する|こと|が|可能|です"
+    sequence: [する, こと, が, 可能, です]
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-Use an array when part of the sequence needs a regular expression or a capture:
+An element can also be a regular expression or a capture:
 
 ```yaml
 patterns:
@@ -180,17 +180,18 @@ expected: ECMAScript $1
 ```
 
 Write JavaScript regexp source without surrounding `/` delimiters.
+In YAML, write a regexp with `\` in single quotes, such as `'bit\b'`. In double quotes, `"bit\b"` means a backspace character, which causes a loading error.
 Use `flags` for options such as `i`, `m`, and `s`. The engine adds `u` unless `u` or `v` is present.
 Do not specify `g` or `y`; the rule searches for all matches itself. Zero-width matches cause an error.
 Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matches.
 
 Regexps operate on the original text. `ignoreCase` and `normalize` affect literal matching; for regexps, use flags such as `i` and patterns such as `\s` instead.
 Capture numbering is independent for each alternative. Replacements support `$1`–`$99`, `$<name>`, `$&`, `$$`, and JavaScript's prefix/suffix substitutions.
-Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: { regexp: "記事" }` excludes the `事` inside `記事`.
+Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: 記事` excludes the `事` inside `記事`.
 
 ### Complete format examples
 
-This dictionary demonstrates alternatives and exceptions, both sequence forms, a custom separator, token captures, regular expressions, explicit substring matching, English spacing and case, canonical spelling, report-only rules, suggestions, and deletion.
+This dictionary demonstrates alternatives and exceptions, sequences, token captures, regular expressions, explicit substring matching, English spacing and case, canonical spelling, report-only rules, suggestions, and deletion.
 Each rule includes a `specs` example. These examples are intentionally independent; use the rules relevant to your writing style.
 
 ```yaml
@@ -205,23 +206,13 @@ rules:
           - input: フィルタとフィルタリング
             output: フィルターとフィルタリング
 
-    - id: sequence-string
+    - id: sequence
       patterns:
-          sequence: "猫|で|ある|。"
+          sequence: [猫, で, ある, 。]
       expected: 猫です。
       specs:
           - input: 猫である。子猫である。
             output: 猫です。子猫である。
-
-    - id: custom-separator
-      language: en
-      patterns:
-          sequence: "a/ /lot/ /of"
-          separator: "/"
-      expected: many
-      specs:
-          - input: a lot of items
-            output: many items
 
     - id: sequence-regexp
       patterns:
@@ -308,11 +299,36 @@ For the full Markdown input, fixed output, and diagnostic ranges for each format
 
 | Property      | Behavior                                                               |
 | ------------- | ---------------------------------------------------------------------- |
-| `message`     | Report a diagnostic without an automatic fix                           |
+| `message`     | Give the reason; on its own, report without an automatic fix           |
 | `expected`    | Replace the matched range; an empty string deletes it                  |
 | `suggestions` | Offer replacements for the user to choose; `--fix` does not apply them |
+| `severity`    | `error` (default), `warning`, or `info`                                |
 
-These properties can be combined. The rule supplies a default diagnostic message when `message` is omitted.
+These properties can be combined. With `expected`, the diagnostic always shows the replacement, and `message` follows it, so write only the reason:
+
+```yaml
+patterns: 全て
+expected: すべて
+message: 副詞はひらがなで書きます。
+```
+
+```
+全て => すべて
+副詞はひらがなで書きます。
+```
+
+When the rule has an `id`, the diagnostic ends with it in parentheses, such as `サーバ => サーバー (server)`. Use it to [turn off the rule](#turning-off-rules).
+
+Use `severity` to separate rules that must be followed from rules that only ask for a review:
+
+```yaml
+patterns: [絶対, 絶対に]
+message: 断定の根拠を確認してください。
+severity: info
+```
+
+`severity` in the textlint options applies to every rule and wins over the dictionary. The `severity` of a rule needs textlint 16.2.6 or later; older versions report it as an error.
+
 Each suggestion is a string or `{ text: "replacement", message: "explanation" }`.
 Suggestions use textlint's Suggestion API; their presentation depends on the editor or formatter.
 
@@ -346,6 +362,7 @@ except: [フィルター, フィルタリング]
 ```
 
 `except` accepts the same formats as `patterns`. Any diagnostic overlapping an exception match is excluded.
+A literal exception also matches inside a word, unlike a literal in `patterns`. For example, `except: 変更に` excludes `変更によって`, where the word boundary is after `によって`. Use `{ literal: "変更に", boundary: word }` to require word boundaries.
 In the tested ICU versions, `フィルタリング` splits into `フィルタ` and `リング`, so word boundaries alone do not prevent this false positive.
 
 ## Loading and testing dictionaries
@@ -382,18 +399,45 @@ Relative paths resolve from the textlint configuration file's directory. Each di
 Dictionaries do not load other dictionaries. For YAML/JSON strings, list each dictionary in `ruleContents` instead.
 Unknown properties, duplicate YAML keys, and invalid regexps cause loading errors.
 
+### Turning off rules
+
+Turn off single rules of a shared dictionary with `disabledRules`. List the `id` shown at the end of the diagnostic:
+
+```json
+{
+    "rules": {
+        "wording": {
+            "rulePaths": ["./common.yml", "./wording.yml"],
+            "disabledRules": ["server"]
+        }
+    }
+}
+```
+
+To replace a rule, turn it off and write your own with another `id`. An `id` that no dictionary has causes a loading error. Rules without an `id` cannot be turned off, so give every rule of a shared dictionary an `id`.
+
 `specs` run only in `textlint-rule-wording check`. textlint does not run them, so a failing spec does not stop linting: run `check` in CI or before committing a dictionary.
 Each rule's `specs` run in isolation. `output` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.
 Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
-Test actual Markdown and interactions between multiple rules separately with textlint.
+Test actual Markdown separately with textlint.
+
+After the specs, `check` runs all rules together on their literals and spec inputs, except rules with `type: Code`. It fails if two rules replace the same text differently, or if fixes undo each other and never settle. Pass every dictionary in `rulePaths` to find conflicts between them. Regular expressions are checked only on the spec inputs, so add `specs` to them.
 
 ```sh
-npx textlint-rule-wording check ./wording.yml
+npx textlint-rule-wording check ./common.yml ./wording.yml
 npx textlint-rule-wording --schema > wording.schema.json
 ```
 
-Use the [JSON Schema](schema.json) for editor assistance.
-`textlint-rule-wording check` validates segmentation, regexps, runtime language support, and dictionary specs.
+Use the [JSON Schema](schema.json) for completion and validation in editors. In YAML, write the path in a comment, which the [YAML language server](https://github.com/redhat-developer/yaml-language-server) reads, for example in VS Code with the YAML extension:
+
+```yaml
+# yaml-language-server: $schema=./node_modules/textlint-rule-wording/schema.json
+version: 1
+```
+
+In JSON, write `"$schema": "./node_modules/textlint-rule-wording/schema.json"`.
+
+`textlint-rule-wording check` validates segmentation, regexps, runtime language support, dictionary specs, and conflicts between rules.
 
 `textlint-rule-wording --help` contains a writing workflow and examples covering all formats, exceptions, captures, suggestions, and specs.
 When asking AI to write a dictionary, have it read this help and `--schema` first, then run `check` on the result.
@@ -403,11 +447,9 @@ When asking AI to write a dictionary, have it read this help and `--schema` firs
 
 The rule checks `Str` nodes using the same default scope as PRH.
 Links, block quotes, and emphasis are excluded by default. Headings, paragraphs, and strong text are included.
-Code, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
+Code, including the comments in it, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
 
 `checkLink`, `checkBlockQuote`, and `checkEmphasis` default to `false`; `checkHeader` and `checkParagraph` default to `true`.
-With `checkCodeComment: [js, javascript]`, fenced code blocks carrying those language labels are parsed as JavaScript, and only their comments are checked.
-Unparseable code is skipped, or reported as a parsing error with `debug: true`.
 Use textlint filter rules for inline suppression.
 
 ## Using the engine directly
@@ -448,7 +490,7 @@ For multiple dictionaries, pass each dictionary as a separate string in `ruleCon
 
 When combining the rule with `@textlint/kernel` 15.8.0, the kernel's AST validator needs a browser replacement for `node:assert`.
 The [browser integration test](test/browser.test.ts) aliases `node:assert` to `assert` in esbuild and injects `process` for that library.
-This rule itself needs neither polyfill. JavaScript comment checks through `checkCodeComment` use `@babel/parser` in browsers as well.
+This rule itself needs neither polyfill.
 
 ## Limitations
 
