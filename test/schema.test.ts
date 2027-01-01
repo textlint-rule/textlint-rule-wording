@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import Ajv from "ajv/dist/2020";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import fs from "node:fs";
 import { parse } from "yaml";
-const validate = new Ajv({ strict: false }).compile(JSON.parse(fs.readFileSync("schema.json", "utf8")));
+const validate = new Ajv2020({ strict: false }).compile(JSON.parse(fs.readFileSync("schema.json", "utf8")));
 for (const imports of [[], ["./common.yml"], [{ path: "./common.yml", ignoreRules: ["term"], disableImports: true }]]) {
     test(`schema rejects dictionary imports ${JSON.stringify(imports)}`, () => {
         assert.equal(validate({ version: 1, imports }), false);

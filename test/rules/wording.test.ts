@@ -1,8 +1,8 @@
-import TextlintTester from "textlint-tester";
+import textlintTester from "textlint-tester";
 import rule from "../../src/index.js";
 import type { WordingOptions, WordingRule } from "../../src/types.js";
 
-const tester = new TextlintTester();
+const tester = new textlintTester.default();
 const comp: WordingRule = { patterns: "comp", expected: "component" };
 const options = (extra: Omit<WordingOptions, "rules"> = {}): WordingOptions => ({ rules: [comp], ...extra });
 const compError = (index: number) => ({ message: "comp => component", range: [index, index + 4] as const });

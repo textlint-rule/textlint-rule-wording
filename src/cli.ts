@@ -165,7 +165,7 @@ function main(args: string[]): void {
         return;
     }
     if (args[0] === "--schema" && args.length === 1) {
-        process.stdout.write(readFileSync(path.join(__dirname, "../schema.json"), "utf8"));
+        process.stdout.write(readFileSync(path.join(import.meta.dirname, "../schema.json"), "utf8"));
         return;
     }
     const [command, value, ...flags] = args;

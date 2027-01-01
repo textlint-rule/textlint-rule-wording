@@ -65,7 +65,7 @@ test("standalone browser entry runs without polyfills", async () => {
 
 test("published browser exports bundle and run with textlint without Node globals", async () => {
     const result = await build({
-        absWorkingDir: path.resolve(__dirname, ".."),
+        absWorkingDir: path.resolve(import.meta.dirname, ".."),
         stdin: {
             contents: `
                 import wording from "textlint-rule-wording";
@@ -75,7 +75,7 @@ test("published browser exports bundle and run with textlint without Node global
                 export const smoke = (dictionary) => run(
                     { wording, explicitWording, WordingEngine, loadRules, dictionaryLoadRules }, dictionary
                 );`,
-            resolveDir: path.resolve(__dirname, "..")
+            resolveDir: path.resolve(import.meta.dirname, "..")
         },
         bundle: true,
         platform: "browser",

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { Rule } from "prh/lib/rule";
+import { Rule } from "prh/lib/rule.js";
 import { ChangeSet } from "prh";
-import { original, migrate, exactRule, additionalRules } from "../scripts/migrate-js-primer.cjs";
+import { original, migrate, exactRule, additionalRules } from "../scripts/migrate-js-primer.js";
 import { WordingEngine } from "../src/engine.js";
 import { loadRules } from "../src/dictionary.js";
 import type { Rule as PrhRule } from "prh/lib/raw.js";

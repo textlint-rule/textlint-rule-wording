@@ -8,7 +8,7 @@ Use pnpm for repository development. Keep implementation and tests in TypeScript
 - Update both READMEs in the same change when behavior, options, CLI commands, installation, or examples change. Keep their features, defaults, limitations, and runnable examples consistent.
 - Keep links between the two READMEs near the top. Put installation and usage before development instructions.
 - Use `npm install` and `npx` for consumer installation and usage examples, including CLI help. Keep repository development commands on pnpm.
-- When changing dictionary formats, update `src/types.ts`, runtime validation, `scripts/generate-schema.cjs`, CLI help, and the relevant format fixtures. Regenerate `schema.json` with `node scripts/generate-schema.cjs`.
+- When changing dictionary formats, update `src/types.ts`, runtime validation, `scripts/generate-schema.js`, CLI help, and the relevant format fixtures. Regenerate `schema.json` with `node scripts/generate-schema.js`.
 - Keep CLI help self-contained for people and AI writing dictionaries: show formats, matching behavior, examples, and how to verify `specs` with `textlint-rule-wording check`.
 
 ## Fixtures and verification
