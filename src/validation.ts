@@ -117,16 +117,16 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
         list(value.specs, `${label}.specs`);
         value.specs.forEach((s) => {
             object(s, `${label}.specs`);
-            keys(s, ["from", "to", "errors", "suggestions"], `${label}.specs`);
-            string(s.from, `${label}.specs.from`, true);
-            if (s.to !== undefined) string(s.to, `${label}.specs.to`, true);
+            keys(s, ["input", "output", "errors", "suggestions"], `${label}.specs`);
+            string(s.input, `${label}.specs.input`, true);
+            if (s.output !== undefined) string(s.output, `${label}.specs.output`, true);
             if (s.errors !== undefined && (!Number.isInteger(s.errors) || Number(s.errors) < 0))
                 throw new Error(`${label}.specs.errors: expected a non-negative integer`);
             if (s.suggestions !== undefined) {
                 list(s.suggestions, `${label}.specs.suggestions`);
                 s.suggestions.forEach((item) => string(item, `${label}.specs.suggestions`, true));
             }
-            if (s.to === undefined && s.errors === undefined && s.suggestions === undefined)
+            if (s.output === undefined && s.errors === undefined && s.suggestions === undefined)
                 throw new Error(`${label}.specs: provide to, errors or suggestions`);
             if (value.expected === undefined && s.errors === undefined && s.suggestions === undefined)
                 throw new Error(`${label}.specs: report-only rules require errors or suggestions assertions`);

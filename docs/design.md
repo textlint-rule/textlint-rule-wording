@@ -83,6 +83,7 @@ Markdownの記号を含む文字列に正規表現を適用する案は、囲む
 比較時にUnicodeを正規化しても、元のUTF-16位置を対応付けて保持し、修正範囲のずれを防ぐ。
 
 設定ミスは読み込み時にエラーとする。入力補助のJSON Schemaと実行時の検証を両方用意した。
-辞書内テスト（`specs`）は `textlint-rule-wording check` だけで実行する。辞書の検証と文書の検査を分け、辞書内テストの失敗で文書の検査を止めないためである。
+辞書内テスト（`specs`）のキーは `input` / `output` とする。textlint-testerの `output` と、書式のfixturesの `input.md` / `output.md` に名前を揃えるためである。PRHの `from` / `to` は移植時に置き換える。
+辞書内テストは `textlint-rule-wording check` だけで実行する。辞書の検証と文書の検査を分け、辞書内テストの失敗で文書の検査を止めないためである。
 辞書内テストの失敗や、サポートされない言語の指定は `textlint-rule-wording check` で検出する。
 PRHは移植・比較用の開発依存に限定し、照合エンジンからは呼ばない。

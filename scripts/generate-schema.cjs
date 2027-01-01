@@ -21,9 +21,9 @@ const boundary = { enum: ["word", "none"] };
 const type = { const: "Code" };
 const capture = { type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*$" };
 const spec = object(
-    { from: str, to: str, errors: { type: "integer", minimum: 0 }, suggestions: array(str) },
-    ["from"],
-    { anyOf: [{ required: ["to"] }, { required: ["errors"] }, { required: ["suggestions"] }] }
+    { input: str, output: str, errors: { type: "integer", minimum: 0 }, suggestions: array(str) },
+    ["input"],
+    { anyOf: [{ required: ["output"] }, { required: ["errors"] }, { required: ["suggestions"] }] }
 );
 const rule = object(
     {

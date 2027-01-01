@@ -97,10 +97,10 @@
           "items": {
             "type": "object",
             "properties": {
-              "from": {
+              "input": {
                 "type": "string"
               },
-              "to": {
+              "output": {
                 "type": "string"
               },
               "errors": {
@@ -114,11 +114,11 @@
                 }
               }
             },
-            "required": ["from"],
+            "required": ["input"],
             "additionalProperties": false,
             "anyOf": [
               {
-                "required": ["to"]
+                "required": ["output"]
               },
               {
                 "required": ["errors"]
@@ -175,10 +175,10 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "from": {
+                    "input": {
                       "type": "string"
                     },
-                    "to": {
+                    "output": {
                       "type": "string"
                     },
                     "errors": {
@@ -192,7 +192,7 @@
                       }
                     }
                   },
-                  "required": ["from"],
+                  "required": ["input"],
                   "additionalProperties": false,
                   "anyOf": [
                     {

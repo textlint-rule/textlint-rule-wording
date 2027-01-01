@@ -13,9 +13,9 @@ rules:
     - patterns: 猫である。
       expected: 猫です。
       specs:
-          - from: 吾輩は猫である。
-            to: 吾輩は猫です。
-          - from: 吾輩は子猫である。
+          - input: 吾輩は猫である。
+            output: 吾輩は猫です。
+          - input: 吾輩は子猫である。
             errors: 0
 
     - patterns: を適応
@@ -139,9 +139,9 @@ patterns:
         - スキーマ
 expected: $<scheme>スキーム
 specs:
-    - from: "`file`スキーマでは"
-      to: "`file`スキームでは"
-    - from: "`User`スキーマでは"
+    - input: "`file`スキーマでは"
+      output: "`file`スキームでは"
+    - input: "`User`スキーマでは"
       errors: 0
 ```
 
@@ -182,16 +182,16 @@ rules:
       expected: フィルター
       except: フィルタリング
       specs:
-          - from: フィルタとフィルタリング
-            to: フィルターとフィルタリング
+          - input: フィルタとフィルタリング
+            output: フィルターとフィルタリング
 
     - id: sequence-string
       patterns:
           sequence: "猫|で|ある|。"
       expected: 猫です。
       specs:
-          - from: 猫である。子猫である。
-            to: 猫です。子猫である。
+          - input: 猫である。子猫である。
+            output: 猫です。子猫である。
 
     - id: custom-separator
       language: en
@@ -200,15 +200,15 @@ rules:
           separator: "/"
       expected: many
       specs:
-          - from: a lot of items
-            to: many items
+          - input: a lot of items
+            output: many items
 
     - id: sequence-regexp
       patterns:
           sequence: [する, こと, が, 可能, { regexp: "だ|です", capture: ending }]
       message: "語尾「$<ending>」を含む表現を見直してください。"
       specs:
-          - from: 省略することが可能です。
+          - input: 省略することが可能です。
             errors: 1
 
     - id: any-segment
@@ -216,8 +216,8 @@ rules:
           sequence: [猫, { any: true, capture: particle }]
       expected: 犬$<particle>
       specs:
-          - from: 猫は眠る。
-            to: 犬は眠る。
+          - input: 猫は眠る。
+            output: 犬は眠る。
 
     - id: regexp-capture
       language: en
@@ -227,15 +227,15 @@ rules:
           boundary: word
       expected: ECMAScript $1
       specs:
-          - from: ecmascript2015 / XECMAScript2015
-            to: ECMAScript 2015 / XECMAScript2015
+          - input: ecmascript2015 / XECMAScript2015
+            output: ECMAScript 2015 / XECMAScript2015
 
     - id: explicit-substring
       patterns: { literal: ネコ, boundary: none }
       expected: 猫
       specs:
-          - from: 子ネコ
-            to: 子猫
+          - input: 子ネコ
+            output: 子猫
 
     - id: english-phrase
       language: en
@@ -244,20 +244,20 @@ rules:
       whitespace: flexible
       expected: many
       specs:
-          - from: A   LOT OF items
-            to: many items
+          - input: A   LOT OF items
+            output: many items
 
     - id: canonical-spelling
       expected: jQuery
       specs:
-          - from: JQUERYとｊＱｕｅｒｙ
-            to: jQueryとjQuery
+          - input: JQUERYとｊＱｕｅｒｙ
+            output: jQueryとjQuery
 
     - id: report-only
       patterns: [絶対, 絶対に]
       message: 断定の根拠を確認してください。
       specs:
-          - from: 絶対に成功する。
+          - input: 絶対に成功する。
             errors: 1
 
     - id: suggestions-only
@@ -268,8 +268,8 @@ rules:
           - text: に対応
             message: 対応関係を表す場合はこちらを使います。
       specs:
-          - from: ルールを適応する。
-            to: ルールを適応する。
+          - input: ルールを適応する。
+            output: ルールを適応する。
             errors: 1
             suggestions: [を適用, に対応]
 
@@ -278,8 +278,8 @@ rules:
       patterns: very
       expected: ""
       specs:
-          - from: very
-            to: ""
+          - input: very
+            output: ""
 ```
 
 同じ辞書を [examples/formats.yml](examples/formats.yml) に置いています。`textlint-rule-wording check examples/formats.yml` で検証できます。
@@ -341,10 +341,10 @@ rules:
       patterns: comp
       expected: component
       specs:
-          - from: This comp works.
-            to: This component works.
+          - input: This comp works.
+            output: This component works.
             errors: 1
-          - from: This component works.
+          - input: This component works.
             errors: 0
 ```
 
@@ -365,7 +365,7 @@ rules:
 未知のプロパティ、重複したYAMLキー、不正な正規表現は読み込みエラーにします。
 
 `specs` は `textlint-rule-wording check` だけで実行します。textlintの実行時には動かず、失敗しても文書の検査は止まりません。CIや辞書のコミット前に `check` を実行してください。
-`specs` は各ルール単独で検証します。`to` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
+`specs` は各ルール単独で検証します。`output` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
 実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
 

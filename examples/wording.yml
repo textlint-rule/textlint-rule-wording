@@ -6,9 +6,9 @@ rules:
     expected: サーバー
     except: サーバー
     specs:
-      - from: サーバを起動する
-        to: サーバーを起動する
-      - from: サーバーを起動する
+      - input: サーバを起動する
+        output: サーバーを起動する
+      - input: サーバーを起動する
         errors: 0
   - id: filter
     patterns: フィルタ
@@ -18,7 +18,7 @@ rules:
     patterns: [絶対, 絶対に]
     message: 断定の根拠を確認してください。
     specs:
-      - from: 絶対に動作します。
+      - input: 絶対に動作します。
         errors: 1
   - id: application
     patterns: を適応
@@ -28,8 +28,8 @@ rules:
       - text: に対応
         message: 対応関係を表すなら「に対応」にする
     specs:
-      - from: 修正を適応する
-        to: 修正を適応する
+      - input: 修正を適応する
+        output: 修正を適応する
         errors: 1
         suggestions: [を適用, に対応]
   - id: comp
@@ -37,9 +37,9 @@ rules:
     patterns: comp
     expected: component
     specs:
-      - from: This comp works.
-        to: This component works.
-      - from: This component works.
+      - input: This comp works.
+        output: This component works.
+      - input: This component works.
         errors: 0
   - id: many
     language: en
@@ -59,12 +59,12 @@ rules:
           capture: ending
     message: 「$&」を簡潔な表現にできないか確認してください。
     specs:
-      - from: 省略することが可能です。
+      - input: 省略することが可能です。
         errors: 1
   - id: ecmascript
     patterns:
       regexp: ECMAScript([0-9]+)
     expected: ECMAScript $1
     specs:
-      - from: ECMAScript2015
-        to: ECMAScript 2015
+      - input: ECMAScript2015
+        output: ECMAScript 2015

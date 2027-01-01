@@ -8,9 +8,9 @@ rules:
         - スキーマ
     expected: $<scheme>スキーム
     specs:
-      - from: "`file`スキーマでは動作しません。"
-        to: "`file`スキームでは動作しません。"
-      - from: "`User`スキーマと、JSONのスキーマを定義する。"
+      - input: "`file`スキーマでは動作しません。"
+        output: "`file`スキームでは動作しません。"
+      - input: "`User`スキーマと、JSONのスキーマを定義する。"
         errors: 0
 
   - id: call-function
@@ -20,13 +20,13 @@ rules:
         - { type: Code, regexp: "parse(Int|Float)", capture: name }
     expected: 関数$<name>
     specs:
-      - from: "メソッド`parseInt`と、メソッド`push`を呼び出す。"
-        to: "関数`parseInt`と、メソッド`push`を呼び出す。"
+      - input: "メソッド`parseInt`と、メソッド`push`を呼び出す。"
+        output: "関数`parseInt`と、メソッド`push`を呼び出す。"
 
   - id: any-code
     patterns:
       sequence: [{ type: Code, any: true, capture: name }, など]
     message: 「$<name>など」は対象をすべて書けないか確認してください。
     specs:
-      - from: "`map`などを使う。配列などを使う。"
+      - input: "`map`などを使う。配列などを使う。"
         errors: 1

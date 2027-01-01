@@ -375,19 +375,19 @@ export class WordingEngine {
         const failures: string[] = [];
         for (const [i, spec] of (rule.raw.specs ?? []).entries()) {
             const findings = this.findRule(
-                spec.from,
+                spec.input,
                 rule,
-                this.inlineView(rule.usesCode ? splitInlineCode(spec.from) : [{ text: spec.from }], rule.options)
+                this.inlineView(rule.usesCode ? splitInlineCode(spec.input) : [{ text: spec.input }], rule.options)
             );
-            const output = applyFixes(spec.from, findings);
+            const output = applyFixes(spec.input, findings);
             const suggestions = findings.flatMap((f) => f.suggestions.map((s) => s.text));
             if (
-                (spec.to !== undefined && spec.to !== output) ||
+                (spec.output !== undefined && spec.output !== output) ||
                 (spec.errors !== undefined && spec.errors !== findings.length) ||
                 (spec.suggestions !== undefined && JSON.stringify(spec.suggestions) !== JSON.stringify(suggestions))
             ) {
                 failures.push(
-                    `${rule.id} specs[${i}] failed for ${JSON.stringify(spec.from)}: ${JSON.stringify({ output, errors: findings.length, suggestions })}`
+                    `${rule.id} specs[${i}] failed for ${JSON.stringify(spec.input)}: ${JSON.stringify({ output, errors: findings.length, suggestions })}`
                 );
             }
         }

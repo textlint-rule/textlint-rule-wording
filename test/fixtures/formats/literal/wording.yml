@@ -4,7 +4,7 @@ rules:
   - patterns: 猫である。
     expected: 猫です。
     specs:
-      - from: 吾輩は猫である。
-        to: 吾輩は猫です。
-      - from: 吾輩は子猫である。
+      - input: 吾輩は猫である。
+        output: 吾輩は猫です。
+      - input: 吾輩は子猫である。
         errors: 0
