@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { parseDictionary } from "./dictionary-parser.js";
@@ -14,10 +14,15 @@ function expandHome(file: string): string {
 
 const resolveRulePath = (file: string, baseDirectory: string) => path.resolve(baseDirectory, expandHome(file));
 
-/** Read the dictionary files without parsing them, to tell if they changed. undefined if a file cannot be read. */
-export function readRuleFiles(options: WordingOptions, baseDirectory = process.cwd()): string[] | undefined {
+/** Identify the contents of the dictionary files without reading them. undefined if a file cannot be read. */
+export function ruleFileVersions(options: WordingOptions, baseDirectory = process.cwd()): string[] | undefined {
     try {
-        return (options.rulePaths ?? []).map((file) => readFileSync(resolveRulePath(file, baseDirectory), "utf8"));
+        return (options.rulePaths ?? []).map((file) => {
+            const { dev, ino, size, mtimeNs, ctimeNs } = statSync(resolveRulePath(file, baseDirectory), {
+                bigint: true
+            });
+            return [dev, ino, size, mtimeNs, ctimeNs].join(":");
+        });
     } catch {
         // loadRules reports the error with the path.
         return undefined;

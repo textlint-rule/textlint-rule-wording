@@ -16,14 +16,16 @@ export function list(value: unknown, label: string): asserts value is unknown[] 
     if (!Array.isArray(value)) throw new Error(`${label}: expected an array`);
 }
 const matchKeys = ["language", "ignoreCase", "normalize"];
-export function validateMatchOptions(value: MatchOptions, label: string): void {
-    if (value.language !== undefined) {
+/** validLanguages keeps the languages that passed, because most rules of a dictionary have the same one. */
+export function validateMatchOptions(value: MatchOptions, label: string, validLanguages = new Set<string>()): void {
+    if (value.language !== undefined && !validLanguages.has(value.language)) {
         string(value.language, `${label}.language`);
         try {
             if (Intl.Segmenter.supportedLocalesOf([value.language]).length === 0) throw new Error("unsupported locale");
         } catch {
             throw new Error(`${label}.language: unsupported language tag "${value.language}"`);
         }
+        validLanguages.add(value.language);
     }
     if (value.ignoreCase !== undefined && typeof value.ignoreCase !== "boolean")
         throw new Error(`${label}.ignoreCase: expected a boolean`);
@@ -84,14 +86,18 @@ export function validatePatterns(value: unknown, label: string): asserts value i
             throw new Error(`${at}.boundary: expected word or none`);
     });
 }
-export function validateRule(value: unknown, label: string): asserts value is WordingRule {
+export function validateRule(
+    value: unknown,
+    label: string,
+    validLanguages?: Set<string>
+): asserts value is WordingRule {
     object(value, label);
     keys(
         value,
         [...matchKeys, "id", "description", "patterns", "expected", "message", "suggestions", "except", "specs"],
         label
     );
-    validateMatchOptions(value, label);
+    validateMatchOptions(value, label, validLanguages);
     for (const field of ["id", "description", "message"])
         if (value[field] !== undefined) string(value[field], `${label}.${field}`);
     if (value.expected !== undefined) string(value.expected, `${label}.expected`, true);

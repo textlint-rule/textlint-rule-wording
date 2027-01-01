@@ -5,19 +5,19 @@ import type { Finding, InlinePart, WordingOptions, WordingRule } from "./types.j
 
 export function createRule(
     loadRules: (options: WordingOptions, baseDirectory?: string) => WordingRule[],
-    readRuleFiles: (options: WordingOptions, baseDirectory?: string) => string[] | undefined = () => []
+    ruleFileVersions: (options: WordingOptions, baseDirectory?: string) => string[] | undefined = () => []
 ): TextlintFixableRuleModule<WordingOptions> {
     // textlint creates the rule for each document with the same options object, and parsing a dictionary
     // takes longer than matching it. An engine lives as long as its options, and a changed file replaces it.
     const loaded = new WeakMap<WordingOptions, { baseDirectory?: string; files: string[]; engine: WordingEngine }>();
     const getEngine = (options: TextlintRuleOptions<WordingOptions>, baseDirectory?: string): WordingEngine => {
-        const files = readRuleFiles(options, baseDirectory);
+        const files = ruleFileVersions(options, baseDirectory);
         const last = loaded.get(options);
         if (
             last &&
             last.baseDirectory === baseDirectory &&
             last.files.length === files?.length &&
-            last.files.every((text, i) => text === files[i])
+            last.files.every((version, i) => version === files[i])
         )
             return last.engine;
         // textlint consumes severity; it is not a dictionary matching option.
