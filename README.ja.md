@@ -186,7 +186,7 @@ expected: ECMAScript $1
 全件検索はルール側で行うので、`g` と `y` は指定しません。空文字列への一致はエラーにします。
 `boundary: word` を指定すると、正規表現の一致にも `Intl.Segmenter` の境界を要求します。
 
-正規表現は元の文字列を直接調べます。`ignoreCase`、`normalize`、`whitespace` は文字列パターン用なので、正規表現の大小文字は `flags: i`、空白は `\s` などで指定してください。
+正規表現は元の文字列を直接調べます。`ignoreCase`、`normalize` は文字列パターン用なので、正規表現の大小文字は `flags: i`、空白は `\s` などで指定してください。
 候補ごとにキャプチャ番号は独立しています。`$1`〜`$99`、`$<name>`、`$&`、`$$`、前後の文字列を表すJavaScriptの置換記法に対応します。
 除外条件は `except` に書きます。たとえば `patterns: { regexp: "事" }` と `except: { regexp: "記事" }` を組み合わせると、「記事」の中の「事」を除外できます。
 
@@ -263,10 +263,9 @@ rules:
       language: en
       patterns: a lot of
       ignoreCase: true
-      whitespace: flexible
       expected: many
       specs:
-          - input: A   LOT OF items
+          - input: A LOT OF items
             output: many items
 
     - id: canonical-spelling
@@ -326,12 +325,11 @@ rules:
 
 ## 言語と表記のオプション
 
-| オプション   | 既定値  | 用途                                                          |
-| ------------ | ------- | ------------------------------------------------------------- |
-| `language`   | `ja`    | `ja`、`en`、`en-US`、`tr` など、BCP 47の言語タグ              |
-| `ignoreCase` | `false` | 言語を考慮して小文字にしてから照合                            |
-| `normalize`  | `NFC`   | `false`、`NFC`、`NFKC`。比較時のUnicode正規化                 |
-| `whitespace` | `exact` | `flexible` なら連続する横方向の空白を同一視。改行はまたがない |
+| オプション   | 既定値  | 用途                                             |
+| ------------ | ------- | ------------------------------------------------ |
+| `language`   | `ja`    | `ja`、`en`、`en-US`、`tr` など、BCP 47の言語タグ |
+| `ignoreCase` | `false` | 言語を考慮して小文字にしてから照合               |
+| `normalize`  | `NFC`   | `false`、`NFC`、`NFKC`。比較時のUnicode正規化    |
 
 設定はtextlintのオプション、辞書、個別ルールの順に上書きできます。
 言語の自動推定はしません。指定した言語を実行環境がサポートしない場合は読み込みエラーにします。

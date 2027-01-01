@@ -15,7 +15,7 @@ export function string(value: unknown, label: string, empty = false): asserts va
 export function list(value: unknown, label: string): asserts value is unknown[] {
     if (!Array.isArray(value)) throw new Error(`${label}: expected an array`);
 }
-const matchKeys = ["language", "ignoreCase", "normalize", "whitespace"];
+const matchKeys = ["language", "ignoreCase", "normalize"];
 export function validateMatchOptions(value: MatchOptions, label: string): void {
     if (value.language !== undefined) {
         string(value.language, `${label}.language`);
@@ -29,8 +29,6 @@ export function validateMatchOptions(value: MatchOptions, label: string): void {
         throw new Error(`${label}.ignoreCase: expected a boolean`);
     if (value.normalize !== undefined && ![false, "NFC", "NFKC"].includes(value.normalize))
         throw new Error(`${label}.normalize: expected false, NFC or NFKC`);
-    if (value.whitespace !== undefined && !["exact", "flexible"].includes(value.whitespace))
-        throw new Error(`${label}.whitespace: expected exact or flexible`);
 }
 export function validatePatterns(value: unknown, label: string): asserts value is Patterns {
     const patterns = Array.isArray(value) ? value : [value];

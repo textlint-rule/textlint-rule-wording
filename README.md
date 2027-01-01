@@ -184,7 +184,7 @@ Use `flags` for options such as `i`, `m`, and `s`. The engine adds `u` unless `u
 Do not specify `g` or `y`; the rule searches for all matches itself. Zero-width matches cause an error.
 Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matches.
 
-Regexps operate on the original text. `ignoreCase`, `normalize`, and `whitespace` affect literal matching; for regexps, use flags such as `i` and patterns such as `\s` instead.
+Regexps operate on the original text. `ignoreCase` and `normalize` affect literal matching; for regexps, use flags such as `i` and patterns such as `\s` instead.
 Capture numbering is independent for each alternative. Replacements support `$1`–`$99`, `$<name>`, `$&`, `$$`, and JavaScript's prefix/suffix substitutions.
 Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: { regexp: "記事" }` excludes the `事` inside `記事`.
 
@@ -261,10 +261,9 @@ rules:
       language: en
       patterns: a lot of
       ignoreCase: true
-      whitespace: flexible
       expected: many
       specs:
-          - input: A   LOT OF items
+          - input: A LOT OF items
             output: many items
 
     - id: canonical-spelling
@@ -324,12 +323,11 @@ The engine's `fix()` and a single textlint execution each perform one pass. They
 
 ## Language and matching options
 
-| Option       | Default | Purpose                                                                                  |
-| ------------ | ------- | ---------------------------------------------------------------------------------------- |
-| `language`   | `ja`    | A BCP 47 language tag, such as `ja`, `en`, `en-US`, or `tr`                              |
-| `ignoreCase` | `false` | Lowercase using the selected language before matching                                    |
-| `normalize`  | `NFC`   | Unicode normalization for comparison: `false`, `NFC`, or `NFKC`                          |
-| `whitespace` | `exact` | `flexible` treats horizontal whitespace runs as equivalent, without crossing line breaks |
+| Option       | Default | Purpose                                                         |
+| ------------ | ------- | --------------------------------------------------------------- |
+| `language`   | `ja`    | A BCP 47 language tag, such as `ja`, `en`, `en-US`, or `tr`     |
+| `ignoreCase` | `false` | Lowercase using the selected language before matching           |
+| `normalize`  | `NFC`   | Unicode normalization for comparison: `false`, `NFC`, or `NFKC` |
 
 Options can be set at the textlint, dictionary, and individual rule levels; later levels override earlier ones.
 Language is not detected automatically. An unsupported language causes a loading error.

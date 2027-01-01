@@ -117,7 +117,8 @@ Matching options:
   language: ja       Set at textlint, dictionary or rule level (last wins).
   ignoreCase: false  Locale-aware case folding for literals and sequences.
   normalize: NFC     Unicode normalization: false, NFC or NFKC.
-  whitespace: exact Use flexible to treat horizontal whitespace runs as equal.
+  Spaces in literals match exactly. For any whitespace, including a line break,
+  use a regexp such as { regexp: "a\\s+lot\\s+of", boundary: word }.
   except: [...]     Same forms as patterns; overlapping matches are excluded.
   Raw regexps use original text and their own flags; g/y and zero-width matches
   are rejected. Add boundary: word to require outer word boundaries.

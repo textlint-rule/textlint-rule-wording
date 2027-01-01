@@ -17,9 +17,6 @@
     "normalize": {
       "enum": [false, "NFC", "NFKC"]
     },
-    "whitespace": {
-      "enum": ["exact", "flexible"]
-    },
     "rules": {
       "type": "array",
       "items": {
@@ -42,9 +39,6 @@
         },
         "normalize": {
           "enum": [false, "NFC", "NFKC"]
-        },
-        "whitespace": {
-          "enum": ["exact", "flexible"]
         },
         "id": {
           "type": "string",

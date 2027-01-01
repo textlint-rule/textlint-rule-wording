@@ -42,7 +42,7 @@ type CompiledRule = {
     except: CompiledPattern[];
     usesCode: boolean;
 };
-const defaults: Options = { language: "ja", ignoreCase: false, normalize: "NFC", whitespace: "exact" };
+const defaults: Options = { language: "ja", ignoreCase: false, normalize: "NFC" };
 const matchOptions = (options: MatchOptions): MatchOptions =>
     Object.fromEntries(
         Object.entries(options).filter(([key, value]) => Object.hasOwn(defaults, key) && value !== undefined)
@@ -56,7 +56,6 @@ const overlaps = (a: { start: number; end: number }, b: { start: number; end: nu
 function transform(text: string, options: Options): string {
     let value = options.normalize ? text.normalize(options.normalize) : text;
     if (options.ignoreCase) value = value.toLocaleLowerCase(options.language);
-    if (options.whitespace === "flexible") value = value.replace(/[^\S\r\n]+/gu, " ");
     return value;
 }
 
@@ -78,11 +77,6 @@ function makeView(text: string, options: Options, segmenter: Intl.Segmenter, gra
         const tokenStart = normalized.length;
         for (const g of graphemes.segment(token.text)) {
             const chunk = transform(g.segment, options);
-            // A flexible space can stand for any horizontal whitespace run; never a line break.
-            if (options.whitespace === "flexible" && chunk === " " && (tokenText || normalized).endsWith(" ")) {
-                offsets.set(tokenStart + tokenText.length, token.index + g.index + g.segment.length);
-                continue;
-            }
             offsets.set(tokenStart + tokenText.length, token.index + g.index);
             tokenText += chunk;
             offsets.set(tokenStart + tokenText.length, token.index + g.index + g.segment.length);

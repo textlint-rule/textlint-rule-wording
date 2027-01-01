@@ -31,17 +31,12 @@ const cases: [name: string, rule: WordingRule, input: string, output: string][] 
     ],
     ["exact whitespace", { patterns: "a lot of", expected: "many" }, "a  lot of", "a  lot of"],
     [
-        "flexible horizontal whitespace",
-        { patterns: "a lot of", whitespace: "flexible", expected: "many" },
+        "regexp for any whitespace",
+        { patterns: { regexp: "a\\s+lot\\s+of", boundary: "word" }, expected: "many" },
         "a \t lot\tof; a\nlot of",
-        "many; a\nlot of"
+        "many; many"
     ],
-    [
-        "punctuation is not whitespace",
-        { patterns: "a lot", whitespace: "flexible", expected: "many" },
-        "a, lot",
-        "a, lot"
-    ],
+    ["punctuation is not whitespace", { patterns: "a lot", expected: "many" }, "a, lot", "a, lot"],
     ["literal pipe", { patterns: "a|b", expected: "c" }, "a|b a b", "c a b"],
     ["literal regex-looking string", { patterns: "/comp/i", expected: "x" }, "/comp/i comp", "x comp"],
     [
@@ -332,7 +327,6 @@ const invalid: unknown[] = [
     { expected: "x", normalize: "nfc" },
     { expected: "x", language: "made_up" },
     { expected: "x", language: "zz" },
-    { expected: "x", whitespace: "all" },
     { patterns: { regexp: "(" }, expected: "x" },
     { patterns: { regexp: "x", flags: "gg" }, expected: "x" },
     { patterns: { regexp: "x*" }, expected: "x" },

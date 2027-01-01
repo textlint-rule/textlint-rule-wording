@@ -1,22 +1,22 @@
 [
   {
-    "message": "A   LOT OF => many",
-    "range": [0, 10]
+    "message": "A LOT OF => many",
+    "range": [0, 8]
   },
   {
     "message": "in order to => to",
-    "range": [17, 28]
+    "range": [15, 26]
   },
   {
     "message": "JQUERY => jQuery",
-    "range": [33, 39]
+    "range": [31, 37]
   },
   {
     "message": "ｊＱｕｅｒｙ => jQuery",
-    "range": [44, 50]
+    "range": [42, 48]
   },
   {
     "message": "izin => onay",
-    "range": [53, 57]
+    "range": [51, 55]
   }
 ]
