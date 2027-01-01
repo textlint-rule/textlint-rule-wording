@@ -88,7 +88,18 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
     object(value, label);
     keys(
         value,
-        [...matchKeys, "id", "description", "patterns", "expected", "message", "suggestions", "except", "specs"],
+        [
+            ...matchKeys,
+            "id",
+            "description",
+            "patterns",
+            "expected",
+            "message",
+            "severity",
+            "suggestions",
+            "except",
+            "specs"
+        ],
         label
     );
     validateMatchOptions(value, label);
@@ -100,6 +111,8 @@ export function validateRule(value: unknown, label: string): asserts value is Wo
     if (value.expected === undefined && value.message === undefined && value.suggestions === undefined)
         throw new Error(`${label}: provide message, expected or suggestions`);
     if (value.except !== undefined) validatePatterns(value.except, `${label}.except`);
+    if (value.severity !== undefined && !["error", "warning", "info"].includes(value.severity as string))
+        throw new Error(`${label}.severity: expected error, warning or info`);
     if (value.suggestions !== undefined) {
         list(value.suggestions, `${label}.suggestions`);
         if (value.suggestions.length === 0) throw new Error(`${label}.suggestions: expected at least one suggestion`);

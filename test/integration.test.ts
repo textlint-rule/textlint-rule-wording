@@ -13,7 +13,7 @@ import type { WordingOptions } from "../src/types.js";
 test("textlint severity stays a textlint setting", async () => {
     const result = await new TextlintKernel().lintText("comp", {
         ext: ".md",
-        plugins: [{ pluginId: "markdown", plugin: markdown.default }],
+        plugins: [{ pluginId: "markdown", plugin: markdown }],
         rules: [
             {
                 ruleId: "wording",
@@ -28,11 +28,23 @@ test("textlint severity stays a textlint setting", async () => {
     assert.equal(result.messages[0].severity, 1);
 });
 
+test("severity of a rule is used unless the textlint options have one", async () => {
+    const rules: WordingOptions["rules"] = [
+        { patterns: "foo", expected: "bar", severity: "warning" },
+        { patterns: "very", message: "review", severity: "info" },
+        { patterns: "comp", message: "review" }
+    ];
+    const severities = async (options: TextlintRuleOptions<WordingOptions>) =>
+        (await lint("foo very comp", options, process.cwd())).messages.map((message) => message.severity);
+    assert.deepEqual(await severities({ rules }), [1, 3, 2]);
+    assert.deepEqual(await severities({ rules, severity: "error" }), [2, 2, 2]);
+});
+
 function lint(text: string, options: WordingOptions, configBaseDir: string) {
     return new TextlintKernel().lintText(text, {
         ext: ".md",
         configBaseDir,
-        plugins: [{ pluginId: "markdown", plugin: markdown.default }],
+        plugins: [{ pluginId: "markdown", plugin: markdown }],
         rules: [{ ruleId: "wording", rule, options }]
     });
 }

@@ -32,6 +32,7 @@ const rule = object(
         patterns: ref("patterns"),
         expected: str,
         message: nonEmpty,
+        severity: { enum: ["error", "warning", "info"] },
         suggestions: array(
             { oneOf: [str, object({ text: str, message: nonEmpty }, ["text", "message"])] },
             { minItems: 1 }

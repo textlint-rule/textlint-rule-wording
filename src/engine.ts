@@ -413,6 +413,7 @@ export class WordingEngine {
                 actual,
                 message,
                 ...(expected !== undefined ? { expected } : {}),
+                ...(rule.raw.severity ? { severity: rule.raw.severity } : {}),
                 suggestions
             });
         }
@@ -483,7 +484,7 @@ export class WordingEngine {
         return findings
             .sort((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
             .filter((f) => {
-                const key = JSON.stringify([f.range, f.message, f.expected, f.suggestions]);
+                const key = JSON.stringify([f.range, f.message, f.expected, f.severity, f.suggestions]);
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;
