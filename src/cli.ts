@@ -106,7 +106,9 @@ Pattern forms:
 
 Actions and captures:
   expected     Automatic replacement; an empty string deletes the match.
-  message      Report a problem without automatic correction.
+  message      The reason. Alone, it reports a problem without automatic correction.
+               With expected, the report shows "match => replacement" and then
+               message, so do not repeat the replacement in it.
   suggestions  Choices for the user; never applied by textlint --fix.
                Items are strings or { text: "replacement", message: "reason" }.
   Actions may be combined. expected equal to the match produces no diagnostic.

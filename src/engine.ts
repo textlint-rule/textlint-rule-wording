@@ -388,11 +388,12 @@ export class WordingEngine {
                     };
                 })
                 .filter((s, i, all) => s.text !== actual && all.findIndex((other) => other.text === s.text) === i);
-            const message = rule.raw.message
-                ? expand(rule.raw.message, text, match)
-                : expected !== undefined
-                  ? `${actual} => ${expected}`
-                  : `Review wording: ${actual}`;
+            // The replacement is always shown, so message only has to give the reason.
+            const reason = rule.raw.message === undefined ? [] : [expand(rule.raw.message, text, match)];
+            const message =
+                expected === undefined
+                    ? (reason[0] ?? `Review wording: ${actual}`)
+                    : [`${actual} => ${expected}`, ...reason].join("\n");
             findings.push({
                 ruleId: rule.id,
                 range: [match.start, match.end],
