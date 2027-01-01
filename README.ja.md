@@ -439,11 +439,9 @@ AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` 
 
 PRHと同じ既定値で `Str` ノードを調べます。
 リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
+コード(その中のコメントも含む)、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
 
 `checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
-`checkCodeComment: [js, javascript]` を指定した場合は、指定した言語ラベルのフェンス付きコードブロックをJavaScriptとして解析し、コメントの中だけを調べます。
-コードが解析できない場合は除外し、`debug: true` なら解析エラーを報告します。
 文書内での無効化はtextlintのフィルタールールを使ってください。
 
 ## エンジン単体での利用
@@ -484,7 +482,7 @@ engine.fix("comp"); // "component"
 
 `@textlint/kernel` 15.8.0と組み合わせる場合、kernelのAST検証が使う `node:assert` にブラウザ用の補助設定が必要です。
 [ブラウザ用の結合テスト](test/browser.test.ts)では、esbuildで `node:assert` を `assert` に置き換え、同ライブラリ用に `process` を注入しています。
-このルール単体にはどちらも不要です。`checkCodeComment` によるJavaScriptコメントの検査には、ブラウザでも `@babel/parser` を使います。
+このルール単体にはどちらも不要です。
 
 ## 制約
 

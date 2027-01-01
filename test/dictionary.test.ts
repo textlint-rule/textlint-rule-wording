@@ -108,7 +108,6 @@ const invalidOptions: unknown[] = [
     { rulePaths: "a" },
     { rules: null },
     { rules: [], checkLink: "true" },
-    { rules: [], checkCodeComment: true },
     { rules: [], disabledRules: "a" },
     { rules: [], languages: ["en"] }
 ];

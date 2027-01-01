@@ -42,9 +42,9 @@ export function createRule(
             }
             return false;
         };
-        const reportAll = (node: TxtNode, findings: Finding[], offset = 0) => {
+        const reportAll = (node: TxtNode, findings: Finding[]) => {
             for (const finding of findings) {
-                const range: [number, number] = [offset + finding.range[0], offset + finding.range[1]];
+                const { range } = finding;
                 report(
                     node,
                     new RuleError(finding.message, {
@@ -89,36 +89,6 @@ export function createRule(
             },
             [Syntax.Code](node) {
                 checkInline(node);
-            },
-            async [Syntax.CodeBlock](node) {
-                if (ignored(node) || !node.lang || !options.checkCodeComment?.includes(node.lang)) return;
-                // Parse the source with Babel so string/regexp literals are never mistaken for comments.
-                const { parse } = await import("@babel/parser");
-                const raw = getSource(node);
-                const opening = /^(?: {0,3})(`{3,}|~{3,})[^\r\n]*\r?\n/.exec(raw);
-                if (!opening) return;
-                const closing = new RegExp(`\\r?\\n {0,3}${opening[1][0]}{${opening[1].length},}[ \\t]*$`);
-                const closingMatch = closing.exec(raw);
-                const codeStart = opening[0].length;
-                const code = raw.slice(codeStart, closingMatch ? closingMatch.index : raw.length);
-                let ast;
-                try {
-                    ast = parse(code, {
-                        sourceType: "unambiguous",
-                        allowReturnOutsideFunction: true,
-                        allowAwaitOutsideFunction: true,
-                        allowUndeclaredExports: true,
-                        allowSuperOutsideMethod: true
-                    });
-                } catch (error) {
-                    if (options.debug)
-                        report(node, new RuleError(`Cannot parse code comments: ${(error as Error).message}`));
-                    return;
-                }
-                for (const comment of ast.comments ?? []) {
-                    if (comment.start !== undefined && comment.start !== null)
-                        reportAll(node, engine.find(comment.value), codeStart + comment.start + 2);
-                }
             }
         };
     };

@@ -162,20 +162,18 @@ export function validateOptions(value: unknown): asserts value is WordingOptions
             "checkBlockQuote",
             "checkEmphasis",
             "checkHeader",
-            "checkParagraph",
-            "checkCodeComment",
-            "debug"
+            "checkParagraph"
         ],
         "wording"
     );
     validateMatchOptions(value, "wording");
-    for (const field of ["rulePaths", "ruleContents", "disabledRules", "checkCodeComment"]) {
+    for (const field of ["rulePaths", "ruleContents", "disabledRules"]) {
         if (value[field] !== undefined) {
             list(value[field], `wording.${field}`);
             value[field].forEach((v) => string(v, `wording.${field}`));
         }
     }
-    for (const field of ["checkLink", "checkBlockQuote", "checkEmphasis", "checkHeader", "checkParagraph", "debug"]) {
+    for (const field of ["checkLink", "checkBlockQuote", "checkEmphasis", "checkHeader", "checkParagraph"]) {
         if (value[field] !== undefined && typeof value[field] !== "boolean")
             throw new Error(`wording.${field}: expected a boolean`);
     }
