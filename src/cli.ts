@@ -122,6 +122,8 @@ Matching options:
   Spaces in literals match exactly. For any whitespace, including a line break,
   use a regexp such as { regexp: "a\\s+lot\\s+of", boundary: word }.
   except: [...]     Same forms as patterns; overlapping matches are excluded.
+                    Literals in except also match inside a word; add boundary: word
+                    to { literal: ... } to require word boundaries.
   Raw regexps use original text and their own flags; g/y and zero-width matches
   are rejected. Add boundary: word to require outer word boundaries.
   Intl.Segmenter boundaries vary by runtime; verify specs in the target runtime.

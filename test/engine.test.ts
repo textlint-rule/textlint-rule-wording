@@ -163,6 +163,18 @@ const cases: [name: string, rule: WordingRule, input: string, output: string][] 
         "フィルターとフィルタリング"
     ],
     [
+        "a literal exception matches where its end is not a word boundary",
+        { patterns: { regexp: "更に" }, except: "変更に", expected: "さらに" },
+        "変更によって、更に",
+        "変更によって、さらに"
+    ],
+    [
+        "an exception can require word boundaries",
+        { patterns: { regexp: "更に" }, except: { literal: "変更に", boundary: "word" }, expected: "さらに" },
+        "変更によって、更に",
+        "変さらによって、さらに"
+    ],
+    [
         "exceptions only skip overlapping occurrences",
         { patterns: "猫", except: "猫の手", expected: "犬" },
         "猫の手と猫",

@@ -1,4 +1,13 @@
-import type { Finding, InlinePart, MatchOptions, Pattern, Patterns, TokenPattern, WordingRule } from "./types.js";
+import type {
+    Boundary,
+    Finding,
+    InlinePart,
+    MatchOptions,
+    Pattern,
+    Patterns,
+    TokenPattern,
+    WordingRule
+} from "./types.js";
 import { KeywordScanner, requiredLiterals } from "./keyword-scan.js";
 import { validateMatchOptions, validateRule } from "./validation.js";
 export type * from "./types.js";
@@ -99,10 +108,11 @@ function compileRegExp(source: string, flags = "", full = false): RegExp {
 
 const isCodeToken = (token: TokenPattern): boolean => typeof token !== "string" && token.type === "Code";
 
-function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
+function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Boundary = "word"): CompiledPattern {
     if (typeof pattern === "string" || "literal" in pattern) {
         const literal = typeof pattern === "string" ? pattern : pattern.literal;
-        const wordBoundary = typeof pattern === "string" || pattern.boundary !== "none";
+        const boundary = typeof pattern === "string" ? undefined : pattern.boundary;
+        const wordBoundary = (boundary ?? defaultBoundary) === "word";
         const needle = transform(literal, options);
         if (!needle) throw new Error("literal: normalization produced an empty pattern");
         const matcher: Matcher = (_text, lazyView) => {
@@ -279,7 +289,9 @@ export class WordingEngine {
             try {
                 const patterns = patternsArray(raw.patterns ?? raw.expected!).map((p) => compilePattern(p, effective));
                 const except =
-                    raw.except === undefined ? [] : patternsArray(raw.except).map((p) => compilePattern(p, effective));
+                    raw.except === undefined
+                        ? []
+                        : patternsArray(raw.except).map((p) => compilePattern(p, effective, "none"));
                 const usesCode = [...patterns, ...except].some((p) => "inline" in p);
                 return { raw, id, options: effective, patterns, except, usesCode };
             } catch (error) {

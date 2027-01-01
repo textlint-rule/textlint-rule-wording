@@ -186,7 +186,7 @@ Set `boundary: word` to require `Intl.Segmenter` boundaries around regexp matche
 
 Regexps operate on the original text. `ignoreCase` and `normalize` affect literal matching; for regexps, use flags such as `i` and patterns such as `\s` instead.
 Capture numbering is independent for each alternative. Replacements support `$1`–`$99`, `$<name>`, `$&`, `$$`, and JavaScript's prefix/suffix substitutions.
-Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: { regexp: "記事" }` excludes the `事` inside `記事`.
+Use `except` for exclusions. For example, `patterns: { regexp: "事" }` combined with `except: 記事` excludes the `事` inside `記事`.
 
 ### Complete format examples
 
@@ -360,6 +360,7 @@ except: [フィルター, フィルタリング]
 ```
 
 `except` accepts the same formats as `patterns`. Any diagnostic overlapping an exception match is excluded.
+A literal exception also matches inside a word, unlike a literal in `patterns`. For example, `except: 変更に` excludes `変更によって`, where the word boundary is after `によって`. Use `{ literal: "変更に", boundary: word }` to require word boundaries.
 In the tested ICU versions, `フィルタリング` splits into `フィルタ` and `リング`, so word boundaries alone do not prevent this false positive.
 
 ## Loading and testing dictionaries
