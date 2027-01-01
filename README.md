@@ -360,8 +360,9 @@ Combine dictionaries in `.textlintrc.json` by listing their paths:
 
 Relative paths resolve from the textlint configuration file's directory. Each dictionary inherits textlint's defaults, then applies its own dictionary and rule options. Defaults do not carry over from one dictionary to another.
 Dictionaries do not load other dictionaries. For YAML/JSON strings, list each dictionary in `ruleContents` instead.
-Unknown properties, duplicate YAML keys, invalid regexps, and failing specs cause loading errors.
+Unknown properties, duplicate YAML keys, and invalid regexps cause loading errors.
 
+`specs` run only in `textlint-rule-wording check`. textlint does not run them, so a failing spec does not stop linting: run `check` in CI or before committing a dictionary.
 Each rule's `specs` run in isolation. `to` checks the fixed output, `errors` checks the diagnostic count, and `suggestions` checks replacement strings in diagnostic/candidate order.
 Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
 Test actual Markdown and interactions between multiple rules separately with textlint.
@@ -393,7 +394,7 @@ Use textlint filter rules for inline suppression.
 
 The matching engine is available as `WordingEngine` from `textlint-rule-wording/engine`.
 `find(text)` and `fix(text)` apply the rules without `type: Code`. For rules with it, pass the text and inline code in order to ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])``.
-It does not depend on the filesystem or PRH. For dictionary files, use `loadRules` from `textlint-rule-wording/dictionary`.
+It does not depend on the filesystem or PRH. To run the specs of its rules, call `engine.verifySpecs()`, which throws an error listing the failures. For dictionary files, use `loadRules` from `textlint-rule-wording/dictionary`.
 
 ## Browser usage
 

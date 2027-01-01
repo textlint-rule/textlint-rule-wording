@@ -267,7 +267,6 @@ export class WordingEngine {
             }
         });
         this.usesCode = this.rules.some((rule) => rule.usesCode);
-        for (const rule of this.rules) this.verifySpecs(rule);
     }
     private view(text: string, options: Options): LazyView {
         let view: View | undefined;
@@ -367,7 +366,13 @@ export class WordingEngine {
         }
         return findings;
     }
-    private verifySpecs(rule: CompiledRule): void {
+    /** Run the specs of every rule, and throw one error that lists all failures. Matching never runs them. */
+    verifySpecs(): void {
+        const failures = this.rules.flatMap((rule) => this.specFailures(rule));
+        if (failures.length > 0) throw new Error(failures.join("\n"));
+    }
+    private specFailures(rule: CompiledRule): string[] {
+        const failures: string[] = [];
         for (const [i, spec] of (rule.raw.specs ?? []).entries()) {
             const findings = this.findRule(
                 spec.from,
@@ -381,11 +386,12 @@ export class WordingEngine {
                 (spec.errors !== undefined && spec.errors !== findings.length) ||
                 (spec.suggestions !== undefined && JSON.stringify(spec.suggestions) !== JSON.stringify(suggestions))
             ) {
-                throw new Error(
+                failures.push(
                     `${rule.id} specs[${i}] failed for ${JSON.stringify(spec.from)}: ${JSON.stringify({ output, errors: findings.length, suggestions })}`
                 );
             }
         }
+        return failures;
     }
     /** Find matches of the rules without type: Code in one text. */
     find(text: string): Finding[] {

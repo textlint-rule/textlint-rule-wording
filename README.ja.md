@@ -362,8 +362,9 @@ rules:
 
 相対パスはtextlintの設定ファイルから解決します。各辞書はtextlint側の既定値を引き継ぎ、辞書、個別ルールの順に上書きします。ほかの辞書の設定は引き継ぎません。
 辞書内から別の辞書を読み込む機能はありません。YAML/JSON文字列の場合は `ruleContents` に各辞書を列挙します。
-未知のプロパティ、重複したYAMLキー、不正な正規表現、テストの失敗は読み込みエラーにします。
+未知のプロパティ、重複したYAMLキー、不正な正規表現は読み込みエラーにします。
 
+`specs` は `textlint-rule-wording check` だけで実行します。textlintの実行時には動かず、失敗しても文書の検査は止まりません。CIや辞書のコミット前に `check` を実行してください。
 `specs` は各ルール単独で検証します。`to` は自動修正結果、`errors` は指摘数、`suggestions` は指摘順・候補順の置換文字列配列です。
 検出だけのルールと候補だけのルールでは、`errors` か `suggestions` の検証が必要です。
 実際のMarkdownや複数ルールの相互作用はtextlintで別途検証してください。
@@ -394,7 +395,7 @@ PRHと同じ既定値で `Str` ノードを調べます。
 
 照合部分は `textlint-rule-wording/engine` の `WordingEngine` として利用できます。
 `find(text)` と `fix(text)` は `type: Code` を使わないルールを適用します。使うルールには、文章とインラインコードを順に並べて ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])`` のように渡します。
-この部分はファイルシステムやPRHに依存しません。辞書ファイルの読み込みは `textlint-rule-wording/dictionary` の `loadRules` が担当します。
+この部分はファイルシステムやPRHに依存しません。ルールの `specs` は `engine.verifySpecs()` で実行でき、失敗があれば一覧を含むエラーになります。辞書ファイルの読み込みは `textlint-rule-wording/dictionary` の `loadRules` が担当します。
 
 ## ブラウザでの利用
 

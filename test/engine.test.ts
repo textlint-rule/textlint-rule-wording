@@ -254,17 +254,23 @@ test("specs verify detection, fixing, suggestions and no-match examples", () => 
                 { from: "foobar", to: "foobar", errors: 0 }
             ]
         }
-    ]);
+    ]).verifySpecs();
     new WordingEngine([
         { patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", to: "foo", errors: 1, suggestions: ["bar"] }] }
-    ]);
-    new WordingEngine([{ patterns: "foo", message: "review", specs: [{ from: "foo", errors: 1 }] }]);
+    ]).verifySpecs();
+    new WordingEngine([{ patterns: "foo", message: "review", specs: [{ from: "foo", errors: 1 }] }]).verifySpecs();
     assert.throws(
-        () => new WordingEngine([{ patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }]),
+        () =>
+            new WordingEngine([
+                { patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }
+            ]).verifySpecs(),
         /specs\[0\] failed/
     );
     assert.throws(
-        () => new WordingEngine([{ patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", errors: 0 }] }]),
+        () =>
+            new WordingEngine([
+                { patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", errors: 0 }] }
+            ]).verifySpecs(),
         /failed/
     );
 });
@@ -281,6 +287,7 @@ test("type: Code matches the content of inline code next to text", () => {
         },
         { patterns: "スキーマ", message: "plain" }
     ]);
+    engine.verifySpecs();
     assert.equal(engine.usesCode, true);
     const parts = [{ text: "この" }, { text: "`file`", code: "file" }, { text: "スキーマでは" }];
     assert.deepEqual(
@@ -300,7 +307,11 @@ test("text patterns and exceptions work in a rule with type: Code", () => {
             message: "review",
             specs: [{ from: "`file`スキーマ、`User`スキーマ、サーバ、サーバ室", errors: 2 }]
         }
-    ]);
+    ]).verifySpecs();
+});
+test("failing specs do not stop matching", () => {
+    const engine = new WordingEngine([{ patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }]);
+    assert.equal(engine.fix("foo"), "bar");
 });
 const invalid: unknown[] = [
     null,

@@ -141,13 +141,13 @@ function generate() {
     const failures = [];
     for (const rule of migrated) {
         try {
-            new WordingEngine([rule]);
+            new WordingEngine([rule]).verifySpecs();
         } catch (error) {
             failures.push(error.message);
         }
     }
     if (failures.length) throw new Error(failures.join("\n"));
-    new WordingEngine(exact);
+    new WordingEngine(exact).verifySpecs();
     const dictionary = { version: 1, language: "ja", rules: migrated };
     fs.writeFileSync(
         path.join(root, "examples/js-primer.yml"),
