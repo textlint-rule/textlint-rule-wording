@@ -122,10 +122,34 @@ patterns:
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-配列の要素には文字列、`{ regexp: "…", flags: "i", capture: ending }`、`{ any: true, capture: ending }` を使えます。
+配列の要素には文字列、`{ regexp: "…", flags: "i", capture: ending }`、`{ any: true, capture: ending }` を使えます。[インラインコード](#インラインコード)に一致させるには `type: Code` を加えます。
 正規表現は1つの区切り全体に一致する場合に限ります。`any` は空白や句読点を含む任意の1区切りです。
 英語の空白も1区切りなので、`sequence: [a, " ", lot]` のように書きます。
 `capture` で記憶した文字列は、`expected`、`message`、`suggestions` で `$<ending>`、または記憶した順に `$1`、`$2` として参照できます。
+
+### インラインコード
+
+`sequence` の配列に `type: Code` を書くと、文章の隣にあるMarkdownのインラインコード1つに一致します。
+次のルールは `` `file`スキーマ `` を修正し、`` `User`スキーマ `` はそのまま残します。
+
+```yaml
+patterns:
+    sequence:
+        - { type: Code, regexp: "file|https?", capture: scheme }
+        - スキーマ
+expected: $<scheme>スキーム
+specs:
+    - from: "`file`スキーマでは"
+      to: "`file`スキームでは"
+    - from: "`User`スキーマでは"
+      errors: 0
+```
+
+`regexp` は、バッククォートを除いたコードの中身全体に一致する必要があります。どのコードでもよい場合は、代わりに `any: true` を書きます。
+コードは並びのどこにでも置けます。キャプチャはバッククォートを含むため、`$<scheme>` は元の表記のままコードを戻します。
+ほかの `sequence` と同じく、コードと文章の間の空白も1つの区切りです。空白がある表現には `" "` を書きます。
+一致するのは、直接隣り合う文章とインラインコードだけです。リンクや太字の中のコードは、その外側の文章とは隣り合いません。
+`specs` では、`type: Code` を使うルールに限り、バッククォートで囲んだ部分をインラインコードとして読みます。
 
 ### 正規表現
 
@@ -359,7 +383,7 @@ AIに辞書を作成させる場合も、最初にこのヘルプと `--schema` 
 
 PRHと同じ既定値で `Str` ノードを調べます。
 リンク内、引用、斜体は既定で対象外です。見出し、段落、太字は対象です。
-コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には一致しません。
+コード、画像、HTMLコメントは本文として検査しません。離れた `Str` ノードをまたぐ表現には、[`type: Code`](#インラインコード) を使った `sequence` を除いて一致しません。
 
 `checkLink`、`checkBlockQuote`、`checkEmphasis` の既定値は `false`、`checkHeader` と `checkParagraph` は `true` です。
 `checkCodeComment: [js, javascript]` を指定した場合は、指定した言語ラベルのフェンス付きコードブロックをJavaScriptとして解析し、コメントの中だけを調べます。
@@ -369,6 +393,7 @@ PRHと同じ既定値で `Str` ノードを調べます。
 ## エンジン単体での利用
 
 照合部分は `textlint-rule-wording/engine` の `WordingEngine` として利用できます。
+`find(text)` と `fix(text)` は `type: Code` を使わないルールを適用します。使うルールには、文章とインラインコードを順に並べて ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])`` のように渡します。
 この部分はファイルシステムやPRHに依存しません。辞書ファイルの読み込みは `textlint-rule-wording/dictionary` の `loadRules` が担当します。
 
 ## ブラウザでの利用

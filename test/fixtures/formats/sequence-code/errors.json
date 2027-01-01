@@ -1,0 +1,26 @@
+[
+  {
+    "message": "`file`スキーマ => `file`スキーム",
+    "range": [0, 10]
+  },
+  {
+    "message": "`http`スキーマ => `http`スキーム",
+    "range": [23, 33]
+  },
+  {
+    "message": "メソッド`parseInt` => 関数`parseInt`",
+    "range": [106, 120]
+  },
+  {
+    "message": "`https`スキーマ => `https`スキーム",
+    "range": [139, 150]
+  },
+  {
+    "message": "``https``スキーマ => ``https``スキーム",
+    "range": [160, 173]
+  },
+  {
+    "message": "「`map`など」は対象をすべて書けないか確認してください。",
+    "range": [178, 185]
+  }
+]

@@ -120,10 +120,34 @@ patterns:
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-Array elements can be strings, `{ regexp: "…", flags: "i", capture: ending }`, or `{ any: true, capture: ending }`.
+Array elements can be strings, `{ regexp: "…", flags: "i", capture: ending }`, or `{ any: true, capture: ending }`. Add `type: Code` to match [inline code](#inline-code).
 A token regexp must match one entire segment. `any` matches any single segment, including whitespace or punctuation.
 English spaces are segments too: use `sequence: [a, " ", lot]` for an explicit sequence.
 Refer to captured text in `expected`, `message`, and `suggestions` using `$<ending>`, or `$1`, `$2`, etc. in capture order.
+
+### Inline code
+
+Use `type: Code` in a `sequence` array to match one inline code of Markdown next to the text.
+This rule corrects `` `file`スキーマ `` but leaves `` `User`スキーマ `` unchanged:
+
+```yaml
+patterns:
+    sequence:
+        - { type: Code, regexp: "file|https?", capture: scheme }
+        - スキーマ
+expected: $<scheme>スキーム
+specs:
+    - from: "`file`スキーマでは"
+      to: "`file`スキームでは"
+    - from: "`User`スキーマでは"
+      errors: 0
+```
+
+The `regexp` must match the whole content of the code, without the backticks. Use `any: true` instead to match any inline code.
+The code can be at any place in the sequence. A capture keeps the backticks, so `$<scheme>` puts the code back as it was written.
+As in any sequence, a space between the code and the text is a segment: write `" "` for it.
+Only text and inline code that directly follow each other are matched; code inside a link or strong text is not next to the text outside it.
+In `specs`, text between backticks is read as inline code only for rules that use `type: Code`.
 
 ### Regular expressions
 
@@ -358,7 +382,7 @@ When asking AI to write a dictionary, have it read this help and `--schema` firs
 
 The rule checks `Str` nodes using the same default scope as PRH.
 Links, block quotes, and emphasis are excluded by default. Headings, paragraphs, and strong text are included.
-Code, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes.
+Code, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
 
 `checkLink`, `checkBlockQuote`, and `checkEmphasis` default to `false`; `checkHeader` and `checkParagraph` default to `true`.
 With `checkCodeComment: [js, javascript]`, fenced code blocks carrying those language labels are parsed as JavaScript, and only their comments are checked.
@@ -368,6 +392,7 @@ Use textlint filter rules for inline suppression.
 ## Using the engine directly
 
 The matching engine is available as `WordingEngine` from `textlint-rule-wording/engine`.
+`find(text)` and `fix(text)` apply the rules without `type: Code`. For rules with it, pass the text and inline code in order to ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])``.
 It does not depend on the filesystem or PRH. For dictionary files, use `loadRules` from `textlint-rule-wording/dictionary`.
 
 ## Browser usage

@@ -18,6 +18,7 @@ const match = {
     whitespace: { enum: ["exact", "flexible"] }
 };
 const boundary = { enum: ["word", "none"] };
+const type = { const: "Code" };
 const capture = { type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*$" };
 const spec = object(
     { from: str, to: str, errors: { type: "integer", minimum: 0 }, suggestions: array(str) },
@@ -74,8 +75,8 @@ const schema = {
         token: {
             oneOf: [
                 nonEmpty,
-                object({ regexp: nonEmpty, flags: str, capture }, ["regexp"]),
-                object({ any: { const: true }, capture }, ["any"])
+                object({ type, regexp: nonEmpty, flags: str, capture }, ["regexp"]),
+                object({ type, any: { const: true }, capture }, ["any"])
             ]
         },
         pattern: {

@@ -69,6 +69,15 @@ Dictionary example (wording.yml):
         - from: ECMAScript2015
           to: ECMAScript 2015
 
+    - patterns:
+        sequence: [{ type: Code, regexp: "file|https?", capture: scheme }, スキーマ]
+      expected: $<scheme>スキーム
+      specs:
+        - from: "\`file\`スキーマでは"
+          to: "\`file\`スキームでは"
+        - from: "\`User\`スキーマでは"
+          errors: 0
+
 Pattern forms:
   patterns: 猫である。                   Literal phrase with outer word boundaries.
   patterns: [サーバ, サーバー]           Alternatives (OR), not a sequence.
@@ -88,6 +97,9 @@ Pattern forms:
   a sequence, and "/foo/i" alone is NOT a regexp. Use the explicit object forms.
   sequence tokens: string, { regexp: "...", capture: name }, or
   { any: true, capture: name }. Token regexps match one complete segment.
+  { type: Code, regexp: "...", capture: name } matches one inline code of Markdown.
+  Its regexp is tested against the whole content, without backticks; its capture
+  keeps the backticks. Use any: true instead of regexp for any inline code.
   English spaces are segments: sequence: [a, " ", lot, " ", of].
   For ordinary English phrases, prefer patterns: "a lot of".
 
@@ -114,6 +126,7 @@ Dictionary tests and loading:
   specs.from         Input text for this rule alone.
   specs.to           Expected automatically fixed text.
   specs.errors       Expected diagnostic count; 0 checks a non-match.
+  Backticks in specs.from are inline code only for rules that use type: Code.
   specs.suggestions  Flat replacement strings in diagnostic/candidate order.
   Report-only and suggestion-only specs require errors or suggestions.
   Combine dictionaries in textlint options: rulePaths: ["./common.yml", "./project.yml"].
