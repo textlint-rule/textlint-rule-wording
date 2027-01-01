@@ -1,5 +1,8 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { TextlintKernel } from "@textlint/kernel";
 import type { TextlintRuleOptions } from "@textlint/types";
 import markdown from "@textlint/textlint-plugin-markdown";
@@ -23,4 +26,42 @@ test("textlint severity stays a textlint setting", async () => {
         ]
     });
     assert.equal(result.messages[0].severity, 1);
+});
+
+function lint(text: string, options: WordingOptions, configBaseDir: string) {
+    return new TextlintKernel().lintText(text, {
+        ext: ".md",
+        configBaseDir,
+        plugins: [{ pluginId: "markdown", plugin: markdown }],
+        rules: [{ ruleId: "wording", rule, options }]
+    });
+}
+function temp(t: TestContext) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "wording-test-"));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    return directory;
+}
+const writeRule = (directory: string, message: string) =>
+    fs.writeFileSync(
+        path.join(directory, "wording.yml"),
+        `version: 1\nrules:\n  - patterns: comp\n    message: ${message}`
+    );
+test("the same options use a changed dictionary file", async (t) => {
+    const directory = temp(t);
+    const options: WordingOptions = { rulePaths: ["./wording.yml"] };
+    writeRule(directory, "first");
+    assert.equal((await lint("comp", options, directory)).messages[0].message, "first");
+    assert.equal((await lint("a comp", options, directory)).messages[0].message, "first");
+    writeRule(directory, "other");
+    assert.equal((await lint("comp", options, directory)).messages[0].message, "other");
+    fs.unlinkSync(path.join(directory, "wording.yml"));
+    await assert.rejects(async () => lint("comp", options, directory), /wording\.yml/);
+});
+test("the same options use the dictionary of each base directory", async (t) => {
+    const [a, b] = [temp(t), temp(t)];
+    const options: WordingOptions = { rulePaths: ["./wording.yml"] };
+    writeRule(a, "from a");
+    writeRule(b, "from b");
+    assert.equal((await lint("comp", options, a)).messages[0].message, "from a");
+    assert.equal((await lint("comp", options, b)).messages[0].message, "from b");
 });

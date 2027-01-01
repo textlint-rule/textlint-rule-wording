@@ -12,6 +12,18 @@ function expandHome(file: string): string {
     return file.replace(/^~(?=$|[/\\])/, os.homedir());
 }
 
+const resolveRulePath = (file: string, baseDirectory: string) => path.resolve(baseDirectory, expandHome(file));
+
+/** Read the dictionary files without parsing them, to tell if they changed. undefined if a file cannot be read. */
+export function readRuleFiles(options: WordingOptions, baseDirectory = process.cwd()): string[] | undefined {
+    try {
+        return (options.rulePaths ?? []).map((file) => readFileSync(resolveRulePath(file, baseDirectory), "utf8"));
+    } catch {
+        // loadRules reports the error with the path.
+        return undefined;
+    }
+}
+
 /** Load dictionaries in configured order. Each dictionary inherits only the caller's defaults. */
 export function loadRules(options: WordingOptions, baseDirectory = process.cwd()): WordingRule[] {
     validateOptions(options);
@@ -21,7 +33,7 @@ export function loadRules(options: WordingOptions, baseDirectory = process.cwd()
         return (dictionary.rules ?? []).map((rule) => ({ ...effective, ...rule }));
     };
     const fromFile = (file: string): WordingRule[] => {
-        const absolute = path.resolve(baseDirectory, expandHome(file));
+        const absolute = resolveRulePath(file, baseDirectory);
         try {
             return fromDictionary(parseDictionary(readFileSync(absolute, "utf8"), absolute));
         } catch (error) {

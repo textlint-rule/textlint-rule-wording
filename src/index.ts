@@ -1,5 +1,5 @@
 import { createRule } from "./rule.js";
-import { loadRules } from "./dictionary.js";
+import { loadRules, readRuleFiles } from "./dictionary.js";
 
-const rule = createRule(loadRules);
+const rule = createRule(loadRules, readRuleFiles);
 export = rule;

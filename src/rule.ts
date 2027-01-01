@@ -1,15 +1,33 @@
-import type { TextlintFixableRuleModule, TextlintRuleReporter } from "@textlint/types";
+import type { TextlintFixableRuleModule, TextlintRuleOptions, TextlintRuleReporter } from "@textlint/types";
 import type { TxtCodeNode, TxtNode, TxtParentNode } from "@textlint/ast-node-types";
 import { WordingEngine } from "./engine.js";
 import type { Finding, InlinePart, WordingOptions, WordingRule } from "./types.js";
 
 export function createRule(
-    loadRules: (options: WordingOptions, baseDirectory?: string) => WordingRule[]
+    loadRules: (options: WordingOptions, baseDirectory?: string) => WordingRule[],
+    readRuleFiles: (options: WordingOptions, baseDirectory?: string) => string[] | undefined = () => []
 ): TextlintFixableRuleModule<WordingOptions> {
-    const reporter: TextlintRuleReporter<WordingOptions> = (context, options = {}) => {
+    // textlint creates the rule for each document with the same options object, and parsing a dictionary
+    // takes longer than matching it. An engine lives as long as its options, and a changed file replaces it.
+    const loaded = new WeakMap<WordingOptions, { baseDirectory?: string; files: string[]; engine: WordingEngine }>();
+    const getEngine = (options: TextlintRuleOptions<WordingOptions>, baseDirectory?: string): WordingEngine => {
+        const files = readRuleFiles(options, baseDirectory);
+        const last = loaded.get(options);
+        if (
+            last &&
+            last.baseDirectory === baseDirectory &&
+            last.files.length === files?.length &&
+            last.files.every((text, i) => text === files[i])
+        )
+            return last.engine;
         // textlint consumes severity; it is not a dictionary matching option.
         const { severity: _severity, ...userOptions } = options;
-        const engine = new WordingEngine(loadRules(userOptions, context.getConfigBaseDir()));
+        const engine = new WordingEngine(loadRules(userOptions, baseDirectory));
+        if (files) loaded.set(options, { baseDirectory, files, engine });
+        return engine;
+    };
+    const reporter: TextlintRuleReporter<WordingOptions> = (context, options = {}) => {
+        const engine = getEngine(options, context.getConfigBaseDir());
         const { Syntax, getSource, report, RuleError, fixer, locator } = context;
         const ignoredTypes = new Set<string>([
             ...(!options.checkLink ? [Syntax.Link] : []),
