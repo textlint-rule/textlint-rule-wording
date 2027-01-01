@@ -61,7 +61,7 @@ test("check reports every failing spec", () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "wording-"));
     try {
         const file = path.join(directory, "wording.json");
-        const rule = { patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] };
+        const rule = { patterns: "foo", expected: "bar", specs: [{ input: "foo", output: "baz" }] };
         fs.writeFileSync(
             file,
             JSON.stringify({

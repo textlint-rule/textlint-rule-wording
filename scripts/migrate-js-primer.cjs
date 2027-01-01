@@ -53,7 +53,7 @@ function exactRule(raw, i) {
         ...(exception ? { except: { regexp: exception.except } } : {}),
         expected: raw.expected,
         ...(raw.prh ? { message: `$& => ${raw.expected}\n${raw.prh}` } : {}),
-        ...(raw.specs ? { specs: raw.specs } : {})
+        ...(raw.specs ? { specs: raw.specs.map(({ from, to }) => ({ input: from, output: to })) } : {})
     };
 }
 
@@ -98,11 +98,11 @@ function migrate(raw, i) {
         ];
         migrated.description = "元辞書の未定義キャプチャ $1/$2 と前後の文字の巻き込みを修正。対訳の併記は除外する。";
         migrated.specs = [
-            { from: " Destructuring assignment", to: " 分割代入" },
-            { from: "DestructuringX", errors: 0 },
-            { from: "分割代入（Destructuring assignment）", errors: 0 },
-            { from: "{#object-destructuring}", errors: 0 },
-            { from: "{#destructuring-assignment}", errors: 0 }
+            { input: " Destructuring assignment", output: " 分割代入" },
+            { input: "DestructuringX", errors: 0 },
+            { input: "分割代入（Destructuring assignment）", errors: 0 },
+            { input: "{#object-destructuring}", errors: 0 },
+            { input: "{#destructuring-assignment}", errors: 0 }
         ];
     }
     if (raw.expected === "リスナー関数") {
@@ -114,8 +114,8 @@ function migrate(raw, i) {
         migrated.expected = "うま$1";
         migrated.description = "元辞書の expected: うま$ を うま$1 に修正。活用語尾を残す。";
         migrated.specs = [
-            { from: "上手く", to: "うまく" },
-            { from: "上手い", to: "うまい" }
+            { input: "上手く", output: "うまく" },
+            { input: "上手い", output: "うまい" }
         ];
     }
     return migrated;
@@ -129,8 +129,8 @@ const additionalRules = [
         patterns: "なにか",
         expected: "何か",
         specs: [
-            { from: "thisとはなにか", to: "thisとは何か" },
-            { from: "なにか間違っています", to: "何か間違っています" }
+            { input: "thisとはなにか", output: "thisとは何か" },
+            { input: "なにか間違っています", output: "何か間違っています" }
         ]
     }
 ];

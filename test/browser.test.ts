@@ -14,7 +14,7 @@ test("browser dictionaries preserve languages, validation and embedded specs", (
     const options: WordingOptions = {
         language: "ja",
         ruleContents: [
-            "version: 1\nlanguage: en\nrules:\n  - patterns: comp\n    expected: component\n    specs:\n      - from: comp\n        to: component",
+            "version: 1\nlanguage: en\nrules:\n  - patterns: comp\n    expected: component\n    specs:\n      - input: comp\n        output: component",
             '{"version":1,"rules":[{"patterns":"猫","expected":"犬"}]}'
         ],
         rules: [{ language: "en", patterns: "colour", expected: "color" }]
@@ -26,7 +26,7 @@ test("browser dictionaries preserve languages, validation and embedded specs", (
         () =>
             new WordingEngine(
                 loadRules({
-                    rules: [{ patterns: "comp", expected: "component", specs: [{ from: "comp", to: "wrong" }] }]
+                    rules: [{ patterns: "comp", expected: "component", specs: [{ input: "comp", output: "wrong" }] }]
                 })
             ).verifySpecs(),
         /specs/

@@ -23,8 +23,8 @@ export interface MatchOptions {
     whitespace?: "exact" | "flexible";
 }
 export interface Spec {
-    from: string;
-    to?: string;
+    input: string;
+    output?: string;
     errors?: number;
     suggestions?: string[];
 }

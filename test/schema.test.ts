@@ -28,7 +28,7 @@ for (const rule of [
     { patterns: { sequence: [] }, expected: "bar" },
     { patterns: { sequence: [{ type: "Link", any: true }] }, expected: "bar" },
     { patterns: "foo", suggestions: [] },
-    { patterns: "foo", message: "review", specs: [{ from: "foo", to: "foo" }] }
+    { patterns: "foo", message: "review", specs: [{ input: "foo", output: "foo" }] }
 ]) {
     test(`schema rejects invalid rule ${JSON.stringify(rule)}`, () =>
         assert.equal(validate({ version: 1, rules: [rule] }), false));

@@ -35,23 +35,23 @@ Dictionary example (wording.yml):
     - patterns: 猫である。
       expected: 猫です。
       specs:
-        - from: 吾輩は猫である。
-          to: 吾輩は猫です。
+        - input: 吾輩は猫である。
+          output: 吾輩は猫です。
           errors: 1
-        - from: 吾輩は子猫である。
+        - input: 吾輩は子猫である。
           errors: 0
 
     - patterns: [絶対, 絶対に]
       message: 断定の根拠を確認してください。
       specs:
-        - from: 絶対に成功する。
+        - input: 絶対に成功する。
           errors: 1
 
     - patterns: を適応
       message: 文脈に合う言葉を選んでください。
       suggestions: [を適用, に対応]
       specs:
-        - from: ルールを適応する。
+        - input: ルールを適応する。
           errors: 1
           suggestions: [を適用, に対応]
 
@@ -59,23 +59,23 @@ Dictionary example (wording.yml):
         sequence: [する, こと, が, 可能, { regexp: "だ|です", capture: ending }]
       message: "冗長な表現です（語尾: $<ending>）。"
       specs:
-        - from: これは省略することが可能です。
+        - input: これは省略することが可能です。
           errors: 1
 
     - language: en
       patterns: { regexp: "ECMAScript([0-9]+)" }
       expected: ECMAScript $1
       specs:
-        - from: ECMAScript2015
-          to: ECMAScript 2015
+        - input: ECMAScript2015
+          output: ECMAScript 2015
 
     - patterns:
         sequence: [{ type: Code, regexp: "file|https?", capture: scheme }, スキーマ]
       expected: $<scheme>スキーム
       specs:
-        - from: "\`file\`スキーマでは"
-          to: "\`file\`スキームでは"
-        - from: "\`User\`スキーマでは"
+        - input: "\`file\`スキーマでは"
+          output: "\`file\`スキームでは"
+        - input: "\`User\`スキーマでは"
           errors: 0
 
 Pattern forms:
@@ -123,10 +123,10 @@ Matching options:
   Intl.Segmenter boundaries vary by runtime; verify specs in the target runtime.
 
 Dictionary tests and loading:
-  specs.from         Input text for this rule alone.
-  specs.to           Expected automatically fixed text.
+  specs.input        Input text for this rule alone.
+  specs.output       Expected automatically fixed text.
   specs.errors       Expected diagnostic count; 0 checks a non-match.
-  Backticks in specs.from are inline code only for rules that use type: Code.
+  Backticks in specs.input are inline code only for rules that use type: Code.
   specs.suggestions  Flat replacement strings in diagnostic/candidate order.
   Report-only and suggestion-only specs require errors or suggestions.
   Combine dictionaries in textlint options: rulePaths: ["./common.yml", "./project.yml"].

@@ -10,8 +10,8 @@ rules:
     patterns: javascript
     expected: JavaScript
     specs:
-      - from: javascript
-        to: JavaScript
+      - input: javascript
+        output: JavaScript
   - id: js-primer-004
     patterns:
       regexp: ECMAScript([0-9]+)
@@ -20,10 +20,10 @@ rules:
   - id: js-primer-005
     expected: jQuery
     specs:
-      - from: jquery
-        to: jQuery
-      - from: ＪＱＵＥＲＹ
-        to: jQuery
+      - input: jquery
+        output: jQuery
+      - input: ＪＱＵＥＲＹ
+        output: jQuery
   - id: js-primer-006
     patterns: ディフォルト
     expected: デフォルト
@@ -39,10 +39,10 @@ rules:
       flags: mu
     expected: $1ソフトウェア
     specs:
-      - from: 広義のソフトウエア
-        to: 広義のソフトウェア
-      - from: 日経ソフトウエア
-        to: 日経ソフトウエア
+      - input: 広義のソフトウエア
+        output: 広義のソフトウェア
+      - input: 日経ソフトウエア
+        output: 日経ソフトウエア
   - id: js-primer-009
     expected: Doctest
   - id: js-primer-010
@@ -98,8 +98,8 @@ rules:
       $& => 処理中の$1
       文は処理中という扱いです
     specs:
-      - from: 偶数ではない場合、実行中の文をスキップしています。
-        to: 偶数ではない場合、処理中の文をスキップしています。
+      - input: 偶数ではない場合、実行中の文をスキップしています。
+        output: 偶数ではない場合、処理中の文をスキップしています。
   - id: js-primer-019
     patterns:
       regexp: 現在実行中の([^、。\s]*?文)
@@ -109,8 +109,8 @@ rules:
       $& => 処理中の$1
       文は処理中という扱いです
     specs:
-      - from: 現在実行中のループ文を終了することができます。
-        to: 処理中のループ文を終了することができます。
+      - input: 現在実行中のループ文を終了することができます。
+        output: 処理中のループ文を終了することができます。
   - id: js-primer-020
     patterns:
       - 繰り返し処理
@@ -174,8 +174,8 @@ rules:
       $& => Promiseチェーン
       https://github.com/js-primer/js-primer/pull/116
     specs:
-      - from: thenチェーンと言います
-        to: Promiseチェーンと言います
+      - input: thenチェーンと言います
+        output: Promiseチェーンと言います
   - id: js-primer-030
     patterns: ステートメント
     expected: Statement
@@ -284,15 +284,15 @@ rules:
       - regexp: \{#[^}]+\}
     description: 元辞書の未定義キャプチャ $1/$2 と前後の文字の巻き込みを修正。対訳の併記は除外する。
     specs:
-      - from: " Destructuring assignment"
-        to: " 分割代入"
-      - from: DestructuringX
+      - input: " Destructuring assignment"
+        output: " 分割代入"
+      - input: DestructuringX
         errors: 0
-      - from: 分割代入（Destructuring assignment）
+      - input: 分割代入（Destructuring assignment）
         errors: 0
-      - from: "{#object-destructuring}"
+      - input: "{#object-destructuring}"
         errors: 0
-      - from: "{#destructuring-assignment}"
+      - input: "{#destructuring-assignment}"
         errors: 0
   - id: js-primer-053
     patterns:
@@ -303,8 +303,8 @@ rules:
     patterns: クロージャ
     expected: クロージャー
     specs:
-      - from: クロージャで
-        to: クロージャーで
+      - input: クロージャで
+        output: クロージャーで
     except:
       - クロージャー
   - id: js-primer-055
@@ -436,12 +436,12 @@ rules:
       flags: imu
     expected: $1ビット
     specs:
-      - from: 2bit表記
-        to: 2ビット表記
-      - from: 32bit整数
-        to: 32ビット整数
-      - from: BitBucket
-        to: BitBucket
+      - input: 2bit表記
+        output: 2ビット表記
+      - input: 32bit整数
+        output: 32ビット整数
+      - input: BitBucket
+        output: BitBucket
   - id: js-primer-082
     expected: BigInt
   - id: js-primer-083
@@ -499,8 +499,8 @@ rules:
       $& => 機会が$1
       機械という単語が出てきたら直します
     specs:
-      - from: 機械がある
-        to: 機会がある
+      - input: 機械がある
+        output: 機会がある
   - id: js-primer-092
     patterns: 常体で
     expected: 状態で
@@ -590,20 +590,20 @@ rules:
       flags: mu
     expected: $1ずつ
     specs:
-      - from: 2個づつ
-        to: 2個ずつ
-      - from: 2つづつ
-        to: 2つずつ
+      - input: 2個づつ
+        output: 2個ずつ
+      - input: 2つづつ
+        output: 2つずつ
   - id: js-primer-112
     patterns:
       regexp: "[ヶか]所"
       flags: mu
     expected: 箇所
     specs:
-      - from: 一ヶ所
-        to: 一箇所
-      - from: 2か所
-        to: 2箇所
+      - input: 一ヶ所
+        output: 一箇所
+      - input: 2か所
+        output: 2箇所
   - id: js-primer-113
     patterns: 処理をします
     expected: 処理を行います
@@ -622,8 +622,8 @@ rules:
       $& => $1でのみ
       表記統一
     specs:
-      - from: 仮引数はその関数の中からのみ参照が可能で、関数の外からは参照できません。
-        to: 仮引数はその関数の中でのみ参照が可能で、関数の外からは参照できません。
+      - input: 仮引数はその関数の中からのみ参照が可能で、関数の外からは参照できません。
+        output: 仮引数はその関数の中でのみ参照が可能で、関数の外からは参照できません。
   - id: js-primer-116
     patterns: 実装ができました
     expected: 実装できました
@@ -659,14 +659,14 @@ rules:
       flags: mu
     expected: 見てい$1
     specs:
-      - from: では、実際にどのように書くかの例を見て行きたいと思います。
-        to: では、実際にどのように書くかの例を見ていきたいと思います。
+      - input: では、実際にどのように書くかの例を見て行きたいと思います。
+        output: では、実際にどのように書くかの例を見ていきたいと思います。
   - id: js-primer-125
     patterns: どういう
     expected: どのような
     specs:
-      - from: どういうものがthenableなのか
-        to: どのようなものがthenableなのか
+      - input: どういうものがthenableなのか
+        output: どのようなものがthenableなのか
     except:
       - どういうこと
   - id: js-primer-126
@@ -897,10 +897,10 @@ rules:
     expected: うま$1
     description: "元辞書の expected: うま$ を うま$1 に修正。活用語尾を残す。"
     specs:
-      - from: 上手く
-        to: うまく
-      - from: 上手い
-        to: うまい
+      - input: 上手く
+        output: うまく
+      - input: 上手い
+        output: うまい
   - id: js-primer-180
     patterns: 嬉しい
     expected: うれしい
@@ -949,12 +949,12 @@ rules:
       $& => （$1）
       半角カッコの代わりに全角カッコを使うこと。文字のバランスが崩れるためです
     specs:
-      - from: そうですね(笑)
-        to: そうですね（笑）
-      - from: (@<fn>{test})
-        to: （@<fn>{test}）
-      - from: (ほげ)ほげ)
-        to: （ほげ）ほげ)
+      - input: そうですね(笑)
+        output: そうですね（笑）
+      - input: (@<fn>{test})
+        output: （@<fn>{test}）
+      - input: (ほげ)ほげ)
+        output: （ほげ）ほげ)
   - id: js-primer-192
     patterns: ->
     expected: →
@@ -971,10 +971,10 @@ rules:
       $& => よい
       良し悪しを評価する表現は"良い"、しなくていい、など評価でない表現は"よい"を使います
     specs:
-      - from: 良い
-        to: よい
-      - from: 良い例
-        to: 良い例
+      - input: 良い
+        output: よい
+      - input: 良い例
+        output: 良い例
     except:
       - 良い例
   - id: js-primer-195
@@ -988,8 +988,8 @@ rules:
       $& => さらに
       漢字で書かず、ひらがなで書くと読みやすくなります
     specs:
-      - from: 変更に
-        to: 変更に
+      - input: 変更に
+        output: 変更に
   - id: js-primer-196
     patterns: 通り
     expected: とおり
@@ -1041,12 +1041,12 @@ rules:
       $& => こと
       漢字で書かず、ひらがなで書くと読みやすくなります
     specs:
-      - from: ある事
-        to: あること
-      - from: 記事
-        to: 記事
-      - from: 事件
-        to: 事件
+      - input: ある事
+        output: あること
+      - input: 記事
+        output: 記事
+      - input: 事件
+        output: 事件
   - id: js-primer-203
     patterns:
       regexp: 出来(る|て|た|ま|上が)
@@ -1056,8 +1056,8 @@ rules:
       $& => でき$1
       漢字で書かず、ひらがなで書くと読みやすくなります
     specs:
-      - from: 出来上がった
-        to: でき上がった
+      - input: 出来上がった
+        output: でき上がった
   - id: js-primer-204
     patterns: 従って
     expected: したがって
@@ -1081,14 +1081,14 @@ rules:
       $& => 次$1
       書籍の場合は、以下ではなく次を利用します（常に下にあるとは限らないため）
     specs:
-      - from: 以下の
-        to: 次の
-      - from: 以下に
-        to: 次に
-      - from: 次回
-        to: 次回
-      - from: 下記の
-        to: 次の
+      - input: 以下の
+        output: 次の
+      - input: 以下に
+        output: 次に
+      - input: 次回
+        output: 次回
+      - input: 下記の
+        output: 次の
   - id: js-primer-207
     patterns:
       - 関わらず
@@ -1098,10 +1098,10 @@ rules:
       $& => かかわらず
       漢字で書かず、ひらがなで書くと読みやすくなります
     specs:
-      - from: 関わらず
-        to: かかわらず
-      - from: 関らず
-        to: かかわらず
+      - input: 関わらず
+        output: かかわらず
+      - input: 関らず
+        output: かかわらず
   - id: js-primer-208
     patterns: 成る
     expected: なる
@@ -1123,8 +1123,8 @@ rules:
       $& => $1あとで
       漢字で書かず、ひらがなで書くと読みやすくなります
     specs:
-      - from: して後で
-        to: してあとで
+      - input: して後で
+        output: してあとで
   - id: js-primer-211
     patterns: 予め
     expected: あらかじめ
@@ -1199,10 +1199,10 @@ rules:
     patterns: ReVIEW
     expected: Re:VIEW
     specs:
-      - from: ReVIEW
-        to: Re:VIEW
-      - from: review
-        to: review
+      - input: ReVIEW
+        output: Re:VIEW
+      - input: review
+        output: review
   - id: js-primer-224
     patterns: ラブライブ
     expected: ライブラリ
@@ -1217,7 +1217,7 @@ rules:
     patterns: なにか
     expected: 何か
     specs:
-      - from: thisとはなにか
-        to: thisとは何か
-      - from: なにか間違っています
-        to: 何か間違っています
+      - input: thisとはなにか
+        output: thisとは何か
+      - input: なにか間違っています
+        output: 何か間違っています

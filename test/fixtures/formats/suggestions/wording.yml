@@ -8,6 +8,6 @@ rules:
       - text: に対応
         message: 対応関係を表す場合はこちらを使います。
     specs:
-      - from: ルールを適応する。
+      - input: ルールを適応する。
         errors: 1
         suggestions: [を適用, に対応]

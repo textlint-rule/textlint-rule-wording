@@ -3,5 +3,5 @@ rules:
   - patterns: [絶対, 絶対に]
     message: 断定の根拠を確認してください。
     specs:
-      - from: 絶対に成功する。
+      - input: 絶対に成功する。
         errors: 1

@@ -250,26 +250,30 @@ test("specs verify detection, fixing, suggestions and no-match examples", () => 
             patterns: "foo",
             expected: "bar",
             specs: [
-                { from: "foo", to: "bar", errors: 1 },
-                { from: "foobar", to: "foobar", errors: 0 }
+                { input: "foo", output: "bar", errors: 1 },
+                { input: "foobar", output: "foobar", errors: 0 }
             ]
         }
     ]).verifySpecs();
     new WordingEngine([
-        { patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", to: "foo", errors: 1, suggestions: ["bar"] }] }
+        {
+            patterns: "foo",
+            suggestions: ["bar"],
+            specs: [{ input: "foo", output: "foo", errors: 1, suggestions: ["bar"] }]
+        }
     ]).verifySpecs();
-    new WordingEngine([{ patterns: "foo", message: "review", specs: [{ from: "foo", errors: 1 }] }]).verifySpecs();
+    new WordingEngine([{ patterns: "foo", message: "review", specs: [{ input: "foo", errors: 1 }] }]).verifySpecs();
     assert.throws(
         () =>
             new WordingEngine([
-                { patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }
+                { patterns: "foo", expected: "bar", specs: [{ input: "foo", output: "baz" }] }
             ]).verifySpecs(),
         /specs\[0\] failed/
     );
     assert.throws(
         () =>
             new WordingEngine([
-                { patterns: "foo", suggestions: ["bar"], specs: [{ from: "foo", errors: 0 }] }
+                { patterns: "foo", suggestions: ["bar"], specs: [{ input: "foo", errors: 0 }] }
             ]).verifySpecs(),
         /failed/
     );
@@ -280,9 +284,9 @@ test("type: Code matches the content of inline code next to text", () => {
             patterns: { sequence: [{ type: "Code", regexp: "file|https?", capture: "scheme" }, "スキーマ"] },
             expected: "$<scheme>スキーム",
             specs: [
-                { from: "`file`スキーマでは", to: "`file`スキームでは", errors: 1 },
-                { from: "`` file ``スキーマ", to: "`` file ``スキーム" },
-                { from: "`profile`スキーマ、`file`のスキーマ、fileスキーマ、`file` スキーマ", errors: 0 }
+                { input: "`file`スキーマでは", output: "`file`スキームでは", errors: 1 },
+                { input: "`` file ``スキーマ", output: "`` file ``スキーム" },
+                { input: "`profile`スキーマ、`file`のスキーマ、fileスキーマ、`file` スキーマ", errors: 0 }
             ]
         },
         { patterns: "スキーマ", message: "plain" }
@@ -305,12 +309,12 @@ test("text patterns and exceptions work in a rule with type: Code", () => {
             patterns: [{ sequence: [{ type: "Code", any: true }, "スキーマ"] }, "サーバ"],
             except: [{ sequence: [{ type: "Code", regexp: "User" }, "スキーマ"] }, { regexp: "サーバ室" }],
             message: "review",
-            specs: [{ from: "`file`スキーマ、`User`スキーマ、サーバ、サーバ室", errors: 2 }]
+            specs: [{ input: "`file`スキーマ、`User`スキーマ、サーバ、サーバ室", errors: 2 }]
         }
     ]).verifySpecs();
 });
 test("failing specs do not stop matching", () => {
-    const engine = new WordingEngine([{ patterns: "foo", expected: "bar", specs: [{ from: "foo", to: "baz" }] }]);
+    const engine = new WordingEngine([{ patterns: "foo", expected: "bar", specs: [{ input: "foo", output: "baz" }] }]);
     assert.equal(engine.fix("foo"), "bar");
 });
 const invalid: unknown[] = [
@@ -351,9 +355,9 @@ const invalid: unknown[] = [
     { patterns: { literal: "a", boundary: "auto" }, expected: "x" },
     { patterns: "a", except: [], expected: "x" },
     { patterns: "a", expected: "x", unknown: true },
-    { patterns: "a", expected: "x", specs: [{ from: "a" }] },
-    { patterns: "a", message: "x", specs: [{ from: "a", to: "a" }] },
-    { patterns: "a", expected: "x", specs: [{ from: "a", errors: -1 }] }
+    { patterns: "a", expected: "x", specs: [{ input: "a" }] },
+    { patterns: "a", message: "x", specs: [{ input: "a", output: "a" }] },
+    { patterns: "a", expected: "x", specs: [{ input: "a", errors: -1 }] }
 ];
 for (const [i, rule] of invalid.entries())
     test(`invalid rule ${i + 1} fails early`, () => {
