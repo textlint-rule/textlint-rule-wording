@@ -84,9 +84,7 @@ const schema = {
                 nonEmpty,
                 object({ literal: nonEmpty, boundary }, ["literal"]),
                 object({ regexp: nonEmpty, flags: str, boundary }, ["regexp"]),
-                object({ sequence: { oneOf: [nonEmpty, array(ref("token"), { minItems: 1 })] }, separator: nonEmpty }, [
-                    "sequence"
-                ])
+                object({ sequence: array(ref("token"), { minItems: 1 }) }, ["sequence"])
             ]
         },
         patterns: { oneOf: [ref("pattern"), array(ref("pattern"), { minItems: 1 })] }

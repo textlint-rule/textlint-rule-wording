@@ -9,23 +9,13 @@ rules:
       - input: フィルタとフィルタリング
         output: フィルターとフィルタリング
 
-  - id: sequence-string
+  - id: sequence
     patterns:
-      sequence: "猫|で|ある|。"
+      sequence: [猫, で, ある, 。]
     expected: 猫です。
     specs:
       - input: 猫である。子猫である。
         output: 猫です。子猫である。
-
-  - id: custom-separator
-    language: en
-    patterns:
-      sequence: "a/ /lot/ /of"
-      separator: "/"
-    expected: many
-    specs:
-      - input: a lot of items
-        output: many items
 
   - id: sequence-regexp
     patterns:

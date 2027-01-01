@@ -85,20 +85,17 @@ Dictionary example (wording.yml):
 Pattern forms:
   patterns: 猫である。                   Literal phrase with outer word boundaries.
   patterns: [サーバ, サーバー]           Alternatives (OR), not a sequence.
-  patterns: { sequence: "する|こと|が|可能|です" }
-                                         Exact sequence; default separator is |.
   patterns: { sequence: [する, こと, が, 可能, です] }
-                                         Equivalent array form; accepts tokens below.
-  patterns: { sequence: "猫/で/ある", separator: "/" }
-                                         Custom separator; no empty elements.
+                                         Exact sequence of segments. Paste the output
+                                         of segment, or use the tokens below.
   patterns: { regexp: "ECMAScript([0-9]+)", flags: "i" }
                                          Raw JavaScript regexp, without / delimiters.
   patterns: { literal: "猫", boundary: none }
                                          Explicit substring matching.
   expected: jQuery                        Shorthand for case/NFKC normalization.
 
-  In literal strings, | and / are ordinary characters. "する|こと" alone is NOT
-  a sequence, and "/foo/i" alone is NOT a regexp. Use the explicit object forms.
+  In literal strings, | and / are ordinary characters: "/foo/i" alone is NOT
+  a regexp. Use the explicit object forms.
   sequence tokens: string, { regexp: "...", capture: name }, or
   { any: true, capture: name }. Token regexps match one complete segment.
   { type: Code, regexp: "...", capture: name } matches one inline code: the Code

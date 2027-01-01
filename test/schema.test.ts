@@ -26,6 +26,7 @@ for (const rule of [
     { patterns: "foo", suggestons: ["bar"] },
     { patterns: "foo", expected: false },
     { patterns: { sequence: [] }, expected: "bar" },
+    { patterns: { sequence: "a|b" }, expected: "bar" },
     { patterns: { sequence: [{ type: "Link", any: true }] }, expected: "bar" },
     { patterns: "foo", suggestions: [] },
     { patterns: "foo", message: "review", severity: "off" },
