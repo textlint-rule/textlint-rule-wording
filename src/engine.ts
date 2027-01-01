@@ -1,6 +1,7 @@
 import type {
     Boundary,
     Finding,
+    InlineNodeType,
     InlinePart,
     MatchOptions,
     Pattern,
@@ -9,6 +10,7 @@ import type {
     WordingRule
 } from "./types.js";
 import { asciiCaseFold, CharMap, foldAsciiCase, hasContextualCase, transform, type Options } from "./char-map.js";
+import { splitInlineNodes } from "./inline-nodes.js";
 import { KeywordScanner, requiredLiterals } from "./keyword-scan.js";
 import { validateMatchOptions, validateRule } from "./validation.js";
 export type * from "./types.js";
@@ -19,18 +21,18 @@ type Match = {
     captures: (string | undefined)[];
     groups: Record<string, string | undefined>;
 };
-/** code is set only for an inline code, whose text includes the markup around it. */
-type Token = { text: string; index: number; end: number; code?: string };
+/** type and value are set only for a node, whose text includes the markup. */
+type Token = { text: string; index: number; end: number; type?: InlineNodeType; value?: string };
 type Matcher = (text: string, view: TextView) => Match[];
 type PlacedPart = InlinePart & { index: number };
 type InlineView = { parts: PlacedPart[]; views: TextView[]; tokens(): Token[] };
-type CompiledPattern = ({ text: Matcher } | { inline: (view: InlineView) => Match[] }) & {
+type CompiledPattern = ({ text: Matcher } | { inline: (view: InlineView) => Match[]; nodeTypes: InlineNodeType[] }) & {
     /** A text without any of these cannot match. undefined if the pattern has to be tested on every text. */
     keywords?: string[];
     /** True if the pattern reads the original text, not the normalized one. */
     original?: boolean;
 };
-/** The rules with or without type: Code, and how to find the ones that a text can match. */
+/** The rules with or without type, and how to find the ones that a text can match. */
 type RuleGroup = { scanner: KeywordScanner; always: number[] };
 type CompiledRule = {
     raw: WordingRule;
@@ -38,7 +40,7 @@ type CompiledRule = {
     options: Options;
     patterns: CompiledPattern[];
     except: CompiledPattern[];
-    usesCode: boolean;
+    nodeTypes: ReadonlySet<InlineNodeType>;
     map: CharMap;
 };
 const defaults: Options = { language: "ja", ignoreCase: false, normalize: "NFC" };
@@ -138,7 +140,7 @@ function compileRegExp(source: string, flags = "", full = false): RegExp {
     return full ? result : new RegExp(result.source, `${result.flags}g`);
 }
 
-const isCodeToken = (token: TokenPattern): boolean => typeof token !== "string" && token.type === "Code";
+const nodeTypeOf = (token: TokenPattern) => (typeof token === "string" ? undefined : token.type);
 
 function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Boundary = "word"): CompiledPattern {
     if (typeof pattern === "string" || "literal" in pattern) {
@@ -195,9 +197,9 @@ function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Bou
             let valid = true;
             for (let i = 0; i < sequence.length; i++) {
                 const patternToken = sequence[i];
-                const { text: actual, code } = tokens[start + i];
-                // An inline code matches only type: Code, and type: Code matches nothing else.
-                if (isCodeToken(patternToken) !== (code !== undefined)) {
+                const { text: actual, type, value } = tokens[start + i];
+                // A node matches only a token with its type, and a token with a type matches nothing else.
+                if (nodeTypeOf(patternToken) !== type) {
                     valid = false;
                     break;
                 }
@@ -207,7 +209,7 @@ function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Bou
                         break;
                     }
                 } else {
-                    if (tests[i] && !tests[i]!.test(code ?? actual)) {
+                    if (tests[i] && !tests[i]!.test(value ?? actual)) {
                         valid = false;
                         break;
                     }
@@ -224,16 +226,19 @@ function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Bou
     // Every string token has to be in the text, so the longest one, which is the rarest, is enough.
     const longest = needles.reduce((a, b) => (b.length > a.length ? b : a), "");
     const keywords = longest ? [longest] : undefined;
-    const codeTests = sequence.flatMap((token, i) => (isCodeToken(token) ? [tests[i]] : []));
-    if (codeTests.length > 0) {
+    const nodes = sequence.flatMap((token, i) => {
+        const type = nodeTypeOf(token);
+        return type ? [{ type, test: tests[i] }] : [];
+    });
+    if (nodes.length > 0) {
         return {
             keywords,
+            nodeTypes: nodes.map(({ type }) => type),
             inline: ({ parts, views, tokens }) => {
-                const hasCode = (test?: RegExp) =>
-                    parts.some(({ code }) => code !== undefined && (!test || test.test(code)));
                 const possible =
-                    codeTests.every(hasCode) &&
-                    needles.every((needle) => views.some((view) => view.mayContain(needle)));
+                    nodes.every(({ type, test }) =>
+                        parts.some((part) => part.type === type && (!test || test.test(part.value)))
+                    ) && needles.every((needle) => views.some((view) => view.mayContain(needle)));
                 return possible ? matchTokens(tokens()) : [];
             }
         };
@@ -242,20 +247,6 @@ function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Bou
         keywords,
         text: (_text, view) => (needles.every((needle) => view.mayContain(needle)) ? matchTokens(view.tokens) : [])
     };
-}
-
-/** Split a spec at inline code (equal runs of backticks) without a Markdown parser. */
-function splitInlineCode(text: string): InlinePart[] {
-    const parts: InlinePart[] = [];
-    let end = 0;
-    for (const match of text.matchAll(/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/gsu)) {
-        if (match.index > end) parts.push({ text: text.slice(end, match.index) });
-        // As in Markdown, one space on both sides is not part of the code.
-        parts.push({ text: match[0], code: match[2].replace(/^ (.*[^ ].*) $/su, "$1") });
-        end = match.index + match[0].length;
-    }
-    if (end < text.length) parts.push({ text: text.slice(end) });
-    return parts;
 }
 
 /** JavaScript-style replacement references, also shared by messages and sequence captures. */
@@ -294,13 +285,13 @@ export function applyFixes(text: string, findings: Finding[]): string {
 }
 
 export class WordingEngine {
-    /** True when a rule has type: Code, so callers need to call findInline too. */
-    readonly usesCode: boolean;
+    /** The types in the sequences of the rules. Unless it is empty, callers need to call findInline too. */
+    readonly nodeTypes: ReadonlySet<InlineNodeType>;
     private readonly rules: CompiledRule[];
     /** The ids written in the dictionary, without the generated ones. */
     private readonly ids = new Set<string>();
     private readonly textRules: RuleGroup = { scanner: new KeywordScanner(), always: [] };
-    private readonly codeRules: RuleGroup = { scanner: new KeywordScanner(), always: [] };
+    private readonly nodeRules: RuleGroup = { scanner: new KeywordScanner(), always: [] };
     private readonly segmenters = new Map<string, WordSegmenter>();
     constructor(rules: WordingRule[], options: MatchOptions = {}) {
         if (typeof Intl.Segmenter !== "function")
@@ -322,18 +313,18 @@ export class WordingEngine {
                     raw.except === undefined
                         ? []
                         : patternsArray(raw.except).map((p) => compilePattern(p, effective, "none"));
-                const usesCode = [...patterns, ...except].some((p) => "inline" in p);
+                const nodeTypes = new Set([...patterns, ...except].flatMap((p) => ("inline" in p ? p.nodeTypes : [])));
                 const mapKey = JSON.stringify(effective);
                 const map = maps.get(mapKey) ?? CharMap.forOptions(effective);
                 maps.set(mapKey, map);
-                return { raw, id, options: effective, patterns, except, usesCode, map };
+                return { raw, id, options: effective, patterns, except, nodeTypes, map };
             } catch (error) {
                 throw new Error(`${id}: ${(error as Error).message}`, { cause: error });
             }
         });
-        this.usesCode = this.rules.some((rule) => rule.usesCode);
-        for (const [i, { usesCode, patterns, map }] of this.rules.entries()) {
-            const { scanner, always } = usesCode ? this.codeRules : this.textRules;
+        this.nodeTypes = new Set(this.rules.flatMap((rule) => [...rule.nodeTypes]));
+        for (const [i, { nodeTypes, patterns, map }] of this.rules.entries()) {
+            const { scanner, always } = nodeTypes.size > 0 ? this.nodeRules : this.textRules;
             // A pattern without keywords has to be tested on every text.
             if (patterns.some((p) => !p.keywords)) {
                 always.push(i);
@@ -361,17 +352,17 @@ export class WordingEngine {
         });
         const segmenter = this.segmenter(options.language);
         const views = placed.map(
-            (part) => new TextView(part.code === undefined ? part.text : "", options, map, segmenter)
+            (part) => new TextView(part.type === undefined ? part.text : "", options, map, segmenter)
         );
         let tokens: Token[] | undefined;
         return {
             parts: placed,
             views,
             tokens: () =>
-                (tokens ??= placed.flatMap(({ text, code, index }, i) =>
-                    code === undefined
+                (tokens ??= placed.flatMap(({ text, type, value, index }, i) =>
+                    type === undefined
                         ? views[i].tokens.map((t) => ({ text: t.text, index: index + t.index, end: index + t.end }))
-                        : [{ text, code, index, end: index + text.length }]
+                        : [{ text, type, value, index, end: index + text.length }]
                 ))
         };
     }
@@ -382,8 +373,8 @@ export class WordingEngine {
                 matches.push(...pattern.inline(view));
                 continue;
             }
-            for (const [i, { text, code, index }] of view.parts.entries()) {
-                if (code !== undefined) continue;
+            for (const [i, { text, type, index }] of view.parts.entries()) {
+                if (type !== undefined) continue;
                 for (const m of pattern.text(text, view.views[i]))
                     matches.push({ ...m, start: index + m.start, end: index + m.end });
             }
@@ -441,7 +432,10 @@ export class WordingEngine {
             const findings = this.findRule(
                 spec.input,
                 rule,
-                this.inlineView(rule.usesCode ? splitInlineCode(spec.input) : [{ text: spec.input }], rule)
+                this.inlineView(
+                    rule.nodeTypes.size > 0 ? splitInlineNodes(spec.input, rule.nodeTypes) : [{ text: spec.input }],
+                    rule
+                )
             );
             const output = applyFixes(spec.input, findings);
             const suggestions = findings.flatMap((f) => f.suggestions.map((s) => s.text));
@@ -457,18 +451,18 @@ export class WordingEngine {
         }
         return failures;
     }
-    /** Find matches of the rules without type: Code in one text. */
+    /** Find matches of the rules without type in one text. */
     find(text: string): Finding[] {
         return this.findInParts([{ text }], this.textRules);
     }
-    /** Find matches of the rules with type: Code. Ranges are offsets in the joined text of the parts. */
+    /** Find matches of the rules with type. Ranges are offsets in the joined text of the parts. */
     findInline(parts: InlinePart[]): Finding[] {
-        return this.findInParts(parts, this.codeRules);
+        return this.findInParts(parts, this.nodeRules);
     }
     private findInParts(parts: InlinePart[], { scanner, always }: RuleGroup): Finding[] {
         // The first step: only the rules whose keyword is in the text go on to segments and regexps.
         const found = new Set(always);
-        for (const { text, code } of parts) if (code === undefined) scanner.scan(text, found);
+        for (const { text, type } of parts) if (type === undefined) scanner.scan(text, found);
         if (found.size === 0) return [];
         const text = parts.map((part) => part.text).join("");
         const views = new Map<CharMap, InlineView>();
@@ -493,6 +487,21 @@ export class WordingEngine {
                 return true;
             })
             .map((f) => (this.ids.has(f.ruleId) ? { ...f, message: `${f.message} (${f.ruleId})` } : f));
+    }
+    /** Find matches of all rules in a text written as the specs of rules with type. */
+    findInSpec(text: string): Finding[] {
+        const parts = splitInlineNodes(text, this.nodeTypes);
+        let offset = 0;
+        const findings = parts.flatMap((part) => {
+            const start = offset;
+            offset += part.text.length;
+            if (part.type !== undefined) return [];
+            return this.find(part.text).map((finding): Finding => ({
+                ...finding,
+                range: [start + finding.range[0], start + finding.range[1]]
+            }));
+        });
+        return [...findings, ...this.findInline(parts)];
     }
     fix(text: string): string {
         return applyFixes(text, this.find(text));

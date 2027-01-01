@@ -1,3 +1,4 @@
+import { inlineNodeTypes } from "./inline-nodes.js";
 import type { Dictionary, MatchOptions, Patterns, WordingOptions, WordingRule } from "./types.js";
 
 export function object(value: unknown, label: string): asserts value is Record<string, unknown> {
@@ -82,8 +83,8 @@ export function validatePatterns(value: unknown, label: string): asserts value i
                         : typeof token.regexp !== "string"
                 )
                     throw new Error(`${tokenAt}: use any: true or regexp`);
-                if (token.type !== undefined && token.type !== "Code")
-                    throw new Error(`${tokenAt}.type: expected Code`);
+                if (token.type !== undefined && !(inlineNodeTypes as readonly unknown[]).includes(token.type))
+                    throw new Error(`${tokenAt}.type: expected one of ${inlineNodeTypes.join(", ")}`);
                 if (token.regexp !== undefined) patternText(token.regexp, `${tokenAt}.regexp`);
                 if (token.flags !== undefined) string(token.flags, `${tokenAt}.flags`, true);
                 if (token.capture !== undefined) {

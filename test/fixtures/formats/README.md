@@ -15,6 +15,7 @@
 | [sequence](sequence/wording.yml)                            | `sequence: [する, こと, が, 可能, です]`                         |
 | [sequence-capture](sequence-capture/wording.yml)            | 配列の `sequence`、1区切りの正規表現、`any`、名前付きキャプチャ  |
 | [sequence-code](sequence-code/wording.yml)                  | 配列の `sequence` の `type: Code`、コードの前後の表現、`any`     |
+| [sequence-node](sequence-node/wording.yml)                  | 配列の `sequence` の `type` にリンク、太字、画像などを書く       |
 | [regexp](regexp/wording.yml)                                | 正規表現、フラグ、`$1`、単語境界、正規表現の例外                 |
 | [literal-substring](literal-substring/wording.yml)          | 明示的な部分一致、普通の文字としての `\|` と `/`                 |
 | [report-only](report-only/wording.yml)                      | 自動修正しない指摘                                               |

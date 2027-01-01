@@ -2,14 +2,25 @@ export type Severity = "error" | "warning" | "info";
 export type Boundary = "word" | "none";
 export type TokenPattern =
     | string
-    /** type: Code matches one inline code; regexp is then tested against its content without the markup around it. */
-    | { type?: "Code"; regexp: string; flags?: string; capture?: string }
-    | { type?: "Code"; any: true; capture?: string };
-/** A piece of text in document order. code is the content if the piece is an inline code. */
-export interface InlinePart {
-    text: string;
-    code?: string;
-}
+    /** With type, the token matches one node of that type, and regexp is tested against its text without markup. */
+    | { type?: InlineNodeType; regexp: string; flags?: string; capture?: string }
+    | { type?: InlineNodeType; any: true; capture?: string };
+/** The types of TxtAST nodes that can stand between texts in a paragraph. */
+export type InlineNodeType =
+    | "Code"
+    | "Link"
+    | "LinkReference"
+    | "Image"
+    | "ImageReference"
+    | "Strong"
+    | "Emphasis"
+    | "Delete"
+    | "Html"
+    | "Break";
+/** A piece of a document in order: a text, or a node with its type and its text without markup. */
+export type InlinePart =
+    | { text: string; type?: undefined; value?: undefined }
+    | { text: string; type: InlineNodeType; value: string };
 export type Pattern =
     | string
     | { literal: string; boundary?: Boundary }

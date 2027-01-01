@@ -141,15 +141,15 @@ patterns:
 message: 「$&」を簡潔な表現にできないか確認してください。
 ```
 
-Array elements can be strings, `{ regexp: "…", flags: "i", capture: ending }`, or `{ any: true, capture: ending }`. Add `type: Code` to match [inline code](#inline-code).
+Array elements can be strings, `{ regexp: "…", flags: "i", capture: ending }`, or `{ any: true, capture: ending }`. Add `type` to match [inline code, a link, or another node](#inline-code-links-and-other-nodes).
 A token regexp must match one entire segment. `any` matches any single segment, including whitespace or punctuation.
 English spaces are segments too: use `sequence: [a, " ", lot]` for an explicit sequence.
 Refer to captured text in `expected`, `message`, and `suggestions` using `$<ending>`, or `$1`, `$2`, etc. in capture order.
 
-### Inline code
+### Inline code, links, and other nodes
 
-Use `type: Code` in a `sequence` array to match one inline code next to the text.
-Inline code is the `Code` node of textlint, such as `` `file` `` in Markdown and `<code>file</code>` in HTML with [textlint-plugin-html](https://github.com/textlint/textlint-plugin-html).
+Use `type` in a `sequence` array to match one node of the document, such as an inline code or a link.
+The name is the one of the [TxtAST](https://textlint.org/docs/txtnode) node, so the same rule works for `` `file` `` in Markdown and for `<code>file</code>` in HTML with [textlint-plugin-html](https://github.com/textlint/textlint-plugin-html).
 This rule corrects `` `file`スキーマ `` but leaves `` `User`スキーマ `` unchanged:
 
 ```yaml
@@ -165,11 +165,34 @@ specs:
       errors: 0
 ```
 
-The `regexp` must match the whole content of the code, without the markup around it such as backticks. Use `any: true` instead to match any inline code.
-The code can be at any place in the sequence. A capture keeps the markup, so `$<scheme>` puts the code back as it was written.
-As in any sequence, a space between the code and the text is a segment: write `" "` for it.
-Only text and inline code that directly follow each other are matched; code inside a link or strong text is not next to the text outside it.
-In `specs`, text between backticks is read as inline code only for rules that use `type: Code`. Write it with backticks for every document format.
+This rule asks for a better text of a link:
+
+```yaml
+patterns:
+    sequence: [{ type: Link, regexp: こちら|ここ }]
+message: リンク先の内容がわかる文字にしてください。
+specs:
+    - input: "詳細は[こちら](https://example.com)です。"
+      errors: 1
+```
+
+| `type`                    | Node in Markdown                            | Text that `regexp` is tested against |
+| ------------------------- | ------------------------------------------- | ------------------------------------ |
+| `Code`                    | `` `file` ``                                | `file`                               |
+| `Link`                    | `[text](url)`, `<https://example.com>`      | The text of the link, not its URL    |
+| `LinkReference`           | `[text][id]`                                | The text of the link                 |
+| `Image`, `ImageReference` | `![text](url)`, `![text][id]`               | The alternative text                 |
+| `Strong`, `Emphasis`      | `**text**`, `*text*`                        | The text in it                       |
+| `Delete`                  | `~~text~~`                                  | The text in it                       |
+| `Html`                    | One tag or comment, such as `<br>`          | The tag or comment itself            |
+| `Break`                   | A line break in a paragraph, not a soft one | A line feed                          |
+
+The `regexp` must match the whole text of the node, without the markup around it and in it. Use `any: true` instead to match any node of the type.
+The node can be at any place in the sequence. A capture keeps the markup, so `$<scheme>` puts the node back as it was written.
+As in any sequence, a space between the node and the text is a segment: write `" "` for it.
+Only texts and nodes that directly follow each other are matched; code inside a link or strong text is not next to the text outside it.
+A rule with `type: Link` or `type: Emphasis` matches the node itself also when `checkLink` or `checkEmphasis` is `false`, because these options are about the text in it.
+In `specs`, write nodes with the notations in the table, whatever the document format is. A rule reads only the notations of the types it uses, and the others are plain text.
 
 ### Regular expressions
 
@@ -421,7 +444,7 @@ Each rule's `specs` run in isolation. `output` checks the fixed output, `errors`
 Report-only and suggestion-only rules require an `errors` or `suggestions` assertion.
 Test actual Markdown separately with textlint.
 
-After the specs, `check` runs all rules together on their literals and spec inputs, except rules with `type: Code`. It fails if two rules replace the same text differently, or if fixes undo each other and never settle. Pass every dictionary in `rulePaths` to find conflicts between them. Regular expressions are checked only on the spec inputs, so add `specs` to them.
+After the specs, `check` runs all rules together on their literals and spec inputs. It fails if two rules replace the same text differently, or if fixes undo each other and never settle. Pass every dictionary in `rulePaths` to find conflicts between them. Regular expressions are checked only on the spec inputs, so add `specs` to them.
 
 ```sh
 npx textlint-rule-wording check ./common.yml ./wording.yml
@@ -447,7 +470,7 @@ When asking AI to write a dictionary, have it read this help and `--schema` firs
 
 The rule checks `Str` nodes using the same default scope as PRH.
 Links, block quotes, and emphasis are excluded by default. Headings, paragraphs, and strong text are included.
-Code, including the comments in it, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type: Code`](#inline-code).
+Code, including the comments in it, images, and HTML comments are not checked as prose. Matches do not span separate `Str` nodes, except for a `sequence` with [`type`](#inline-code-links-and-other-nodes).
 
 `checkLink`, `checkBlockQuote`, and `checkEmphasis` default to `false`; `checkHeader` and `checkParagraph` default to `true`.
 Use textlint filter rules for inline suppression.
@@ -455,7 +478,7 @@ Use textlint filter rules for inline suppression.
 ## Using the engine directly
 
 The matching engine is available as `WordingEngine` from `textlint-rule-wording/engine`.
-`find(text)` and `fix(text)` apply the rules without `type: Code`. For rules with it, pass the text and inline code in order to ``findInline([{ text: "`file`", code: "file" }, { text: "スキーマでは" }])``.
+`find(text)` and `fix(text)` apply the rules without `type`. For rules with it, pass the texts and nodes in order to ``findInline([{ text: "`file`", type: "Code", value: "file" }, { text: "スキーマでは" }])``. `nodeTypes` has the types that the rules use.
 It does not depend on the filesystem or PRH. To run the specs of its rules, call `engine.verifySpecs()`, which throws an error listing the failures. For dictionary files, use `loadRules` from `textlint-rule-wording/dictionary`.
 
 ## Browser usage

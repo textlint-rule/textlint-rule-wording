@@ -17,7 +17,10 @@ const match = {
     normalize: { enum: [false, "NFC", "NFKC"] }
 };
 const boundary = { enum: ["word", "none"] };
-const type = { const: "Code" };
+// The same types as inlineNodeTypes in src/inline-nodes.ts. A test compares them.
+const type = {
+    enum: ["Code", "Link", "LinkReference", "Image", "ImageReference", "Strong", "Emphasis", "Delete", "Html", "Break"]
+};
 const capture = { type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*$" };
 const spec = object(
     { input: str, output: str, errors: { type: "integer", minimum: 0 }, suggestions: array(str) },

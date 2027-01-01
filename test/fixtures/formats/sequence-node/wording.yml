@@ -1,0 +1,36 @@
+version: 1
+language: ja
+rules:
+  - id: link-text
+    patterns:
+      sequence: [{ type: Link, regexp: こちら|ここ }]
+    message: リンク先の内容がわかる文字にしてください。
+    specs:
+      - input: "詳細は[こちら](https://example.com)です。[こちらの説明](https://example.com)も見てください。"
+        errors: 1
+
+  - id: linked-scheme
+    patterns:
+      sequence: [{ type: Link, regexp: "file|https?", capture: link }, スキーマ]
+    expected: $<link>スキーム
+    specs:
+      - input: "[`file`](https://example.com)スキーマでは動作しません。"
+        output: "[`file`](https://example.com)スキームでは動作しません。"
+      - input: "[`User`](https://example.com)スキーマと、`file`スキーマを定義する。"
+        errors: 0
+
+  - id: note-label
+    patterns:
+      sequence: [{ type: Strong, regexp: "注意|警告", capture: label }, "："]
+    expected: "$<label>:"
+    specs:
+      - input: "**注意**：保存してください。**補足**：必要ありません。"
+        output: "**注意**:保存してください。**補足**：必要ありません。"
+
+  - id: image-alt
+    patterns:
+      sequence: [{ type: Image, regexp: 画像|スクリーンショット }]
+    message: 画像の内容がわかる代替テキストにしてください。
+    specs:
+      - input: "![画像](a.png)と![設定画面](b.png)"
+        errors: 1

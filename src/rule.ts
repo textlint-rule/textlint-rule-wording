@@ -1,7 +1,8 @@
 import type { TextlintFixableRuleModule, TextlintRuleOptions, TextlintRuleReporter } from "@textlint/types";
-import type { TxtCodeNode, TxtNode, TxtParentNode } from "@textlint/ast-node-types";
+import type { TxtNode, TxtParentNode } from "@textlint/ast-node-types";
 import { WordingEngine } from "./engine.js";
-import type { Finding, InlinePart, WordingOptions, WordingRule } from "./types.js";
+import { textOfNode, type InlineNode } from "./inline-nodes.js";
+import type { Finding, InlineNodeType, InlinePart, WordingOptions, WordingRule } from "./types.js";
 
 export function createRule(
     loadRules: (options: WordingOptions, baseDirectory?: string) => WordingRule[],
@@ -66,19 +67,20 @@ export function createRule(
                 );
             }
         };
-        /** Check text and inline code that follow each other, starting from the first of them. */
+        const isNodeType = (type: string): type is InlineNodeType => engine.nodeTypes.has(type as InlineNodeType);
+        /** Check texts and nodes that follow each other, starting from the first of them. */
         const checkInline = (node: TxtNode) => {
-            if (!engine.usesCode || !node.parent || ignored(node)) return;
+            if (engine.nodeTypes.size === 0 || !node.parent || ignored(node)) return;
             const siblings: readonly TxtNode[] = (node.parent as TxtParentNode).children;
-            const isInline = (sibling?: TxtNode) => sibling?.type === Syntax.Str || sibling?.type === Syntax.Code;
+            const isInline = (sibling?: TxtNode) =>
+                sibling !== undefined && (sibling.type === Syntax.Str || isNodeType(sibling.type));
             const start = siblings.indexOf(node);
             if (isInline(siblings[start - 1])) return;
             const parts: InlinePart[] = [];
             for (let i = start; isInline(siblings[i]); i++) {
+                const { type } = siblings[i];
                 const text = getSource(siblings[i]);
-                parts.push(
-                    siblings[i].type === Syntax.Code ? { text, code: (siblings[i] as TxtCodeNode).value } : { text }
-                );
+                parts.push(isNodeType(type) ? { text, type, value: textOfNode(siblings[i] as InlineNode) } : { text });
             }
             reportAll(node, engine.findInline(parts));
         };
@@ -87,9 +89,7 @@ export function createRule(
                 if (!ignored(node)) reportAll(node, engine.find(getSource(node)));
                 checkInline(node);
             },
-            [Syntax.Code](node) {
-                checkInline(node);
-            }
+            ...Object.fromEntries([...engine.nodeTypes].map((type) => [type, checkInline]))
         };
     };
     return { linter: reporter, fixer: reporter };

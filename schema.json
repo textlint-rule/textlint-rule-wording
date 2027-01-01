@@ -220,7 +220,18 @@
           "type": "object",
           "properties": {
             "type": {
-              "const": "Code"
+              "enum": [
+                "Code",
+                "Link",
+                "LinkReference",
+                "Image",
+                "ImageReference",
+                "Strong",
+                "Emphasis",
+                "Delete",
+                "Html",
+                "Break"
+              ]
             },
             "regexp": {
               "type": "string",
@@ -241,7 +252,18 @@
           "type": "object",
           "properties": {
             "type": {
-              "const": "Code"
+              "enum": [
+                "Code",
+                "Link",
+                "LinkReference",
+                "Image",
+                "ImageReference",
+                "Strong",
+                "Emphasis",
+                "Delete",
+                "Html",
+                "Break"
+              ]
             },
             "any": {
               "const": true
