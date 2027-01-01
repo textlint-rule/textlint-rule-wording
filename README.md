@@ -94,10 +94,31 @@ After installation, use the `textlint-rule-wording` command to inspect segmentat
 ```sh
 npx textlint-rule-wording segment '吾輩は猫である。' --language ja
 # ["吾輩", "は", "猫", "で", "ある", "。"]
-npx textlint-rule-wording segment 'This comp works.' --language en --detail
 ```
 
-`--detail` returns each segment, its UTF-16 start/end offsets, and `isWordLike` as JSON.
+`--detail` returns each segment, its UTF-16 start/end offsets, and `isWordLike` as JSON:
+
+```sh
+npx textlint-rule-wording segment 'comp.' --language en --detail
+```
+
+```json
+[
+    {
+        "segment": "comp",
+        "index": 0,
+        "end": 4,
+        "isWordLike": true
+    },
+    {
+        "segment": ".",
+        "index": 4,
+        "end": 5,
+        "isWordLike": false
+    }
+]
+```
+
 An explicit sequence can be a string or an array. The default separator is `|`; use `separator` to change it.
 
 ```yaml
