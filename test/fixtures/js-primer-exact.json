@@ -115,7 +115,7 @@
         "flags": "mu"
       },
       "expected": "一行コメント",
-      "message": "$& => 一行コメント\n仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
+      "message": "仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
     },
     {
       "id": "js-primer-012",
@@ -124,7 +124,7 @@
         "flags": "mu"
       },
       "expected": "$1一行コメント",
-      "message": "$& => $1一行コメント\n仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
+      "message": "仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
     },
     {
       "id": "js-primer-013",
@@ -133,7 +133,7 @@
         "flags": "mu"
       },
       "expected": "複数行コメント",
-      "message": "$& => 複数行コメント\n仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
+      "message": "仕様的に http://www.ecma-international.org/ecma-262/6.0/#sec-comments"
     },
     {
       "id": "js-primer-014",
@@ -158,7 +158,7 @@
         "flags": "mu"
       },
       "expected": "case節",
-      "message": "$& => case節\ncaseは節かブロックです http://www.ecma-international.org/ecma-262/7.0/#prod-CaseClauses"
+      "message": "caseは節かブロックです http://www.ecma-international.org/ecma-262/7.0/#prod-CaseClauses"
     },
     {
       "id": "js-primer-017",
@@ -175,7 +175,7 @@
         "flags": "mu"
       },
       "expected": "処理中の$1",
-      "message": "$& => 処理中の$1\n文は処理中という扱いです",
+      "message": "文は処理中という扱いです",
       "specs": [
         {
           "input": "偶数ではない場合、実行中の文をスキップしています。",
@@ -190,7 +190,7 @@
         "flags": "mu"
       },
       "expected": "処理中の$1",
-      "message": "$& => 処理中の$1\n文は処理中という扱いです",
+      "message": "文は処理中という扱いです",
       "specs": [
         {
           "input": "現在実行中のループ文を終了することができます。",
@@ -205,7 +205,7 @@
         "flags": "mu"
       },
       "expected": "反復処理",
-      "message": "$& => 反復処理\n繰り返しがループ的なものか、同じことを何度も繰り返すかが曖昧なので反復処理にする"
+      "message": "繰り返しがループ的なものか、同じことを何度も繰り返すかが曖昧なので反復処理にする"
     },
     {
       "id": "js-primer-021",
@@ -214,7 +214,7 @@
         "flags": "mu"
       },
       "expected": "浮動小数点数$1",
-      "message": "$& => 浮動小数点数$1\n浮動小数点ではなく浮動小数点数を使ってください"
+      "message": "浮動小数点ではなく浮動小数点数を使ってください"
     },
     {
       "id": "js-primer-022",
@@ -279,7 +279,7 @@
         "flags": "imu"
       },
       "expected": "Promiseチェーン",
-      "message": "$& => Promiseチェーン\nhttps://github.com/js-primer/js-primer/pull/116",
+      "message": "https://github.com/js-primer/js-primer/pull/116",
       "specs": [
         {
           "input": "thenチェーンと言います",
@@ -318,7 +318,7 @@
         "flags": "mu"
       },
       "expected": "プリミティブ型",
-      "message": "$& => プリミティブ型\nStringやNumberといったtypeのこと。プリミティブ値の型を示す"
+      "message": "StringやNumberといったtypeのこと。プリミティブ値の型を示す"
     },
     {
       "id": "js-primer-034",
@@ -327,7 +327,7 @@
         "flags": "mu"
       },
       "expected": "プリミティブ型の値",
-      "message": "$& => プリミティブ型の値\n仕様におけるprimitive valueのこと。 strや1といったプリミティブ型の値を示す"
+      "message": "仕様におけるprimitive valueのこと。 strや1といったプリミティブ型の値を示す"
     },
     {
       "id": "js-primer-035",
@@ -336,7 +336,7 @@
         "flags": "mu"
       },
       "expected": "インデックス",
-      "message": "$& => インデックス\n配列では添字ではなく、インデックスを使います。"
+      "message": "配列では添字ではなく、インデックスを使います。"
     },
     {
       "id": "js-primer-036",
@@ -345,7 +345,7 @@
         "flags": "mu"
       },
       "expected": "インデックス",
-      "message": "$& => インデックス\n配列では添字ではなく、インデックスを使います。"
+      "message": "配列では添字ではなく、インデックスを使います。"
     },
     {
       "id": "js-primer-037",
@@ -354,7 +354,7 @@
         "flags": "mu"
       },
       "expected": "疎な配列",
-      "message": "$& => 疎な配列\nsparse arrayのこと"
+      "message": "sparse arrayのこと"
     },
     {
       "id": "js-primer-038",
@@ -371,7 +371,7 @@
         "flags": "mu"
       },
       "expected": "検索文字列",
-      "message": "$& => 検索文字列\nhttps://github.com/js-primer/js-primer/issues/208"
+      "message": "https://github.com/js-primer/js-primer/issues/208"
     },
     {
       "id": "js-primer-040",
@@ -468,7 +468,7 @@
         "flags": "mu"
       },
       "expected": "strict mode",
-      "message": "$& => strict mode\nstrict modeでひとつなので常に小文字"
+      "message": "strict modeでひとつなので常に小文字"
     },
     {
       "id": "js-primer-052",
@@ -515,7 +515,7 @@
         "flags": "mu"
       },
       "expected": "つけるだけ",
-      "message": "$& => つけるだけ\nつけるに統一する"
+      "message": "つけるに統一する"
     },
     {
       "id": "js-primer-057",
@@ -572,7 +572,7 @@
         "flags": "mu"
       },
       "expected": "イベントをリッスン",
-      "message": "$& => イベントをリッスン\nhttps://github.com/js-primer/js-primer/issues/455"
+      "message": "https://github.com/js-primer/js-primer/issues/455"
     },
     {
       "id": "js-primer-064",
@@ -581,7 +581,7 @@
         "flags": "mu"
       },
       "expected": "イベントをディスパッチ",
-      "message": "$& => イベントをディスパッチ\nhttps://github.com/js-primer/js-primer/issues/455"
+      "message": "https://github.com/js-primer/js-primer/issues/455"
     },
     {
       "id": "js-primer-065",
@@ -812,7 +812,7 @@
         "flags": "mu"
       },
       "expected": "機会が$1",
-      "message": "$& => 機会が$1\n機械という単語が出てきたら直します",
+      "message": "機械という単語が出てきたら直します",
       "specs": [
         {
           "input": "機械がある",
@@ -931,7 +931,7 @@
         "flags": "mu"
       },
       "expected": "Iteratorオブジェクト",
-      "message": "$& => Iteratorオブジェクト\nIterator object の表記に統一します"
+      "message": "Iterator object の表記に統一します"
     },
     {
       "id": "js-primer-106",
@@ -940,7 +940,7 @@
         "flags": "mu"
       },
       "expected": "Generatorオブジェクト",
-      "message": "$& => Generatorオブジェクト\nGenerator object の表記に統一します（関数は「ジェネレータ関数」）"
+      "message": "Generator object の表記に統一します（関数は「ジェネレータ関数」）"
     },
     {
       "id": "js-primer-107",
@@ -949,7 +949,7 @@
         "flags": "mu"
       },
       "expected": "ジェネレータ",
-      "message": "$& => ジェネレータ\nカタカナ表記はジェネレータに統一します（関数名など）"
+      "message": "カタカナ表記はジェネレータに統一します（関数名など）"
     },
     {
       "id": "js-primer-108",
@@ -958,7 +958,7 @@
         "flags": "mu"
       },
       "expected": "イテレータ",
-      "message": "$& => イテレータ\nカタカナ表記はイテレータに統一します"
+      "message": "カタカナ表記はイテレータに統一します"
     },
     {
       "id": "js-primer-109",
@@ -967,7 +967,7 @@
         "flags": "mu"
       },
       "expected": "ジェネレータ関数",
-      "message": "$& => ジェネレータ関数\n関数の用語はジェネレータ関数に統一します"
+      "message": "関数の用語はジェネレータ関数に統一します"
     },
     {
       "id": "js-primer-110",
@@ -1028,7 +1028,7 @@
         "flags": "mu"
       },
       "expected": "紐付けて定義",
-      "message": "$& => 紐付けて定義\n能動的に書いてください"
+      "message": "能動的に書いてください"
     },
     {
       "id": "js-primer-115",
@@ -1037,7 +1037,7 @@
         "flags": "mu"
       },
       "expected": "$1でのみ",
-      "message": "$& => $1でのみ\n表記統一",
+      "message": "表記統一",
       "specs": [
         {
           "input": "仮引数はその関数の中からのみ参照が可能で、関数の外からは参照できません。",
@@ -1060,7 +1060,7 @@
         "flags": "imu"
       },
       "expected": "$1個",
-      "message": "$& => $1個\nhttps://github.com/js-primer/js-primer/issues/979"
+      "message": "https://github.com/js-primer/js-primer/issues/979"
     },
     {
       "id": "js-primer-118",
@@ -1153,7 +1153,7 @@
         "flags": "mu"
       },
       "expected": "わかる",
-      "message": "$& => わかる\nひらがなに統一します https://github.com/js-primer/js-primer/issues/1011"
+      "message": "ひらがなに統一します https://github.com/js-primer/js-primer/issues/1011"
     },
     {
       "id": "js-primer-128",
@@ -1258,7 +1258,7 @@
         "flags": "mu"
       },
       "expected": "ループごと",
-      "message": "$& => ループごと\n毎 -> ごと"
+      "message": "毎 -> ごと"
     },
     {
       "id": "js-primer-141",
@@ -1267,7 +1267,7 @@
         "flags": "mu"
       },
       "expected": "$1際",
-      "message": "$& => $1際\nさい -> 際"
+      "message": "さい -> 際"
     },
     {
       "id": "js-primer-142",
@@ -1324,7 +1324,7 @@
         "flags": "mu"
       },
       "expected": "$1方",
-      "message": "$& => $1方\nかたと読む場合は方にする"
+      "message": "かたと読む場合は方にする"
     },
     {
       "id": "js-primer-149",
@@ -1333,7 +1333,7 @@
         "flags": "mu"
       },
       "expected": "元々",
-      "message": "$& => 元々\nもと -> 元に統一。基づくは例外"
+      "message": "もと -> 元に統一。基づくは例外"
     },
     {
       "id": "js-primer-150",
@@ -1366,7 +1366,7 @@
         "flags": "mu"
       },
       "expected": "あるわけ",
-      "message": "$& => あるわけ\n〜する訳 -> 〜するわけ"
+      "message": "〜する訳 -> 〜するわけ"
     },
     {
       "id": "js-primer-154",
@@ -1423,7 +1423,7 @@
         "flags": "mu"
       },
       "expected": "を押す",
-      "message": "$& => を押す\n〜をおす -> 〜を押す"
+      "message": "〜をおす -> 〜を押す"
     },
     {
       "id": "js-primer-161",
@@ -1432,7 +1432,7 @@
         "flags": "mu"
       },
       "expected": "終わる",
-      "message": "$& => 終わる\nおわりに -> 終わりに"
+      "message": "おわりに -> 終わりに"
     },
     {
       "id": "js-primer-162",
@@ -1473,7 +1473,7 @@
         "flags": "mu"
       },
       "expected": "過ぎる",
-      "message": "$& => 過ぎる\n「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。"
+      "message": "「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。"
     },
     {
       "id": "js-primer-167",
@@ -1482,7 +1482,7 @@
         "flags": "mu"
       },
       "expected": "すぎない",
-      "message": "$& => すぎない\n「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。"
+      "message": "「〜にすぎない」はひらがな、「〜過ぎる」などは漢字にします。"
     },
     {
       "id": "js-primer-168",
@@ -1515,7 +1515,7 @@
         "flags": "mu"
       },
       "expected": "取り出す",
-      "message": "$& => 取り出す\nだす -> 出す"
+      "message": "だす -> 出す"
     },
     {
       "id": "js-primer-172",
@@ -1540,7 +1540,7 @@
         "flags": "mu"
       },
       "expected": "待つこと",
-      "message": "$& => 待つこと\nまつ -> 待つ"
+      "message": "まつ -> 待つ"
     },
     {
       "id": "js-primer-175",
@@ -1549,7 +1549,7 @@
         "flags": "mu"
       },
       "expected": "呼びます",
-      "message": "$& => 呼びます\nよぶ -> 呼ぶ"
+      "message": "よぶ -> 呼ぶ"
     },
     {
       "id": "js-primer-176",
@@ -1614,7 +1614,7 @@
         "flags": "mu"
       },
       "expected": "しやすい",
-      "message": "$& => しやすい\n易い -> やすい"
+      "message": "易い -> やすい"
     },
     {
       "id": "js-primer-184",
@@ -1639,7 +1639,7 @@
         "flags": "mu"
       },
       "expected": "すでに",
-      "message": "$& => すでに\nひらがなに統一します https://github.com/js-primer/js-primer/issues/1011"
+      "message": "ひらがなに統一します https://github.com/js-primer/js-primer/issues/1011"
     },
     {
       "id": "js-primer-187",
@@ -1680,7 +1680,7 @@
         "flags": "mu"
       },
       "expected": "（$1）",
-      "message": "$& => （$1）\n半角カッコの代わりに全角カッコを使うこと。文字のバランスが崩れるためです",
+      "message": "半角カッコの代わりに全角カッコを使うこと。文字のバランスが崩れるためです",
       "specs": [
         {
           "input": "そうですね(笑)",
@@ -1711,7 +1711,7 @@
         "flags": "mu"
       },
       "expected": "さまざま",
-      "message": "$& => さまざま\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-194",
@@ -1720,7 +1720,7 @@
         "flags": "mu"
       },
       "expected": "よい",
-      "message": "$& => よい\n良し悪しを評価する表現は\"良い\"、しなくていい、など評価でない表現は\"よい\"を使います",
+      "message": "良し悪しを評価する表現は\"良い\"、しなくていい、など評価でない表現は\"よい\"を使います",
       "specs": [
         {
           "input": "良い",
@@ -1742,7 +1742,7 @@
         "regexp": "変更に"
       },
       "expected": "さらに",
-      "message": "$& => さらに\n漢字で書かず、ひらがなで書くと読みやすくなります",
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります",
       "specs": [
         {
           "input": "変更に",
@@ -1757,7 +1757,7 @@
         "flags": "mu"
       },
       "expected": "とおり",
-      "message": "$& => とおり\n漢字で書かず、ひらがなで書くと読みやすくなります。\"どおり\"のケースもありえます"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります。\"どおり\"のケースもありえます"
     },
     {
       "id": "js-primer-197",
@@ -1766,7 +1766,7 @@
         "flags": "mu"
       },
       "expected": "ひととおり",
-      "message": "$& => ひととおり\n漢字で書かず、ひらがなで書くと読みやすくなります。"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります。"
     },
     {
       "id": "js-primer-198",
@@ -1775,7 +1775,7 @@
         "flags": "mu"
       },
       "expected": "すべて",
-      "message": "$& => すべて\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-199",
@@ -1784,7 +1784,7 @@
         "flags": "mu"
       },
       "expected": "たとえば",
-      "message": "$& => たとえば\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-200",
@@ -1793,7 +1793,7 @@
         "flags": "mu"
       },
       "expected": "$1中",
-      "message": "$& => $1中\nひらがなで書かず、漢字で書くと読みやすくなります"
+      "message": "ひらがなで書かず、漢字で書くと読みやすくなります"
     },
     {
       "id": "js-primer-201",
@@ -1802,7 +1802,7 @@
         "flags": "mu"
       },
       "expected": "きれい",
-      "message": "$& => きれい\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-202",
@@ -1814,7 +1814,7 @@
         "regexp": "(?:記|大|仕|議)事"
       },
       "expected": "こと",
-      "message": "$& => こと\n漢字で書かず、ひらがなで書くと読みやすくなります",
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります",
       "specs": [
         {
           "input": "ある事",
@@ -1837,7 +1837,7 @@
         "flags": "mu"
       },
       "expected": "でき$1",
-      "message": "$& => でき$1\n漢字で書かず、ひらがなで書くと読みやすくなります",
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります",
       "specs": [
         {
           "input": "出来上がった",
@@ -1852,7 +1852,7 @@
         "flags": "mu"
       },
       "expected": "したがって",
-      "message": "$& => したがって\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-205",
@@ -1861,7 +1861,7 @@
         "flags": "mu"
       },
       "expected": "$1ように",
-      "message": "$& => $1ように\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-206",
@@ -1870,7 +1870,7 @@
         "flags": "mu"
       },
       "expected": "次$1",
-      "message": "$& => 次$1\n書籍の場合は、以下ではなく次を利用します（常に下にあるとは限らないため）",
+      "message": "書籍の場合は、以下ではなく次を利用します（常に下にあるとは限らないため）",
       "specs": [
         {
           "input": "以下の",
@@ -1897,7 +1897,7 @@
         "flags": "mu"
       },
       "expected": "かかわらず",
-      "message": "$& => かかわらず\n漢字で書かず、ひらがなで書くと読みやすくなります",
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります",
       "specs": [
         {
           "input": "関わらず",
@@ -1916,7 +1916,7 @@
         "flags": "mu"
       },
       "expected": "なる",
-      "message": "$& => なる\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-209",
@@ -1925,7 +1925,7 @@
         "flags": "mu"
       },
       "expected": "お勧め",
-      "message": "$& => お勧め\nひらがなで書かず、漢字で書くと読みやすくなります"
+      "message": "ひらがなで書かず、漢字で書くと読みやすくなります"
     },
     {
       "id": "js-primer-210",
@@ -1934,7 +1934,7 @@
         "flags": "mu"
       },
       "expected": "$1あとで",
-      "message": "$& => $1あとで\n漢字で書かず、ひらがなで書くと読みやすくなります",
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります",
       "specs": [
         {
           "input": "して後で",
@@ -1949,7 +1949,7 @@
         "flags": "mu"
       },
       "expected": "あらかじめ",
-      "message": "$& => あらかじめ\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-212",
@@ -1958,7 +1958,7 @@
         "flags": "mu"
       },
       "expected": "なぜ",
-      "message": "$& => なぜ\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-213",
@@ -1967,7 +1967,7 @@
         "flags": "mu"
       },
       "expected": "ゆえに",
-      "message": "$& => ゆえに\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-214",
@@ -1976,7 +1976,7 @@
         "flags": "mu"
       },
       "expected": "うまく",
-      "message": "$& => うまく\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-215",
@@ -1985,7 +1985,7 @@
         "flags": "mu"
       },
       "expected": "もっぱら",
-      "message": "$& => もっぱら\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-216",
@@ -1994,7 +1994,7 @@
         "flags": "mu"
       },
       "expected": "はやる",
-      "message": "$& => はやる\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-217",
@@ -2003,7 +2003,7 @@
         "flags": "mu"
       },
       "expected": "ひとつ",
-      "message": "$& => ひとつ\n通常は、ひとつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用します"
+      "message": "通常は、ひとつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用します"
     },
     {
       "id": "js-primer-218",
@@ -2012,7 +2012,7 @@
         "flags": "mu"
       },
       "expected": "ふたつ",
-      "message": "$& => ふたつ\n通常は、ふたつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用"
+      "message": "通常は、ふたつ。数詞は１つ、漢数字は数えられる固有名詞を指す場合に利用"
     },
     {
       "id": "js-primer-219",
@@ -2021,7 +2021,7 @@
         "flags": "mu"
       },
       "expected": "もっとも",
-      "message": "$& => もっとも\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-220",
@@ -2030,7 +2030,7 @@
         "flags": "mu"
       },
       "expected": "ちょうど",
-      "message": "$& => ちょうど\n漢字で書かず、ひらがなで書くと読みやすくなります"
+      "message": "漢字で書かず、ひらがなで書くと読みやすくなります"
     },
     {
       "id": "js-primer-221",
@@ -2039,7 +2039,7 @@
         "flags": "mu"
       },
       "expected": "API Level",
-      "message": "$& => API Level\nAPIドキュメントでも揺れてますが、Levelで統一してます"
+      "message": "APIドキュメントでも揺れてますが、Levelで統一してます"
     },
     {
       "id": "js-primer-222",
@@ -2074,7 +2074,7 @@
         "flags": "mu"
       },
       "expected": "ライブラリ",
-      "message": "$& => ライブラリ\nC87でざきさんがやらかした思い出"
+      "message": "C87でざきさんがやらかした思い出"
     },
     {
       "id": "js-primer-225",

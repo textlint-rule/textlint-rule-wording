@@ -79,6 +79,28 @@ test("check reports every failing spec", () => {
         fs.rmSync(directory, { recursive: true });
     }
 });
+test("check loads several dictionaries together", (t) => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "wording-"));
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const write = (name: string, expected: string) => {
+        const file = path.join(directory, name);
+        fs.writeFileSync(
+            file,
+            JSON.stringify({ version: 1, rules: [{ id: name, patterns: "全て", expected, specs: [] }] })
+        );
+        return file;
+    };
+    const a = write("a.json", "すべて");
+    const b = write("b.json", "全部");
+    assert.equal(cli("check", a).status, 0);
+    assert.equal(cli("check", b).status, 0);
+    const result = cli("check", a, b, "--language", "ja");
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, 'a.json ("全て" => "すべて") conflicts with b.json ("全て" => "全部")\n');
+});
+test("segment takes a text that looks like an option", () => {
+    assert.deepEqual(JSON.parse(cli("segment", "--a", "--language", "en").stdout), ["-", "-", "a"]);
+});
 test("schema output is valid JSON Schema", () => {
     const result = cli("--schema");
     assert.equal(result.status, 0);

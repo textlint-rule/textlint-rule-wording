@@ -32,6 +32,7 @@ const rule = object(
         patterns: ref("patterns"),
         expected: str,
         message: nonEmpty,
+        severity: { enum: ["error", "warning", "info"] },
         suggestions: array(
             { oneOf: [str, object({ text: str, message: nonEmpty }, ["text", "message"])] },
             { minItems: 1 }
@@ -63,6 +64,7 @@ const schema = {
         "Patterns are literal strings with Intl.Segmenter boundaries, explicit sequences, or explicit regular expressions.",
     ...object(
         {
+            $schema: nonEmpty,
             version: { const: 1 },
             ...match,
             rules: array(ref("rule"))
@@ -83,9 +85,7 @@ const schema = {
                 nonEmpty,
                 object({ literal: nonEmpty, boundary }, ["literal"]),
                 object({ regexp: nonEmpty, flags: str, boundary }, ["regexp"]),
-                object({ sequence: { oneOf: [nonEmpty, array(ref("token"), { minItems: 1 })] }, separator: nonEmpty }, [
-                    "sequence"
-                ])
+                object({ sequence: array(ref("token"), { minItems: 1 }) }, ["sequence"])
             ]
         },
         patterns: { oneOf: [ref("pattern"), array(ref("pattern"), { minItems: 1 })] }
