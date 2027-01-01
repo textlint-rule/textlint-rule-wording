@@ -1,4 +1,13 @@
-import type { Finding, InlinePart, MatchOptions, Pattern, Patterns, TokenPattern, WordingRule } from "./types.js";
+import type {
+    Boundary,
+    Finding,
+    InlinePart,
+    MatchOptions,
+    Pattern,
+    Patterns,
+    TokenPattern,
+    WordingRule
+} from "./types.js";
 import { KeywordScanner, requiredLiterals } from "./keyword-scan.js";
 import { validateMatchOptions, validateRule } from "./validation.js";
 export type * from "./types.js";
@@ -99,10 +108,11 @@ function compileRegExp(source: string, flags = "", full = false): RegExp {
 
 const isCodeToken = (token: TokenPattern): boolean => typeof token !== "string" && token.type === "Code";
 
-function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
+function compilePattern(pattern: Pattern, options: Options, defaultBoundary: Boundary = "word"): CompiledPattern {
     if (typeof pattern === "string" || "literal" in pattern) {
         const literal = typeof pattern === "string" ? pattern : pattern.literal;
-        const wordBoundary = typeof pattern === "string" || pattern.boundary !== "none";
+        const boundary = typeof pattern === "string" ? undefined : pattern.boundary;
+        const wordBoundary = (boundary ?? defaultBoundary) === "word";
         const needle = transform(literal, options);
         if (!needle) throw new Error("literal: normalization produced an empty pattern");
         const matcher: Matcher = (_text, lazyView) => {
@@ -140,8 +150,7 @@ function compilePattern(pattern: Pattern, options: Options): CompiledPattern {
         };
         return { text: matcher, keywords: requiredLiterals(regexp.source, regexp.flags), original: true };
     }
-    const sequence: TokenPattern[] =
-        typeof pattern.sequence === "string" ? pattern.sequence.split(pattern.separator ?? "|") : pattern.sequence;
+    const { sequence } = pattern;
     const tests = sequence.map((token) =>
         typeof token === "string"
             ? undefined
@@ -260,6 +269,8 @@ export class WordingEngine {
     /** True when a rule has type: Code, so callers need to call findInline too. */
     readonly usesCode: boolean;
     private readonly rules: CompiledRule[];
+    /** The ids written in the dictionary, without the generated ones. */
+    private readonly ids = new Set<string>();
     private readonly groups: RuleGroup[];
     private readonly segmenters = new Map<string, { words: Intl.Segmenter; graphemes: Intl.Segmenter }>();
     constructor(rules: WordingRule[], options: MatchOptions = {}) {
@@ -267,18 +278,19 @@ export class WordingEngine {
             throw new Error("wording requires Intl.Segmenter (Node.js 22 or later with full ICU)");
         validateMatchOptions(options, "wording");
         if (!Array.isArray(rules)) throw new Error("wording.rules: expected an array");
-        const ids = new Set<string>();
         this.rules = rules.map((raw, i) => {
             const id = raw?.id ?? `rule-${i + 1}`;
             validateRule(raw, id);
-            if (raw.id && ids.has(raw.id)) throw new Error(`Duplicate rule id: ${raw.id}`);
-            if (raw.id) ids.add(raw.id);
+            if (raw.id && this.ids.has(raw.id)) throw new Error(`Duplicate rule id: ${raw.id}`);
+            if (raw.id) this.ids.add(raw.id);
             const canonical = raw.patterns === undefined ? { ignoreCase: true, normalize: "NFKC" as const } : {};
             const effective = { ...defaults, ...canonical, ...matchOptions(options), ...matchOptions(raw) };
             try {
                 const patterns = patternsArray(raw.patterns ?? raw.expected!).map((p) => compilePattern(p, effective));
                 const except =
-                    raw.except === undefined ? [] : patternsArray(raw.except).map((p) => compilePattern(p, effective));
+                    raw.except === undefined
+                        ? []
+                        : patternsArray(raw.except).map((p) => compilePattern(p, effective, "none"));
                 const usesCode = [...patterns, ...except].some((p) => "inline" in p);
                 return { raw, id, options: effective, patterns, except, usesCode };
             } catch (error) {
@@ -388,17 +400,19 @@ export class WordingEngine {
                     };
                 })
                 .filter((s, i, all) => s.text !== actual && all.findIndex((other) => other.text === s.text) === i);
-            const message = rule.raw.message
-                ? expand(rule.raw.message, text, match)
-                : expected !== undefined
-                  ? `${actual} => ${expected}`
-                  : `Review wording: ${actual}`;
+            // The replacement is always shown, so message only has to give the reason.
+            const reason = rule.raw.message === undefined ? [] : [expand(rule.raw.message, text, match)];
+            const message =
+                expected === undefined
+                    ? (reason[0] ?? `Review wording: ${actual}`)
+                    : [`${actual} => ${expected}`, ...reason].join("\n");
             findings.push({
                 ruleId: rule.id,
                 range: [match.start, match.end],
                 actual,
                 message,
                 ...(expected !== undefined ? { expected } : {}),
+                ...(rule.raw.severity ? { severity: rule.raw.severity } : {}),
                 suggestions
             });
         }
@@ -469,11 +483,12 @@ export class WordingEngine {
         return findings
             .sort((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
             .filter((f) => {
-                const key = JSON.stringify([f.range, f.message, f.expected, f.suggestions]);
+                const key = JSON.stringify([f.range, f.message, f.expected, f.severity, f.suggestions]);
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;
-            });
+            })
+            .map((f) => (this.ids.has(f.ruleId) ? { ...f, message: `${f.message} (${f.ruleId})` } : f));
     }
     fix(text: string): string {
         return applyFixes(text, this.find(text));

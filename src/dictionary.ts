@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { parseDictionary } from "./dictionary-parser.js";
+import { parseDictionary, removeDisabledRules } from "./dictionary-parser.js";
 export { parseDictionary } from "./dictionary-parser.js";
 import type { Dictionary, WordingOptions, WordingRule } from "./types.js";
 import { validateOptions } from "./validation.js";
@@ -40,11 +40,12 @@ export function loadRules(options: WordingOptions, baseDirectory = process.cwd()
             throw new Error(`Cannot load ${absolute}: ${(error as Error).message}`, { cause: error });
         }
     };
-    return [
+    const rules = [
         ...(options.rulePaths ?? []).flatMap(fromFile),
         ...(options.ruleContents ?? []).flatMap((content, i) =>
             fromDictionary(parseDictionary(content, `ruleContents[${i}]`))
         ),
         ...(options.rules ?? []).map((rule) => ({ ...defaults, ...rule }))
     ];
+    return removeDisabledRules(rules, options.disabledRules);
 }

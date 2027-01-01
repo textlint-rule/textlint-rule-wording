@@ -1,4 +1,4 @@
-import { parseDictionary } from "./dictionary-parser.js";
+import { parseDictionary, removeDisabledRules } from "./dictionary-parser.js";
 import { matchOptions } from "./engine.js";
 import { validateOptions } from "./validation.js";
 import type { WordingOptions, WordingRule } from "./types.js";
@@ -12,7 +12,7 @@ export function loadRules(options: WordingOptions): WordingRule[] {
         throw new Error("wording: rulePaths is unavailable in browsers; pass rules or ruleContents instead");
     }
     const defaults = matchOptions(options);
-    return [
+    const rules = [
         ...(options.ruleContents ?? []).flatMap((content, i) => {
             const dictionary = parseDictionary(content, `ruleContents[${i}]`);
             const effective = { ...defaults, ...matchOptions(dictionary) };
@@ -20,4 +20,5 @@ export function loadRules(options: WordingOptions): WordingRule[] {
         }),
         ...(options.rules ?? []).map((rule) => ({ ...defaults, ...rule }))
     ];
+    return removeDisabledRules(rules, options.disabledRules);
 }

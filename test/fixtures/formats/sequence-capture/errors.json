@@ -1,6 +1,6 @@
 [
   {
-    "message": "語尾「です」を含む表現を見直してください。",
+    "message": "語尾「です」を含む表現を見直してください。 (redundant)",
     "range": [2, 11],
     "suggestions": [
       {

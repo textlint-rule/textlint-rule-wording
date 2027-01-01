@@ -52,7 +52,7 @@ function exactRule(raw, i) {
         },
         ...(exception ? { except: { regexp: exception.except } } : {}),
         expected: raw.expected,
-        ...(raw.prh ? { message: `$& => ${raw.expected}\n${raw.prh}` } : {}),
+        ...(raw.prh ? { message: raw.prh } : {}),
         ...(raw.specs ? { specs: raw.specs.map(({ from, to }) => ({ input: from, output: to })) } : {})
     };
 }

@@ -1,26 +1,26 @@
 [
   {
-    "message": "`file`スキーマ => `file`スキーム",
+    "message": "`file`スキーマ => `file`スキーム (url-scheme)",
     "range": [0, 10]
   },
   {
-    "message": "`http`スキーマ => `http`スキーム",
+    "message": "`http`スキーマ => `http`スキーム (url-scheme)",
     "range": [23, 33]
   },
   {
-    "message": "メソッド`parseInt` => 関数`parseInt`",
+    "message": "メソッド`parseInt` => 関数`parseInt` (call-function)",
     "range": [106, 120]
   },
   {
-    "message": "`https`スキーマ => `https`スキーム",
+    "message": "`https`スキーマ => `https`スキーム (url-scheme)",
     "range": [139, 150]
   },
   {
-    "message": "``https``スキーマ => ``https``スキーム",
+    "message": "``https``スキーマ => ``https``スキーム (url-scheme)",
     "range": [160, 173]
   },
   {
-    "message": "「`map`など」は対象をすべて書けないか確認してください。",
+    "message": "「`map`など」は対象をすべて書けないか確認してください。 (any-code)",
     "range": [178, 185]
   }
 ]

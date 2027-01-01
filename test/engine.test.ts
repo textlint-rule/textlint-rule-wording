@@ -78,17 +78,11 @@ const cases: [name: string, rule: WordingRule, input: string, output: string][] 
     ["explicit substring", { patterns: { literal: "猫", boundary: "none" }, expected: "犬" }, "子猫", "子犬"],
     [
         "sequence",
-        { patterns: { sequence: "猫|で|ある|。" }, expected: "犬です。" },
+        { patterns: { sequence: ["猫", "で", "ある", "。"] }, expected: "犬です。" },
         "吾輩は猫である。子猫である。",
         "吾輩は犬です。子猫である。"
     ],
-    ["sequence boundaries are exact", { patterns: { sequence: "子|猫" }, expected: "犬" }, "子猫", "子猫"],
-    [
-        "custom separator",
-        { patterns: { sequence: "猫/で/ある/。", separator: "/" }, expected: "犬です。" },
-        "猫である。",
-        "犬です。"
-    ],
+    ["sequence boundaries are exact", { patterns: { sequence: ["子", "猫"] }, expected: "犬" }, "子猫", "子猫"],
     ["array sequence with literal pipe", { patterns: { sequence: ["a", "|", "b"] }, expected: "c" }, "a|b", "c"],
     [
         "English sequence preserves spaces",
@@ -163,6 +157,18 @@ const cases: [name: string, rule: WordingRule, input: string, output: string][] 
         "フィルターとフィルタリング"
     ],
     [
+        "a literal exception matches where its end is not a word boundary",
+        { patterns: { regexp: "更に" }, except: "変更に", expected: "さらに" },
+        "変更によって、更に",
+        "変更によって、さらに"
+    ],
+    [
+        "an exception can require word boundaries",
+        { patterns: { regexp: "更に" }, except: { literal: "変更に", boundary: "word" }, expected: "さらに" },
+        "変更によって、更に",
+        "変さらによって、さらに"
+    ],
+    [
         "exceptions only skip overlapping occurrences",
         { patterns: "猫", except: "猫の手", expected: "犬" },
         "猫の手と猫",
@@ -186,6 +192,28 @@ test("report-only rules have no automatic fix", () => {
     assert.equal(engine.fix("obviously"), "obviously");
     assert.equal(engine.find("obviously")[0].expected, undefined);
     assert.equal(engine.find("obviously")[0].message, "Explain why.");
+});
+test("a report with a fix shows the replacement before the reason", () => {
+    const engine = new WordingEngine([
+        { patterns: { regexp: "([0-9]+)コ" }, expected: "$1個", message: "「$&」の数え方をそろえます。" }
+    ]);
+    assert.equal(engine.find("3コ")[0].message, "3コ => 3個\n「3コ」の数え方をそろえます。");
+});
+test("a report ends with the id that the dictionary gives", () => {
+    const message = (rule: WordingRule) => new WordingEngine([rule]).find("foo").map((f) => f.message);
+    assert.deepEqual(message({ id: "a", patterns: "foo", expected: "bar" }), ["foo => bar (a)"]);
+    assert.deepEqual(message({ patterns: "foo", expected: "bar" }), ["foo => bar"]);
+});
+test("the same report of two rules stays one report with the first id", () => {
+    const rule = { patterns: "foo", expected: "bar" };
+    const findings = new WordingEngine([
+        { id: "a", ...rule },
+        { id: "b", ...rule }
+    ]).find("foo");
+    assert.deepEqual(
+        findings.map((f) => f.message),
+        ["foo => bar (a)"]
+    );
 });
 test("suggestions do not become automatic fixes", () => {
     const engine = new WordingEngine([
@@ -323,6 +351,7 @@ const invalid: unknown[] = [
     { patterns: "foo", suggestions: [] },
     { patterns: "foo", suggestions: [null] },
     { patterns: "foo", message: "" },
+    { patterns: "foo", message: "x", severity: "off" },
     { patterns: "foo", expected: "x", ignoreCase: "false" },
     { expected: "x", normalize: "nfc" },
     { expected: "x", language: "made_up" },
@@ -330,7 +359,7 @@ const invalid: unknown[] = [
     { patterns: { regexp: "(" }, expected: "x" },
     { patterns: { regexp: "x", flags: "gg" }, expected: "x" },
     { patterns: { regexp: "x*" }, expected: "x" },
-    { patterns: { sequence: "a||b" }, expected: "x" },
+    { patterns: { sequence: ["a", "", "b"] }, expected: "x" },
     { patterns: { sequence: [] }, expected: "x" },
     { patterns: { sequence: [null] }, expected: "x" },
     { patterns: { sequence: [{ any: false }] }, expected: "x" },
