@@ -1,6 +1,6 @@
 [
   {
-    "message": "文脈に合う言葉を選んでください。",
+    "message": "文脈に合う言葉を選んでください。 (apply)",
     "range": [8, 11],
     "suggestions": [
       {

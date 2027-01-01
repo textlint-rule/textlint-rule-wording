@@ -45,6 +45,8 @@ export interface WordingOptions extends MatchOptions {
     rules?: WordingRule[];
     rulePaths?: string[];
     ruleContents?: string[];
+    /** IDs of dictionary rules to turn off, for example in a shared dictionary. */
+    disabledRules?: string[];
     checkLink?: boolean;
     checkBlockQuote?: boolean;
     checkEmphasis?: boolean;
@@ -57,6 +59,7 @@ export interface Finding {
     ruleId: string;
     range: [number, number];
     actual: string;
+    /** Ends with the id of the rule in parentheses if the dictionary gives one. */
     message: string;
     expected?: string;
     suggestions: { text: string; message: string }[];

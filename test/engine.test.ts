@@ -193,6 +193,22 @@ test("a report with a fix shows the replacement before the reason", () => {
     ]);
     assert.equal(engine.find("3コ")[0].message, "3コ => 3個\n「3コ」の数え方をそろえます。");
 });
+test("a report ends with the id that the dictionary gives", () => {
+    const message = (rule: WordingRule) => new WordingEngine([rule]).find("foo").map((f) => f.message);
+    assert.deepEqual(message({ id: "a", patterns: "foo", expected: "bar" }), ["foo => bar (a)"]);
+    assert.deepEqual(message({ patterns: "foo", expected: "bar" }), ["foo => bar"]);
+});
+test("the same report of two rules stays one report with the first id", () => {
+    const rule = { patterns: "foo", expected: "bar" };
+    const findings = new WordingEngine([
+        { id: "a", ...rule },
+        { id: "b", ...rule }
+    ]).find("foo");
+    assert.deepEqual(
+        findings.map((f) => f.message),
+        ["foo => bar (a)"]
+    );
+});
 test("suggestions do not become automatic fixes", () => {
     const engine = new WordingEngine([
         { patterns: "適応", message: "意味を確認", suggestions: ["適用", { text: "対応", message: "対応を検討" }] }

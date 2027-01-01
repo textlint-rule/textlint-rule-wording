@@ -150,6 +150,7 @@ export function validateOptions(value: unknown): asserts value is WordingOptions
             "rules",
             "rulePaths",
             "ruleContents",
+            "disabledRules",
             "checkLink",
             "checkBlockQuote",
             "checkEmphasis",
@@ -161,7 +162,7 @@ export function validateOptions(value: unknown): asserts value is WordingOptions
         "wording"
     );
     validateMatchOptions(value, "wording");
-    for (const field of ["rulePaths", "ruleContents", "checkCodeComment"]) {
+    for (const field of ["rulePaths", "ruleContents", "disabledRules", "checkCodeComment"]) {
         if (value[field] !== undefined) {
             list(value[field], `wording.${field}`);
             value[field].forEach((v) => string(v, `wording.${field}`));
